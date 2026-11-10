@@ -6,9 +6,9 @@
 ' Andockpunkt, Undo ueber vollstaendige Schnappschuesse. GTK/Cairo wie in
 ' Glutfaden (der GTK-Portierung von PySticky).
 '
-'   dhrt run funkenflug/main.dh                 (Demo-Schaltung)
-'   dhrt run funkenflug/main.dh -- datei.fkn    (diese Datei oeffnen)
-'   dhrt run funkenflug/main.dh -- --foto C:/.../bild.png   (Selbsttest)
+'   dhrt run main.dh                 (Demo-Schaltung)
+'   dhrt run main.dh -- datei.fkn    (diese Datei oeffnen)
+'   dhrt run main.dh -- --foto C:/.../bild.png   (Selbsttest)
 '
 ' Aufbau:
 '   kern/      Modell, Geometrie, Bibliothek, Netze, Datei (Namensraum kern)
@@ -2704,7 +2704,7 @@ DIM stilFehler AS STRING : stilFehler = gtkStil$(STIL)
 
 gFenster = gtk_window_new(0)
 gtk_window_set_default_size(gFenster, 1000, 700)
-' Fenster-Symbol (dhrt startet im Ordner des Skripts -- CWD$() ist funkenflug/)
+' Fenster-Symbol (dhrt startet im Ordner des Skripts -- CWD$() ist der Ordner von main.dh)
 DIM symbolFehler AS INTEGER
 IF NOT gtk_window_set_icon_from_file(gFenster, PATHJOIN(CWD$(), LOGO), symbolFehler) THEN PRINT "Fenster-Symbol: "; gtkFehler$(symbolFehler)
 gKopf = gtk_header_bar_new()

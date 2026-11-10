@@ -6,7 +6,7 @@
 '   * Pango-Text
 '   * Widget -> PNG (gtkFoto), damit sich der Editor ohne Mensch pruefen laesst
 '
-'   dhrt run funkenflug/smoke.dh -- --foto funkenflug/smoke.png
+'   dhrt run smoke.dh -- --foto smoke.png
 IMPORT "gtk/gtk.dh"
 
 DIM flaeche AS INTEGER

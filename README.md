@@ -1,18 +1,32 @@
 # Funkenflug
 
 Ein **Schaltplan-Editor in Drachenhauch** mit GTK 3 als Oberfläche – die
-Neufassung der Idee hinter [SparkNode](https://github.com/HasoSchno70/elektronik)
-(ursprünglich Python + PySide6). GTK/Cairo-Ansatz wie bei *Glutfaden* (der
-GTK-Portierung von PySticky).
+Neufassung der Idee hinter SparkNode, einem früheren Programm des Autors
+(Python + PySide6). GTK/Cairo-Ansatz wie bei [Glutfaden](https://github.com/HasoSchno70/Glutfaden)
+(der GTK-Portierung von PySticky).
+
+Geschrieben in [Drachenhauch](https://github.com/HasoSchno70/Drachenhauch), einem
+modernen BASIC; bis November 2026 lag Funkenflug dort im Ordner `funkenflug/`, die
+Geschichte ist mitgekommen (Verweise wie `HasoSchno70/Drachenhauch#431` in den
+Commits zeigen auf die PRs von damals).
 
 ![Funkenflug](screenshot.png)
+
+## Voraussetzungen
+
+- **Drachenhauch 2026.45 oder neuer**: das Paket von der
+  [Release-Seite](https://github.com/HasoSchno70/Drachenhauch/releases/latest)
+  bringt `dhrt` mit.
+- **GTK 3** (siehe unten).
+- Für die Simulation **ngspice**, für den Gerber-Gegentest Python 3 mit Pillow
+  (`daten/gerber_pruefen.py`).
 
 ## Starten
 
 ```
-dhrt run funkenflug/main.dh                       # Demo-Schaltung
-dhrt run funkenflug/main.dh -- schaltplan.fkn      # eine Datei öffnen
-dhrt run funkenflug/main.dh -- --foto bild.png     # Selbsttest (headless, PNG)
+dhrt run main.dh                       # Demo-Schaltung
+dhrt run main.dh -- schaltplan.fkn      # eine Datei öffnen
+dhrt run main.dh -- --foto bild.png     # Selbsttest (headless, PNG)
 ```
 
 GTK 3 muss vorhanden sein: unter Linux fast immer (`libgtk-3-0`), unter macOS
@@ -693,7 +707,7 @@ ansicht/    Zeichenfläche und Werkzeuge – globaler Namensraum
 main.dh     Fenster, Kopfleiste, Werkzeugleiste, Statuszeile, Dialoge
 ```
 
-Die Tests laufen ohne Mensch: `dhrt run funkenflug/pruef_kern.dh` prüft Modell,
+Die Tests laufen ohne Mensch: `dhrt run pruef_kern.dh` prüft Modell,
 Transform, Raster, Netze (auch T-Verbindung und Labels) und Save/Load.
 `main.dh -- --foto bild.png` spielt die Werkzeuge durch – **samt der echten
 Dialoge**, die ein Timer ausfüllt und bestätigt –, prüft Undo/Redo, gibt je
@@ -784,3 +798,7 @@ zweiten Kondensator wieder „C1".
 
 Was SparkNode konnte, kann Funkenflug jetzt auch. Offen sind eigene Ideen:
 Pin-Swap, ein Autorouter, der mehr als je Luftlinie vorschlägt.
+
+## Lizenz
+
+Wahlweise [MIT](LICENSE-MIT) oder [Apache 2.0](LICENSE-APACHE), wie Drachenhauch selbst.
