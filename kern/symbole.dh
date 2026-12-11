@@ -494,23 +494,18 @@ FUNCTION symbolNachJson(s AS Symbol) AS JSON_HANDLE
     RETURN j
 END FUNCTION
 
-FUNCTION jsonText$(j AS JSON_HANDLE, pfad AS STRING, vorgabe AS STRING) AS STRING
-    IF JSON_HAS(j, pfad) THEN RETURN JSON_GET_STRING(j, pfad)
-    RETURN vorgabe
-END FUNCTION
-
 ' Ein Symbol aus dem JSON-Baum am Pfad b ("" = Wurzel, sonst "symbole.3").
 FUNCTION symbolAusJson(j AS JSON_HANDLE, b AS STRING) AS Symbol
     DIM v AS STRING : v = b
     IF v <> "" THEN v = v + "."
-    DIM s AS Symbol : s = NEW Symbol(JSON_GET_STRING(j, v + "id"), jsonText$(j, v + "name", "?"), jsonText$(j, v + "praefix", "U"))
+    DIM s AS Symbol : s = NEW Symbol(JSON_GET_STRING(j, v + "id"), JSON_GET_STRING_OR(j, v + "name", "?"), JSON_GET_STRING_OR(j, v + "praefix", "U"))
     s.eigen = TRUE
-    s.beschreibung = jsonText$(j, v + "beschreibung", "")
-    s.wertVorgabe = jsonText$(j, v + "wert", "")
-    s.quelltext = jsonText$(j, v + "quelle", "")
-    IF JSON_HAS(j, v + "pinTexte") THEN s.pinTexte = JSON_GET_BOOL(j, v + "pinTexte")
-    s.bauform = jsonText$(j, v + "bauform", "")
-    s.loecher = jsonText$(j, v + "loecher", "")
+    s.beschreibung = JSON_GET_STRING_OR(j, v + "beschreibung", "")
+    s.wertVorgabe = JSON_GET_STRING_OR(j, v + "wert", "")
+    s.quelltext = JSON_GET_STRING_OR(j, v + "quelle", "")
+    s.pinTexte = JSON_GET_BOOL_OR(j, v + "pinTexte", s.pinTexte)
+    s.bauform = JSON_GET_STRING_OR(j, v + "bauform", "")
+    s.loecher = JSON_GET_STRING_OR(j, v + "loecher", "")
     IF JSON_HAS(j, v + "refOrt") THEN
         s.textOrte = TRUE
         s.refOrt = NEW Punkt(JSON_GET_INT(j, v + "refOrt.0"), JSON_GET_INT(j, v + "refOrt.1"))
@@ -519,8 +514,8 @@ FUNCTION symbolAusJson(j AS JSON_HANDLE, b AS STRING) AS Symbol
     DIM i AS INTEGER, k AS INTEGER
     FOR i = 0 TO JSON_LEN(j, v + "pins") - 1
         DIM pv AS STRING : pv = v + "pins." + STR$(i) + "."
-        DIM jp AS Pin : jp = s.pinHinzu(JSON_GET_STRING(j, pv + "nr"), jsonText$(j, pv + "name", ""), NEW Punkt(JSON_GET_INT(j, pv + "x"), JSON_GET_INT(j, pv + "y")), JSON_GET_INT(j, pv + "len"), JSON_GET_INT(j, pv + "ri"), JSON_GET_INT(j, pv + "typ"))
-        IF JSON_HAS(j, pv + "zn") THEN jp.zeigeName = JSON_GET_BOOL(j, pv + "zn")
+        DIM jp AS Pin : jp = s.pinHinzu(JSON_GET_STRING(j, pv + "nr"), JSON_GET_STRING_OR(j, pv + "name", ""), NEW Punkt(JSON_GET_INT(j, pv + "x"), JSON_GET_INT(j, pv + "y")), JSON_GET_INT(j, pv + "len"), JSON_GET_INT(j, pv + "ri"), JSON_GET_INT(j, pv + "typ"))
+        jp.zeigeName = JSON_GET_BOOL_OR(j, pv + "zn", jp.zeigeName)
     NEXT
     FOR i = 0 TO JSON_LEN(j, v + "grafik") - 1
         DIM gv AS STRING : gv = v + "grafik." + STR$(i) + "."
@@ -531,11 +526,11 @@ FUNCTION symbolAusJson(j AS JSON_HANDLE, b AS STRING) AS Symbol
             ARRAY_PUSH(g.punkte, NEW Punkt(JSON_GET_INT(j, gv + "pts." + STR$(k)), JSON_GET_INT(j, gv + "pts." + STR$(k + 1))))
             k = k + 2
         WEND
-        IF JSON_HAS(j, gv + "r") THEN g.radius = JSON_GET_INT(j, gv + "r")
-        IF JSON_HAS(j, gv + "w1") THEN g.winkel1 = JSON_GET_FLOAT(j, gv + "w1")
-        IF JSON_HAS(j, gv + "w2") THEN g.winkel2 = JSON_GET_FLOAT(j, gv + "w2")
-        g.text = jsonText$(j, gv + "text", "")
-        IF JSON_HAS(j, gv + "fuellen") THEN g.fuellen = JSON_GET_BOOL(j, gv + "fuellen")
+        g.radius = JSON_GET_INT_OR(j, gv + "r", g.radius)
+        g.winkel1 = JSON_GET_FLOAT_OR(j, gv + "w1", g.winkel1)
+        g.winkel2 = JSON_GET_FLOAT_OR(j, gv + "w2", g.winkel2)
+        g.text = JSON_GET_STRING_OR(j, gv + "text", "")
+        g.fuellen = JSON_GET_BOOL_OR(j, gv + "fuellen", g.fuellen)
         s.grafikHinzu(g)
     NEXT
     RETURN s

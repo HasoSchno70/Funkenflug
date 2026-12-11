@@ -168,7 +168,7 @@ SUB berichtDeckblatt(cr AS INTEGER, b AS FLOAT, h AS FLOAT, plan AS ARRAY OF Ber
     ARRAY_PUSH(meta, "Autor:      " + IIF(gDok.autor <> "", gDok.autor, "-"))
     ARRAY_PUSH(meta, "Revision:   " + IIF(gDok.revision <> "", gDok.revision, "-"))
     ARRAY_PUSH(meta, "Datum:      " + DATE$())
-    ARRAY_PUSH(meta, "Datei:      " + IIF(gPfad <> "", basisName$(gPfad), "(nicht gespeichert)"))
+    ARRAY_PUSH(meta, "Datei:      " + IIF(gPfad <> "", BASENAME(gPfad), "(nicht gespeichert)"))
     DIM i AS INTEGER
     FOR i = 0 TO LEN(meta) - 1
         pdText(cr, x, y + i * 15, meta[i], "Monospace 10", &H333333, 0)

@@ -1215,14 +1215,14 @@ END FUNCTION
 
 FUNCTION platineAusJson(j AS JSON_HANDLE, p AS STRING) AS Platine
     DIM pl AS Platine : pl = NEW Platine()
-    IF JSON_HAS(j, p + ".art") THEN pl.art = JSON_GET_INT(j, p + ".art")
-    IF JSON_HAS(j, p + ".sp") THEN pl.spalten = JSON_GET_INT(j, p + ".sp")
-    IF JSON_HAS(j, p + ".ze") THEN pl.zeilen = JSON_GET_INT(j, p + ".ze")
+    pl.art = JSON_GET_INT_OR(j, p + ".art", pl.art)
+    pl.spalten = JSON_GET_INT_OR(j, p + ".sp", pl.spalten)
+    pl.zeilen = JSON_GET_INT_OR(j, p + ".ze", pl.zeilen)
     DIM i AS INTEGER
     FOR i = 0 TO JSON_LEN(j, p + ".teile") - 1
         DIM tp AS STRING : tp = p + ".teile." + STR$(i)
         DIM t AS PlatTeil : t = NEW PlatTeil(JSON_GET_STRING(j, tp + ".id"), JSON_GET_INT(j, tp + ".s"), JSON_GET_INT(j, tp + ".z"))
-        IF JSON_HAS(j, tp + ".rot") THEN t.drehung = JSON_GET_INT(j, tp + ".rot")
+        t.drehung = JSON_GET_INT_OR(j, tp + ".rot", t.drehung)
         ARRAY_PUSH(pl.teile, t)
     NEXT
     FOR i = 0 TO JSON_LEN(j, p + ".bahnen") - 1

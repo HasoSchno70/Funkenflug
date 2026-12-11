@@ -14,7 +14,7 @@ Commits zeigen auf die PRs von damals).
 
 ## Voraussetzungen
 
-- **Drachenhauch 2026.45 oder neuer**: das Paket von der
+- **Drachenhauch 2026.62 oder neuer** (geprüft wird gegen die neueste Fassung): das Paket von der
   [Release-Seite](https://github.com/HasoSchno70/Drachenhauch/releases/latest)
   bringt `dhrt` mit.
 - **GTK 3** (siehe unten).

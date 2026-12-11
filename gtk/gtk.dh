@@ -98,7 +98,6 @@ DECLARE FUNCTION gtk_selection_data_set_text LIB GTK (sel AS ZEIGER, text AS TEX
 DECLARE FUNCTION gtk_selection_data_get_text LIB GTK (sel AS ZEIGER) AS ZEIGER
 DECLARE SUB gdk_drag_status LIB GDK (kontext AS ZEIGER, aktion AS LONG, zeit AS ULONG)
 ' Systemsprache fuer ui_language "auto" (z. B. "de-de", "en-us")
-DECLARE FUNCTION gtk_get_default_language LIB GTK () AS ZEIGER
 DECLARE FUNCTION pango_language_to_string LIB PANGO (sprache AS ZEIGER) AS ZEIGER
 ' Widgets durchlaufen (die Sprach-Probe)
 DECLARE FUNCTION gtk_container_get_children LIB GTK (behaelter AS ZEIGER) AS ZEIGER

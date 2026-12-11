@@ -72,15 +72,6 @@ DIM gDlgHakenWert AS BOOLEAN      ' Ergebnis des Hakens im Umbenennen-Dialog
 DIM gFragen AS INTEGER            ' wie oft bestaetigen() gefragt hat (Selbsttest)
 DIM gDlgHaken AS INTEGER          ' der Haken im offenen Umbenennen-Dialog
 
-FUNCTION basisName$(p AS STRING) AS STRING
-    DIM i AS INTEGER
-    FOR i = LEN(p) - 1 TO 0 STEP -1                ' MID$ zaehlt ab 0
-        DIM c AS STRING : c = MID$(p, i, 1)
-        IF c = "/" OR c = "\" THEN RETURN MID$(p, i + 1)
-    NEXT
-    RETURN p
-END FUNCTION
-
 ' --- Statuszeile und Titel
 SUB statusAktualisieren()
     IF gStatus = 0 THEN RETURN
@@ -119,7 +110,7 @@ END SUB
 SUB titelNachziehen()
     IF gKopf = 0 THEN RETURN
     DIM name AS STRING : name = "ohne Namen"
-    IF gPfad <> "" THEN name = basisName$(gPfad)
+    IF gPfad <> "" THEN name = BASENAME(gPfad)
     IF gGeaendert THEN name = name + " *"
     gtk_header_bar_set_subtitle(gKopf, name)
 END SUB
@@ -465,7 +456,7 @@ END SUB
 ' --- Netzliste: das Format folgt der Endung (.cir/.sp SPICE, .csv, .net/.txt)
 FUNCTION exportTitel$() AS STRING
     IF gDok.titel <> "" THEN RETURN gDok.titel
-    IF gPfad <> "" THEN RETURN basisName$(gPfad)
+    IF gPfad <> "" THEN RETURN BASENAME(gPfad)
     RETURN "Schaltplan"
 END FUNCTION
 
@@ -475,11 +466,11 @@ FUNCTION exportNach(pfad AS STRING) AS BOOLEAN
     IF ENDSWITH(klein, ".csv") THEN
         text = kern.netzlisteCsvDok$(gDok)
     ELSEIF ENDSWITH(klein, ".net") THEN
-        text = kern.netzlisteKicadDok$(gDok, IIF(gPfad <> "", basisName$(gPfad), exportTitel$()))
+        text = kern.netzlisteKicadDok$(gDok, IIF(gPfad <> "", BASENAME(gPfad), exportTitel$()))
     ELSEIF ENDSWITH(klein, ".txt") THEN
         text = kern.netzlisteTextDok$(gDok)
     ELSE
-        IF NOT CONTAINS(basisName$(pfad), ".") THEN pfad = pfad + ".cir"
+        IF NOT CONTAINS(BASENAME(pfad), ".") THEN pfad = pfad + ".cir"
         text = kern.netzlisteSpiceDok$(gDok, exportTitel$())
     END IF
     TRY
@@ -721,18 +712,12 @@ END SUB
 FUNCTION bibliotheksPfad$() AS STRING
     DIM eigen AS STRING : eigen = GETENV$("FUNKENFLUG_BIBLIOTHEK", "")
     IF eigen <> "" THEN RETURN eigen
-    DIM a AS STRING : a = GETENV$("APPDATA", "")
-    IF a <> "" THEN RETURN PATHJOIN(PATHJOIN(a, "Funkenflug"), "symbole.fkl")
-    DIM x AS STRING : x = GETENV$("XDG_CONFIG_HOME", "")
-    IF x = "" THEN x = PATHJOIN(GETENV$("HOME", "."), ".config")
-    RETURN PATHJOIN(PATHJOIN(x, "funkenflug"), "symbole.fkl")
+    RETURN PATHJOIN(nutzerOrdner$(), "symbole.fkl")
 END FUNCTION
 
 FUNCTION bibliothekSichern(s AS kern.Symbol) AS BOOLEAN
-    DIM ordner AS STRING : ordner = LEFT$(gBibPfad, LEN(gBibPfad) - LEN(basisName$(gBibPfad)))
-    IF ordner <> "" THEN
-        IF NOT DIREXISTS(ordner) THEN MKDIR(ordner)
-    END IF
+    DIM ordner AS STRING : ordner = DIRNAME(gBibPfad)
+    IF ordner <> "" AND NOT DIREXISTS(ordner) THEN MKDIR(ordner)
     RETURN kern.bibliothekAufnehmen(s, gBibPfad)
 END FUNCTION
 
@@ -772,7 +757,7 @@ FUNCTION stuecklisteNach(pfad AS STRING) AS BOOLEAN
     ELSEIF ENDSWITH(klein, ".txt") THEN
         text = kern.stuecklisteTextSp$(gDok, bomSpaltenAktuell())
     ELSE
-        IF NOT CONTAINS(basisName$(pfad), ".") THEN pfad = pfad + ".csv"
+        IF NOT CONTAINS(BASENAME(pfad), ".") THEN pfad = pfad + ".csv"
         text = kern.stuecklisteCsvSp$(gDok, bomSpaltenAktuell())
     END IF
     TRY

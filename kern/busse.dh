@@ -396,8 +396,8 @@ FUNCTION busNachJson(bu AS Bus) AS JSON_HANDLE
 END FUNCTION
 
 FUNCTION busAusJson(j AS JSON_HANDLE, p AS STRING) AS Bus
-    DIM bu AS Bus : bu = NEW Bus(IIF(JSON_HAS(j, p + ".name"), JSON_GET_STRING(j, p + ".name"), ""))
-    IF JSON_HAS(j, p + ".id") THEN bu.id = JSON_GET_STRING(j, p + ".id")
+    DIM bu AS Bus : bu = NEW Bus(JSON_GET_STRING_OR(j, p + ".name", ""))
+    bu.id = JSON_GET_STRING_OR(j, p + ".id", bu.id)
     DIM n AS INTEGER : n = JSON_LEN(j, p + ".pts")
     DIM k AS INTEGER : k = 0
     WHILE k + 1 < n
