@@ -196,7 +196,7 @@ SUB blattErneutEinsetzen()
     END IF
     ' kein Kreis: das Ziel darf das aktuelle Blatt nicht (ueber Ecken) enthalten
     IF ki = aktuellerBlattIndex() OR kern.blattEnthaelt(gDok, ki, aktuellerBlattIndex()) THEN
-        meldung("Das Blatt " + name + " enthaelt das aktuelle -- eingesetzt ergaebe es einen Kreis.")
+        meldung("Das Blatt " + name + " enthält das aktuelle -- eingesetzt ergäbe es einen Kreis.")
         RETURN
     END IF
     verlaufMerken()

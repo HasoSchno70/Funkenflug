@@ -75,8 +75,8 @@ END SUB
 ' Ist ngspice da? Sonst fragen, wo die Bibliothek liegt (und es merken).
 FUNCTION ngspiceSicherstellen() AS BOOLEAN
     IF kern.ngspiceSuchen$() <> "" THEN RETURN TRUE
-    IF NOT bestaetigen("ngspice fehlt", "Fuer die Simulation braucht Funkenflug die ngspice-Bibliothek" + CHR$(10) + "(Windows: ngspice.dll aus dem Paket 'ngspice-NN_dll_64'," + CHR$(10) + "Linux: Paket libngspice0, macOS: brew install libngspice)." + CHR$(10) + CHR$(10) + "Liegt sie schon irgendwo? Dann jetzt auswaehlen.", "Bibliothek waehlen ...") THEN RETURN FALSE
-    DIM d AS INTEGER : d = gtk_file_chooser_dialog_new("ngspice-Bibliothek waehlen", gFenster, GTK_DATEI_OEFFNEN, "Abbrechen", GTK_ANTWORT_ABBRECHEN, "Waehlen", GTK_ANTWORT_ANNEHMEN, NIL)
+    IF NOT bestaetigen("ngspice fehlt", "Für die Simulation braucht Funkenflug die ngspice-Bibliothek" + CHR$(10) + "(Windows: ngspice.dll aus dem Paket 'ngspice-NN_dll_64'," + CHR$(10) + "Linux: Paket libngspice0, macOS: brew install libngspice)." + CHR$(10) + CHR$(10) + "Liegt sie schon irgendwo? Dann jetzt auswählen.", "Bibliothek wählen ...") THEN RETURN FALSE
+    DIM d AS INTEGER : d = gtk_file_chooser_dialog_new("ngspice-Bibliothek wählen", gFenster, GTK_DATEI_OEFFNEN, "Abbrechen", GTK_ANTWORT_ABBRECHEN, "Wählen", GTK_ANTWORT_ANNEHMEN, NIL)
     DIM filter AS INTEGER : filter = gtk_file_filter_new()
     gtk_file_filter_set_name(filter, "ngspice (ngspice.dll, libngspice.so, libngspice.dylib)")
     gtk_file_filter_add_pattern(filter, "*ngspice*.dll")
@@ -154,7 +154,7 @@ END FUNCTION
 ' Rechnen mit Rueckmeldung; FALSE bei einem Fehler (schon gemeldet).
 FUNCTION simAusfuehren(e AS kern.SimEinstellung, BYREF r AS kern.SimErgebnis) AS BOOLEAN
     IF NOT ngspiceSicherstellen() THEN RETURN FALSE
-    gSpMeldung = "Simulation laeuft ..."
+    gSpMeldung = "Simulation läuft ..."
     statusAktualisieren()
     TRY
         r = kern.simRechnen(gDok, e)
@@ -236,7 +236,7 @@ FUNCTION simFelderOk(namen AS ARRAY OF STRING, werte AS ARRAY OF STRING, letzteB
             RETURN FALSE
         END IF
         IF v <= 0 AND NOT (letzteBeliebig AND i = LEN(werte) - 1) THEN
-            meldung(namen[i] + " muss groesser als null sein.")
+            meldung(namen[i] + " muss größer als null sein.")
             RETURN FALSE
         END IF
     NEXT
@@ -247,12 +247,12 @@ SUB simZeitverlauf()
     simVorgaben()
     DIM namen AS ARRAY OF STRING : namen = ["Dauer (s):", "Schritt (s):", "VCC/VDD (V):"]
     DIM werte AS ARRAY OF STRING : werte = [gSimDauer, gSimSchritt, gSimVcc]
-    IF NOT simDialog("Zeitverlauf", namen, werte, "Mit Vorsatz: 10m = 10 ms, 10u = 10 µs. VCC gilt fuer Versorgungen ohne Zahl im Namen; +5V oder 3V3 rechnen mit ihrer Spannung.") THEN RETURN
+    IF NOT simDialog("Zeitverlauf", namen, werte, "Mit Vorsatz: 10m = 10 ms, 10u = 10 µs. VCC gilt für Versorgungen ohne Zahl im Namen; +5V oder 3V3 rechnen mit ihrer Spannung.") THEN RETURN
     IF NOT simFelderOk(namen, werte, TRUE) THEN RETURN
     DIM d AS FLOAT, s AS FLOAT
     DIM ok AS BOOLEAN : ok = kern.siZahl(werte[0], d) AND kern.siZahl(werte[1], s)
     IF d / s > 1000000 THEN
-        meldung("Dauer/Schritt ergibt mehr als eine Million Punkte -- den Schritt groesser waehlen.")
+        meldung("Dauer/Schritt ergibt mehr als eine Million Punkte -- den Schritt größer wählen.")
         RETURN
     END IF
     gSimDauer = werte[0]
@@ -274,7 +274,7 @@ SUB simFrequenzgang()
     DIM a AS FLOAT, b AS FLOAT
     DIM ok AS BOOLEAN : ok = kern.siZahl(werte[0], a) AND kern.siZahl(werte[1], b)
     IF b <= a THEN
-        meldung("'bis' muss ueber 'von' liegen.")
+        meldung("'bis' muss über 'von' liegen.")
         RETURN
     END IF
     gSimFStart = werte[0]
@@ -295,7 +295,7 @@ SUB simDeckZeigen()
     IF LEN(r.hinweise) > 0 THEN t = t + CHR$(10) + CHR$(10) + "* Hinweise:" + CHR$(10) + "* " + JOIN$(r.hinweise, CHR$(10) + "* ")
     DIM ng AS STRING : ng = kern.ngspiceSuchen$()
     t = t + CHR$(10) + CHR$(10) + "* ngspice: " + IIF(ng = "", "nicht gefunden", ng)
-    DIM d AS INTEGER : d = gtk_dialog_new_with_buttons("SPICE-Deck (Arbeitspunkt)", gFenster, 0, "Schliessen", GTK_ANTWORT_OK, NIL)
+    DIM d AS INTEGER : d = gtk_dialog_new_with_buttons("SPICE-Deck (Arbeitspunkt)", gFenster, 0, "Schließen", GTK_ANTWORT_OK, NIL)
     DIM sw AS INTEGER : sw = gtk_scrolled_window_new(0, 0)
     gtk_widget_set_size_request(sw, 640, 420)
     DIM tv AS INTEGER : tv = gtk_text_view_new()
@@ -381,7 +381,7 @@ END SUB
 SUB simVeraltet()
     ' ein offenes Ergebnisfenster zeigt den alten Stand -- das sagt es dann
     IF gSimDlg <> 0 AND gSimInfo <> 0 AND NOT CONTAINS(gSimHinweisText, "VERALTET") THEN
-        gSimHinweisText = "VERALTET: der Schaltplan wurde geaendert -- neu rechnen. " + gSimHinweisText
+        gSimHinweisText = "VERALTET: der Schaltplan wurde geändert -- neu rechnen. " + gSimHinweisText
         simInfoSetzen("")
     END IF
     IF NOT gSimOpDa AND LEN(gSimMarken) = 0 THEN RETURN
@@ -504,7 +504,7 @@ SUB simFensterZeigen(r AS kern.SimErgebnis)
     DIM titel AS STRING : titel = "Simulation: Arbeitspunkt"
     IF r.analyse = kern.SIM_TRAN THEN titel = "Simulation: Zeitverlauf"
     IF r.analyse = kern.SIM_AC THEN titel = "Simulation: Frequenzgang"
-    gSimDlg = gtk_dialog_new_with_buttons(titel, gFenster, 0, "Schliessen", GTK_ANTWORT_OK, NIL)
+    gSimDlg = gtk_dialog_new_with_buttons(titel, gFenster, 0, "Schließen", GTK_ANTWORT_OK, NIL)
     gtk_window_set_default_size(gSimDlg, 900, 540)
     DIM vb AS INTEGER : vb = gtk_box_new(GTK_SENKRECHT, 6)
     gtk_container_set_border_width(vb, 8)
@@ -544,7 +544,7 @@ SUB simFensterZeigen(r AS kern.SimErgebnis)
     gtk_box_pack_start(gtk_dialog_get_content_area(gSimDlg), vb, TRUE, TRUE, 0)
     signalAntwort(gSimDlg, "response", simZu, 0, 0, 0)
     gtk_widget_show_all(gSimDlg)
-    simInfoSetzen(IIF(r.analyse = kern.SIM_OP, "", "Maus ueber die Kurven: Werte ablesen."))
+    simInfoSetzen(IIF(r.analyse = kern.SIM_OP, "", "Maus über die Kurven: Werte ablesen."))
 END SUB
 
 FUNCTION simZeichnen(w AS INTEGER, cr AS INTEGER, daten AS INTEGER) AS BOOLEAN

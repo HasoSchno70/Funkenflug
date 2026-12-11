@@ -649,7 +649,7 @@ SUB kimBauteil(e AS KicadErgebnis, bl AS Blatt, sy AS SAusdruck, libs AS SAusdru
     END IF
     ARRAY_PUSH(bl.bauteile, b)
     ' versteckte Versorgungs-Pins verbinden sich ueber den Namen (netze.dh)
-    IF gefunden AND LEN(ks.versteckt) > 0 THEN kimHinweis(e, "Versteckte Versorgung", "versteckte Versorgungs-Pins (z. B. VCC/GND von Logik-ICs) haengen wie in KiCad am gleichnamigen Netz")
+    IF gefunden AND LEN(ks.versteckt) > 0 THEN kimHinweis(e, "Versteckte Versorgung", "versteckte Versorgungs-Pins (z. B. VCC/GND von Logik-ICs) hängen wie in KiCad am gleichnamigen Netz")
 END SUB
 
 FUNCTION kimLabelArt(kopf AS STRING) AS INTEGER
@@ -775,7 +775,7 @@ SUB kimUnterblatt(e AS KicadErgebnis, bl AS Blatt, s AS SAusdruck, ordner AS STR
     DIM pfad AS STRING : pfad = PATHJOIN(ordner, datei)
     DIM schl AS STRING : schl = LOWER$(REPLACE$(pfad, "\", "/"))
     IF MAPHAS(offen, schl) THEN
-        kimHinweis(e, "Zyklus " + datei, "Unterblatt enthaelt sich selbst -- uebersprungen")
+        kimHinweis(e, "Zyklus " + datei, "Unterblatt enthält sich selbst -- übersprungen")
         RETURN
     END IF
     DIM unterId AS STRING : unterId = ""
@@ -876,7 +876,7 @@ FUNCTION kicadAusText(text AS STRING, name AS STRING, ordner AS STRING) AS Kicad
         RETURN e
     END IF
     IF VAL(w.kind("version").wert$(0)) < 20200000 THEN
-        e.fehler = "Zu alt: erst KiCad 6 schreibt Schaltplaene als .kicad_sch."
+        e.fehler = "Zu alt: erst KiCad 6 schreibt Schaltpläne als .kicad_sch."
         RETURN e
     END IF
     gKimWurzel = w.kind("uuid").wert$(0)

@@ -94,17 +94,17 @@ SUB statusAktualisieren()
         IF gSegment >= 0 THEN
             wahl = "   Draht: Segment " + STR$(gSegment + 1) + " von " + STR$(LEN(gDrahtGewaehlt.punkte) - 1) + " (Entf: Segment, Umschalt+Entf: Draht, F2: Netz umbenennen)"
         ELSE
-            wahl = "   Draht (Entf loescht ihn, F2: Netz umbenennen)"
+            wahl = "   Draht (Entf löscht ihn, F2: Netz umbenennen)"
         END IF
     END IF
-    IF auswahlAnzahl() > 1 THEN wahl = "   Auswahl: " + STR$(LEN(selB())) + " Bauteile, " + STR$(LEN(selD())) + " Draehte, " + STR$(LEN(selL())) + " Labels (ziehen verschiebt, Strg+C kopiert, Entf loescht)"
+    IF auswahlAnzahl() > 1 THEN wahl = "   Auswahl: " + STR$(LEN(selB())) + " Bauteile, " + STR$(LEN(selD())) + " Drähte, " + STR$(LEN(selL())) + " Labels (ziehen verschiebt, Strg+C kopiert, Entf löscht)"
     DIM netz AS STRING : netz = hoverText$()
     IF netz <> "" THEN netz = "   " + netz
     DIM blatt AS STRING : blatt = instanzPfadText$()
     IF LEN(gDok.blaetter) > 1 THEN blatt = blatt + " (Blatt " + STR$(aktuellerBlattIndex() + 1) + "/" + STR$(LEN(gDok.blaetter)) + ")"
     blatt = blatt + instanzText$()
     IF gSpMeldung <> "" THEN wahl = wahl + "   -- " + gSpMeldung
-    gtk_label_set_text(gStatus, blatt + "   " + wz + "   Zoom " + STR$(zoom) + "%" + pos + netz + wahl + "   [" + STR$(LEN(gBlatt.bauteile)) + " Bauteile, " + STR$(LEN(gBlatt.draehte)) + " Draehte, " + STR$(LEN(gBlatt.labels)) + " Labels]")
+    gtk_label_set_text(gStatus, blatt + "   " + wz + "   Zoom " + STR$(zoom) + "%" + pos + netz + wahl + "   [" + STR$(LEN(gBlatt.bauteile)) + " Bauteile, " + STR$(LEN(gBlatt.draehte)) + " Drähte, " + STR$(LEN(gBlatt.labels)) + " Labels]")
 END SUB
 
 SUB titelNachziehen()
@@ -248,14 +248,14 @@ SUB eigenschaftenDialog(b AS kern.Bauteil)
     DIM feldGeh AS INTEGER : feldGeh = feldNeu(b.gehaeuse)
     DIM feldBest AS INTEGER : feldBest = feldNeu(b.bestellnr)
     gtk_entry_set_placeholder_text(feldGeh, "z. B. 0805, DIP-8, TO-92")
-    gtk_entry_set_placeholder_text(feldBest, "fuer die Stueckliste")
+    gtk_entry_set_placeholder_text(feldBest, "für die Stückliste")
     gtk_grid_attach(g, etikettNeu("Symbol:"), 0, 0, 1, 1)
     gtk_grid_attach(g, etikettNeu(b.sym.name), 1, 0, 1, 1)
     gtk_grid_attach(g, etikettNeu("Referenz:"), 0, 1, 1, 1)
     gtk_grid_attach(g, feldRef, 1, 1, 1, 1)
     gtk_grid_attach(g, etikettNeu("Wert:"), 0, 2, 1, 1)
     gtk_grid_attach(g, feldWert, 1, 2, 1, 1)
-    gtk_grid_attach(g, etikettNeu("Gehaeuse:"), 0, 3, 1, 1)
+    gtk_grid_attach(g, etikettNeu("Gehäuse:"), 0, 3, 1, 1)
     gtk_grid_attach(g, feldGeh, 1, 3, 1, 1)
     gtk_grid_attach(g, etikettNeu("Bestellnummer:"), 0, 4, 1, 1)
     gtk_grid_attach(g, feldBest, 1, 4, 1, 1)
@@ -333,7 +333,7 @@ SUB eigenschaftenMehrere(liste AS ARRAY OF kern.Bauteil)
     gtk_grid_set_row_spacing(g, 6)
     gtk_grid_set_column_spacing(g, 10)
     gtk_container_set_border_width(g, 12)
-    DIM namen AS ARRAY OF STRING : namen = ["Wert:", "Gehaeuse:", "Bestellnummer:"]
+    DIM namen AS ARRAY OF STRING : namen = ["Wert:", "Gehäuse:", "Bestellnummer:"]
     DIM felder AS ARRAY OF INTEGER : felder = []
     DIM vorher AS ARRAY OF STRING : vorher = []
     DIM i AS INTEGER, j AS INTEGER
@@ -409,12 +409,12 @@ SUB ercAusfuehren()
         IF gErc[i].schwere = kern.ERC_FEHLER THEN nf = nf + 1
     NEXT
     DIM nw AS INTEGER : nw = LEN(gErc) - nf
-    gErcDlg = gtk_dialog_new_with_buttons("Elektrische Regelpruefung", gFenster, 0, "Schliessen", GTK_ANTWORT_OK, NIL)
+    gErcDlg = gtk_dialog_new_with_buttons("Elektrische Regelprüfung", gFenster, 0, "Schließen", GTK_ANTWORT_OK, NIL)
     DIM vb AS INTEGER : vb = gtk_box_new(GTK_SENKRECHT, 8)
     gtk_container_set_border_width(vb, 12)
     DIM kopf AS STRING
     IF LEN(gErc) = 0 THEN
-        kopf = "Keine Verstoesse gefunden."
+        kopf = "Keine Verstöße gefunden."
     ELSE
         kopf = STR$(nf) + " Fehler, " + STR$(nw) + " Warnungen -- eine Zeile anklicken springt hin."
     END IF
@@ -599,16 +599,16 @@ END SUB
 ' Groesse der Platine (Loecher). Was danach ueber den Rand ragt, meldet die
 ' Pruefung -- nichts wird still verschoben.
 SUB plGroesseDialog()
-    DIM d AS INTEGER : d = dialogNeu("Platinengroesse")
+    DIM d AS INTEGER : d = dialogNeu("Platinengröße")
     DIM g AS INTEGER : g = gtk_grid_new()
     gtk_grid_set_row_spacing(g, 6)
     gtk_grid_set_column_spacing(g, 10)
     gtk_container_set_border_width(g, 12)
     DIM fs AS INTEGER : fs = feldNeu(STR$(gDok.platine.spalten))
     DIM fz AS INTEGER : fz = feldNeu(STR$(gDok.platine.zeilen))
-    gtk_grid_attach(g, etikettNeu("Spalten (Loecher):"), 0, 0, 1, 1)
+    gtk_grid_attach(g, etikettNeu("Spalten (Löcher):"), 0, 0, 1, 1)
     gtk_grid_attach(g, fs, 1, 0, 1, 1)
-    gtk_grid_attach(g, etikettNeu("Zeilen (Loecher):"), 0, 1, 1, 1)
+    gtk_grid_attach(g, etikettNeu("Zeilen (Löcher):"), 0, 1, 1, 1)
     gtk_grid_attach(g, fz, 1, 1, 1, 1)
     gtk_box_pack_start(gtk_dialog_get_content_area(d), g, TRUE, TRUE, 0)
     gtk_widget_show_all(d)
@@ -621,7 +621,7 @@ SUB plGroesseDialog()
     IF NOT ok THEN RETURN
     DIM sp AS INTEGER, ze AS INTEGER
     IF NOT kern.ganzzahlLesen(ts, sp) OR NOT kern.ganzzahlLesen(tz, ze) OR sp < 3 OR ze < 3 OR sp > 300 OR ze > 300 THEN
-        meldung("Spalten und Zeilen muessen ganze Zahlen zwischen 3 und 300 sein.")
+        meldung("Spalten und Zeilen müssen ganze Zahlen zwischen 3 und 300 sein.")
         RETURN
     END IF
     plGroesseSetzen(sp, ze)
@@ -634,7 +634,7 @@ END SUB
 SUB aufExport(knopf AS INTEGER, daten AS INTEGER)
     DIM pfad AS STRING : pfad = dateiExportWahl("Netzliste exportieren", "netzliste.cir", ["SPICE (*.cir, *.sp)", "KiCad (*.net)", "CSV (*.csv)", "Text (*.txt)"], ["*.cir;*.sp", "*.net", "*.csv", "*.txt"])
     IF pfad = "" THEN RETURN
-    IF NOT exportNach(pfad) THEN meldung("Die Netzliste liess sich nicht nach " + pfad + " schreiben.")
+    IF NOT exportNach(pfad) THEN meldung("Die Netzliste ließ sich nicht nach " + pfad + " schreiben.")
 END SUB
 
 ' --- Werkzeug-Knoepfe
@@ -834,7 +834,7 @@ SUB aufBomHaken(knopf AS INTEGER, daten AS INTEGER)
 END SUB
 
 SUB stuecklisteZeigen()
-    DIM d AS INTEGER : d = gtk_dialog_new_with_buttons("Stueckliste", gFenster, GTK_DIALOG_MODAL, "Exportieren ...", ANTWORT_EXPORT, "Schliessen", GTK_ANTWORT_OK, NIL)
+    DIM d AS INTEGER : d = gtk_dialog_new_with_buttons("Stückliste", gFenster, GTK_DIALOG_MODAL, "Exportieren ...", ANTWORT_EXPORT, "Schließen", GTK_ANTWORT_OK, NIL)
     gtk_window_set_default_size(d, 720, 440)
     DIM vb AS INTEGER : vb = gtk_box_new(GTK_SENKRECHT, 8)
     gtk_container_set_border_width(vb, 12)
@@ -869,9 +869,9 @@ SUB stuecklisteZeigen()
     gtk_widget_show_all(d)
     gDlg = d : gDlgFeld1 = 0 : gDlgFeld2 = 0
     WHILE gtk_dialog_run(d) = ANTWORT_EXPORT
-        DIM pfad AS STRING : pfad = dateiExportWahl("Stueckliste exportieren", "stueckliste.csv", ["CSV (*.csv)", "Markdown (*.md)", "Text (*.txt)"], ["*.csv", "*.md", "*.txt"])
+        DIM pfad AS STRING : pfad = dateiExportWahl("Stückliste exportieren", "stueckliste.csv", ["CSV (*.csv)", "Markdown (*.md)", "Text (*.txt)"], ["*.csv", "*.md", "*.txt"])
         IF pfad <> "" THEN
-            IF NOT stuecklisteNach(pfad) THEN meldung("Die Stueckliste liess sich nicht nach " + pfad + " schreiben.")
+            IF NOT stuecklisteNach(pfad) THEN meldung("Die Stückliste ließ sich nicht nach " + pfad + " schreiben.")
         END IF
     WEND
     gDlg = 0
@@ -893,15 +893,15 @@ END SUB
 
 ' --- Datei
 FUNCTION dateiWahl(sichern AS BOOLEAN) AS STRING
-    DIM titel AS STRING : titel = "Oeffnen"
+    DIM titel AS STRING : titel = "Öffnen"
     DIM aktion AS INTEGER : aktion = GTK_DATEI_OEFFNEN
-    DIM knopf AS STRING : knopf = "Oeffnen"
+    DIM knopf AS STRING : knopf = "Öffnen"
     IF sichern THEN titel = "Speichern" : aktion = GTK_DATEI_SICHERN : knopf = "Speichern"
     DIM d AS INTEGER : d = gtk_file_chooser_dialog_new(titel, gFenster, aktion, "Abbrechen", GTK_ANTWORT_ABBRECHEN, knopf, GTK_ANTWORT_ANNEHMEN, NIL)
     DIM filter AS INTEGER
     IF NOT sichern THEN
         filter = gtk_file_filter_new()
-        gtk_file_filter_set_name(filter, "Schaltplaene (*.fkn, *.kicad_sch)")
+        gtk_file_filter_set_name(filter, "Schaltpläne (*.fkn, *.kicad_sch)")
         gtk_file_filter_add_pattern(filter, "*.fkn")
         gtk_file_filter_add_pattern(filter, "*.kicad_sch")
         gtk_file_chooser_add_filter(d, filter)
@@ -1352,7 +1352,7 @@ FUNCTION probe(daten AS INTEGER) AS BOOLEAN
             ' Rahmen waehlt alles ganz Umschlossene
             auswahlAufheben()
             rahmenAnwendenWelt(1500, 1000, 2600, 3000)
-            pruefe("Rahmen", STR$(LEN(selB())) + " Bauteile, " + STR$(LEN(selD())) + " Draehte, " + STR$(LEN(selL())) + " Labels", "2 Bauteile, 2 Draehte, 1 Labels")
+            pruefe("Rahmen", STR$(LEN(selB())) + " Bauteile, " + STR$(LEN(selD())) + " Drähte, " + STR$(LEN(selL())) + " Labels", "2 Bauteile, 2 Drähte, 1 Labels")
             umschalten(gBlatt.bauteile[2])
             pruefe("Umschalten dazu", STR$(LEN(selB())), "3")
             umschalten(gBlatt.bauteile[2])
@@ -1838,7 +1838,7 @@ FUNCTION probe(daten AS INTEGER) AS BOOLEAN
             pruefe("je Bruecke ein Undo-Schritt", STR$(LEN(gUndo) - pundo), STR$(pluft))
             pruefe("Bruecken (Streifenraster)", STR$(gDok.platine.bahnen[0].art), STR$(kern.BA_BRUECKE))
             statusAktualisieren()
-            pruefe("Statuszeile der Platine", STR$(CONTAINS(gtk_label_get_text(gStatus), "Luftlinien 0, Kurzschluesse 0")), STR$(TRUE))
+            pruefe("Statuszeile der Platine", STR$(CONTAINS(gtk_label_get_text(gStatus), "Luftlinien 0, Kurzschlüsse 0")), STR$(TRUE))
             ' Loch unter der Maus nennt das Netz
             DIM ppad AS kern.Pad : ppad = pbr.pads[0]
             lz = plDruck(lochX(ppad.s), lochY(ppad.z), 3, FALSE)
@@ -1911,7 +1911,7 @@ FUNCTION probe(daten AS INTEGER) AS BOOLEAN
             plLos()
             pruefe("Rahmen waehlt alle Teile", STR$(LEN(plAuswahlListe())), STR$(LEN(gDok.platine.teile)))
             statusAktualisieren()
-            pruefe("Statuszeile nennt die Gruppe", STR$(CONTAINS(gtk_label_get_text(gStatus), STR$(LEN(gDok.platine.teile)) + " Teile gewaehlt")), STR$(TRUE))
+            pruefe("Statuszeile nennt die Gruppe", STR$(CONTAINS(gtk_label_get_text(gStatus), STR$(LEN(gDok.platine.teile)) + " Teile gewählt")), STR$(TRUE))
             DIM gS0 AS INTEGER : gS0 = gDok.platine.teile[0].s
             DIM gS1 AS INTEGER : gS1 = gDok.platine.teile[LEN(gDok.platine.teile) - 1].s
             pundo = LEN(gUndo)
@@ -1937,7 +1937,7 @@ FUNCTION probe(daten AS INTEGER) AS BOOLEAN
             NEXT
             DIM gdRand AS INTEGER : gdRand = 0
             FOR gdi = 0 TO LEN(gd1.fehler) - 1
-                IF CONTAINS(gd1.fehler[gdi].text, "ausserhalb") THEN gdRand = gdRand + 1
+                IF CONTAINS(gd1.fehler[gdi].text, "außerhalb") THEN gdRand = gdRand + 1
             NEXT
             pruefe("Gruppe dreht als Ganzes (Abstaende bleiben, nichts ueber dem Rand)", STR$(gdGleich) + " " + STR$(gdRand) + " " + STR$(LEN(gUndo) - pundo), STR$(TRUE) + " 0 1")
             lz = plTaste(K_R)
@@ -2247,7 +2247,7 @@ FUNCTION probe(daten AS INTEGER) AS BOOLEAN
             blattWechseln(0)
             probeUndo0 = LEN(gUndo)
             DIM bplan AS ARRAY OF BerichtSeite : bplan = berichtPlan()
-            pruefe("Bericht ohne Platine", STR$(LEN(bplan)) + " " + bplan[0].art + " " + bplan[1].art + " " + bplan[LEN(bplan) - 1].abschnitt, STR$(2 + LEN(gDok.blaetter) + 2) + " deck blatt Elektrische Regelpruefung")
+            pruefe("Bericht ohne Platine", STR$(LEN(bplan)) + " " + bplan[0].art + " " + bplan[1].art + " " + bplan[LEN(bplan) - 1].abschnitt, STR$(2 + LEN(gDok.blaetter) + 2) + " deck blatt Elektrische Regelprüfung")
             DIM binh AS ARRAY OF STRING : binh = berichtInhalt(bplan)
             pruefe("Inhaltsverzeichnis", binh[0], PADR$("Schaltplan", 30) + "Seite 2")
             IF fotoZiel <> "" THEN
@@ -2696,16 +2696,16 @@ gKopf = gtk_header_bar_new()
 gtk_header_bar_set_show_close_button(gKopf, TRUE)
 gtk_header_bar_set_title(gKopf, "Funkenflug")
 gtk_window_set_titlebar(gFenster, gKopf)
-DIM knopfOeffnen AS INTEGER : knopfOeffnen = gtk_button_new_with_label("Oeffnen")
+DIM knopfOeffnen AS INTEGER : knopfOeffnen = gtk_button_new_with_label("Öffnen")
 DIM knopfSpeichern AS INTEGER : knopfSpeichern = gtk_button_new_with_label("Speichern")
 gKnopfZurueck = gtk_button_new_with_label("↶")
 gKnopfVor = gtk_button_new_with_label("↷")
-gtk_widget_set_tooltip_text(gKnopfZurueck, "Rueckgaengig (Strg+Z)")
+gtk_widget_set_tooltip_text(gKnopfZurueck, "Rückgängig (Strg+Z)")
 gtk_widget_set_tooltip_text(gKnopfVor, "Wiederholen (Strg+Y)")
 gtk_header_bar_pack_start(gKopf, knopfOeffnen)
 gtk_header_bar_pack_start(gKopf, knopfSpeichern)
 gDateiKnopf = gtk_button_new_with_label("Datei ▾")
-gtk_widget_set_tooltip_text(gDateiKnopf, "Speichern unter, zuletzt geoeffnete Dateien")
+gtk_widget_set_tooltip_text(gDateiKnopf, "Speichern unter, zuletzt geöffnete Dateien")
 gtk_header_bar_pack_start(gKopf, gDateiKnopf)
 gtk_header_bar_pack_start(gKopf, gKnopfZurueck)
 gtk_header_bar_pack_start(gKopf, gKnopfVor)
@@ -2719,8 +2719,8 @@ gtk_box_pack_start(ansichtBox, gKnopfPlatine, FALSE, FALSE, 0)
 gtk_header_bar_pack_start(gKopf, ansichtBox)
 DIM knopfErc AS INTEGER : knopfErc = gtk_button_new_with_label("ERC")
 DIM knopfAusgabe AS INTEGER : knopfAusgabe = gtk_button_new_with_label("Ausgabe ▾")
-gtk_widget_set_tooltip_text(knopfErc, "Elektrische Regelpruefung")
-gtk_widget_set_tooltip_text(knopfAusgabe, "PDF/SVG/PNG, Drucken, Stueckliste, Netzliste")
+gtk_widget_set_tooltip_text(knopfErc, "Elektrische Regelprüfung")
+gtk_widget_set_tooltip_text(knopfAusgabe, "PDF/SVG/PNG, Drucken, Stückliste, Netzliste")
 gtk_header_bar_pack_end(gKopf, knopfErc)
 DIM knopfSim AS INTEGER : knopfSim = gtk_button_new_with_label("Simulation ▾")
 gtk_widget_set_tooltip_text(knopfSim, "Mit ngspice rechnen: Arbeitspunkt, Zeitverlauf, Frequenzgang")
@@ -2734,7 +2734,7 @@ gtk_header_bar_pack_end(gKopf, knopfBearb)
 bearbeitenMenueBauen()
 dateiMenueBauen()
 DIM knopfBlatt AS INTEGER : knopfBlatt = gtk_button_new_with_label("Blatt ▾")
-gtk_widget_set_tooltip_text(knopfBlatt, "Blaetter anlegen, umbenennen, loeschen (Bild auf/ab wechselt)")
+gtk_widget_set_tooltip_text(knopfBlatt, "Blätter anlegen, umbenennen, löschen (Bild auf/ab wechselt)")
 gtk_header_bar_pack_end(gKopf, knopfBlatt)
 blattMenueBauen()
 
@@ -2744,7 +2744,7 @@ gtkKlasse(leiste, "leiste")
 gKnopfAuswahl = leistenKnopf("Auswahl")
 gKnopfDraht = leistenKnopf("Draht")
 gKnopfLabel = leistenKnopf("Label")
-gtk_widget_set_tooltip_text(gKnopfAuswahl, "Auswaehlen, ziehen; Doppelklick bearbeitet (A)")
+gtk_widget_set_tooltip_text(gKnopfAuswahl, "Auswählen, ziehen; Doppelklick bearbeitet (A)")
 gtk_widget_set_tooltip_text(gKnopfDraht, "Draht zeichnen (W)")
 gtk_widget_set_tooltip_text(gKnopfLabel, "Netz-Label setzen (L)")
 gtk_box_pack_start(leiste, gKnopfAuswahl, FALSE, FALSE, 0)
@@ -2755,14 +2755,14 @@ gtk_widget_set_tooltip_text(gKnopfBus, "Bus zeichnen (B): Name wie D[0..7]; ein 
 gtk_box_pack_start(leiste, gKnopfBus, FALSE, FALSE, 0)
 signal(gKnopfBus, "clicked", aufBus, 0, 0, 0)
 gKnopfMessen = leistenKnopf("Messen")
-gtk_widget_set_tooltip_text(gKnopfMessen, "Abstand messen: zwei Punkte klicken, faengt an Pins und Drahtenden (M)")
+gtk_widget_set_tooltip_text(gKnopfMessen, "Abstand messen: zwei Punkte klicken, fängt an Pins und Drahtenden (M)")
 gtk_box_pack_start(leiste, gKnopfMessen, FALSE, FALSE, 0)
 DIM etikett AS INTEGER : etikett = gtk_label_new("  Bauteil:")
 gtk_box_pack_start(leiste, etikett, FALSE, FALSE, 0)
 gSymbolWahl = gtk_combo_box_text_new()
 gtk_box_pack_start(leiste, gSymbolWahl, FALSE, FALSE, 0)
 DIM knopfSymbol AS INTEGER : knopfSymbol = gtk_button_new_with_label("Symbol ...")
-gtk_widget_set_tooltip_text(knopfSymbol, "Eigenes Bauteil/IC anlegen; ist ein eigenes gewaehlt, es bearbeiten")
+gtk_widget_set_tooltip_text(knopfSymbol, "Eigenes Bauteil/IC anlegen; ist ein eigenes gewählt, es bearbeiten")
 gtk_box_pack_start(leiste, knopfSymbol, FALSE, FALSE, 0)
 DIM knopfKicad AS INTEGER : knopfKicad = gtk_button_new_with_label("KiCad ...")
 gtk_widget_set_tooltip_text(knopfKicad, "Ein Symbol aus den KiCad-Bibliotheken (.kicad_sym) suchen und einsetzen")
@@ -2775,9 +2775,9 @@ gtkKlasse(gPlLeiste, "leiste")
 gPlKnopfAuswahl = leistenKnopf("Auswahl")
 gPlKnopfBahn = leistenKnopf("Bahn")
 gPlKnopfTrennen = leistenKnopf("Trennen")
-gtk_widget_set_tooltip_text(gPlKnopfAuswahl, "Teil ziehen, R dreht, Entf nimmt es herunter; Bahn anklicken + Entf loescht sie (A)")
-gtk_widget_set_tooltip_text(gPlKnopfBahn, "Loch fuer Loch: auf Lochraster gerade = Loetbahn, sonst Drahtbruecke; Umschalt = Bruecke, rechte Taste beendet (B)")
-gtk_widget_set_tooltip_text(gPlKnopfTrennen, "Streifen an einem Loch trennen bzw. wieder schliessen (T)")
+gtk_widget_set_tooltip_text(gPlKnopfAuswahl, "Teil ziehen, R dreht, Entf nimmt es herunter; Bahn anklicken + Entf löscht sie (A)")
+gtk_widget_set_tooltip_text(gPlKnopfBahn, "Loch für Loch: auf Lochraster gerade = Lötbahn, sonst Drahtbrücke; Umschalt = Brücke, rechte Taste beendet (B)")
+gtk_widget_set_tooltip_text(gPlKnopfTrennen, "Streifen an einem Loch trennen bzw. wieder schließen (T)")
 gtk_box_pack_start(gPlLeiste, gPlKnopfAuswahl, FALSE, FALSE, 0)
 gtk_box_pack_start(gPlLeiste, gPlKnopfBahn, FALSE, FALSE, 0)
 gtk_box_pack_start(gPlLeiste, gPlKnopfTrennen, FALSE, FALSE, 0)
@@ -2785,16 +2785,16 @@ DIM knopfEinsetzen AS INTEGER : knopfEinsetzen = gtk_button_new_with_label("Eins
 gtk_widget_set_tooltip_text(knopfEinsetzen, "Bauteile, die noch fehlen, auf die Platine setzen")
 gtk_box_pack_start(gPlLeiste, knopfEinsetzen, FALSE, FALSE, 0)
 gPlKnopfVerbinden = gtk_button_new_with_label("Verbinden")
-gtk_widget_set_tooltip_text(gPlKnopfVerbinden, "Luftlinien verbinden: Streifenraster mit Bruecken, Lochraster mit Loetbahnen; nichts, was einen Kurzschluss gaebe (V)")
+gtk_widget_set_tooltip_text(gPlKnopfVerbinden, "Luftlinien verbinden: Streifenraster mit Brücken, Lochraster mit Lötbahnen; nichts, was einen Kurzschluss gäbe (V)")
 gtk_box_pack_start(gPlLeiste, gPlKnopfVerbinden, FALSE, FALSE, 0)
 gPlArtWahl = gtk_combo_box_text_new()
 gtk_combo_box_text_append_text(gPlArtWahl, "Streifenraster")
 gtk_combo_box_text_append_text(gPlArtWahl, "Lochraster")
 gtk_box_pack_start(gPlLeiste, gPlArtWahl, FALSE, FALSE, 0)
-DIM knopfGroesse AS INTEGER : knopfGroesse = gtk_button_new_with_label("Groesse ...")
+DIM knopfGroesse AS INTEGER : knopfGroesse = gtk_button_new_with_label("Größe ...")
 gtk_box_pack_start(gPlLeiste, knopfGroesse, FALSE, FALSE, 0)
 DIM knopf3d AS INTEGER : knopf3d = gtk_button_new_with_label("3D")
-gtk_widget_set_tooltip_text(knopf3d, "Die Platine in 3D: ziehen dreht, Mausrad zoomt, auch die Loetseite")
+gtk_widget_set_tooltip_text(knopf3d, "Die Platine in 3D: ziehen dreht, Mausrad zoomt, auch die Lötseite")
 gtk_box_pack_start(gPlLeiste, knopf3d, FALSE, FALSE, 0)
 gtk_box_pack_start(vbox, gPlLeiste, FALSE, FALSE, 0)
 gtk_box_pack_start(vbox, reiterNeu(), FALSE, FALSE, 0)

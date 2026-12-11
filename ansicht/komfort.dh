@@ -191,7 +191,7 @@ SUB dateiLaden(pfad AS STRING)
     DIM aus AS BOOLEAN : aus = FALSE
     IF FILEEXISTS(sich) THEN
         IF FILETIME(sich) >= FILETIME(pfad) THEN
-            IF bestaetigen("Sicherung gefunden", "Zu " + BASENAME(pfad) + " gibt es eine automatische Sicherung" + CHR$(10) + "mit Aenderungen, die nicht gespeichert wurden." + CHR$(10) + CHR$(10) + "Die Sicherung laden? (Die Datei selbst bleibt unveraendert.)", "Sicherung laden") THEN
+            IF bestaetigen("Sicherung gefunden", "Zu " + BASENAME(pfad) + " gibt es eine automatische Sicherung" + CHR$(10) + "mit Änderungen, die nicht gespeichert wurden." + CHR$(10) + CHR$(10) + "Die Sicherung laden? (Die Datei selbst bleibt unverändert.)", "Sicherung laden") THEN
                 quelle = sich
                 aus = TRUE
             END IF
@@ -201,7 +201,7 @@ SUB dateiLaden(pfad AS STRING)
     TRY
         d = kern.dokumentLaden(quelle)
     CATCH e
-        meldung("Die Datei " + BASENAME(quelle) + " liess sich nicht lesen.")
+        meldung("Die Datei " + BASENAME(quelle) + " ließ sich nicht lesen.")
         RETURN
     END TRY
     gPfad = pfad
@@ -215,7 +215,7 @@ SUB dateiLaden(pfad AS STRING)
     IF aus THEN gAenderungen = 1
     titelNachziehen()
     zuletztMerken(pfad)
-    gSpMeldung = IIF(aus, "Sicherung geladen -- Speichern uebernimmt sie in die Datei", "")
+    gSpMeldung = IIF(aus, "Sicherung geladen -- Speichern übernimmt sie in die Datei", "")
     statusAktualisieren()
 END SUB
 
@@ -224,7 +224,7 @@ SUB kicadLaden(pfad AS STRING)
     TRY
         e = kern.kicadImportieren(pfad)
     CATCH fe
-        meldung("Die Datei " + BASENAME(pfad) + " liess sich nicht lesen.")
+        meldung("Die Datei " + BASENAME(pfad) + " ließ sich nicht lesen.")
         RETURN
     END TRY
     IF NOT e.ok THEN
@@ -247,7 +247,7 @@ SUB kicadLaden(pfad AS STRING)
     FOR bi = 0 TO LEN(e.dok.blaetter) - 1
         teile = teile + LEN(e.dok.blaetter[bi].bauteile)
     NEXT
-    gSpMeldung = "KiCad importiert: " + STR$(LEN(e.dok.blaetter)) + " Blatt/Blaetter, " + STR$(teile) + " Bauteile -- Speichern legt eine .fkn an"
+    gSpMeldung = "KiCad importiert: " + STR$(LEN(e.dok.blaetter)) + " Blatt/Blätter, " + STR$(teile) + " Bauteile -- Speichern legt eine .fkn an"
     statusAktualisieren()
     IF LEN(e.hinweise) > 0 THEN meldung("KiCad-Import von " + BASENAME(pfad) + ":" + CHR$(10) + CHR$(10) + "- " + JOIN$(e.hinweise, CHR$(10) + "- "))
 END SUB
@@ -261,7 +261,7 @@ FUNCTION startSicherungAnbieten(daten AS INTEGER) AS BOOLEAN
         TRY
             d = kern.dokumentLaden(sich)
         CATCH e
-            meldung("Die Sicherung liess sich nicht lesen.")
+            meldung("Die Sicherung ließ sich nicht lesen.")
             RETURN FALSE
         END TRY
         leinwandDokument(d)
@@ -288,12 +288,12 @@ SUB annotierenUI(alle AS BOOLEAN)
         verlaufMerkenStand(stand, idx)
         geaendert()
     END IF
-    gSpMeldung = IIF(n = 0, "Referenzen: nichts zu tun", STR$(n) + " Referenz(en) " + IIF(alle, "neu vergeben", "ergaenzt"))
+    gSpMeldung = IIF(n = 0, "Referenzen: nichts zu tun", STR$(n) + " Referenz(en) " + IIF(alle, "neu vergeben", "ergänzt"))
     statusAktualisieren()
 END SUB
 
 SUB aufMenueAnnotieren(e AS INTEGER, d AS INTEGER)
-    IF bestaetigen("Neu annotieren", "Alle Referenzen neu vergeben -- Blatt fuer Blatt, zeilenweise von oben links?" + CHR$(10) + "Was schon auf einer Platine oder Liste steht, passt danach nicht mehr." + CHR$(10) + "(Laesst sich mit Rueckgaengig zuruecknehmen.)", "Neu vergeben") THEN annotierenUI(TRUE)
+    IF bestaetigen("Neu annotieren", "Alle Referenzen neu vergeben -- Blatt für Blatt, zeilenweise von oben links?" + CHR$(10) + "Was schon auf einer Platine oder Liste steht, passt danach nicht mehr." + CHR$(10) + "(Lässt sich mit Rückgängig zurücknehmen.)", "Neu vergeben") THEN annotierenUI(TRUE)
 END SUB
 
 SUB aufMenueFehlende(e AS INTEGER, d AS INTEGER)
@@ -481,7 +481,7 @@ SUB suchenZeigen()
         gtk_window_present(gSuDlg)
         RETURN
     END IF
-    gSuDlg = gtk_dialog_new_with_buttons("Suchen & Ersetzen", gFenster, 0, "Alle ersetzen", SU_ERSETZEN, "Schliessen", GTK_ANTWORT_OK, NIL)
+    gSuDlg = gtk_dialog_new_with_buttons("Suchen & Ersetzen", gFenster, 0, "Alle ersetzen", SU_ERSETZEN, "Schließen", GTK_ANTWORT_OK, NIL)
     DIM vb AS INTEGER : vb = gtk_box_new(GTK_SENKRECHT, 8)
     gtk_container_set_border_width(vb, 12)
     DIM g AS INTEGER : g = gtk_grid_new()
@@ -499,7 +499,7 @@ SUB suchenZeigen()
     gSuRef = gtk_check_button_new_with_label("Referenzen")
     gSuWert = gtk_check_button_new_with_label("Werte")
     gSuLabel = gtk_check_button_new_with_label("Labels")
-    gSuGross = gtk_check_button_new_with_label("Gross/klein beachten")
+    gSuGross = gtk_check_button_new_with_label("Groß/klein beachten")
     gtk_toggle_button_set_active(gSuRef, TRUE)
     gtk_toggle_button_set_active(gSuWert, TRUE)
     gtk_toggle_button_set_active(gSuLabel, TRUE)

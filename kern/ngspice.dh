@@ -79,7 +79,7 @@ END FUNCTION
 
 FUNCTION ngspiceBereit(BYREF fehler AS STRING) AS BOOLEAN
     IF gNgAus THEN
-        fehler = "ngspice hat sich beendet und laesst sich in diesem Lauf nicht neu laden -- Funkenflug bitte neu starten."
+        fehler = "ngspice hat sich beendet und lässt sich in diesem Lauf nicht neu laden -- Funkenflug bitte neu starten."
         RETURN FALSE
     END IF
     IF gNgBereit THEN RETURN TRUE
@@ -93,7 +93,7 @@ FUNCTION ngspiceBereit(BYREF fehler AS STRING) AS BOOLEAN
     TRY
         DIM r AS INTEGER : r = ngSpice_Init(ngDruck, ngStatus, ngEnde, 0, 0, 0, 0)
     CATCH e
-        fehler = "ngspice liess sich nicht laden (" + pfad + "): " + e
+        fehler = "ngspice ließ sich nicht laden (" + pfad + "): " + e
         gNgAus = TRUE
         RETURN FALSE
     END TRY

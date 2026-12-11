@@ -297,7 +297,7 @@ SUB ercBusBlatt(dok AS Dokument, n AS Netze, bi AS INTEGER, BYREF warnungen AS A
             DIM wid AS STRING
             DIM nm AS STRING : nm = busGruppenName$(bl, g, i, wid)
             DIM ort AS Punkt : ort = bl.busse[i].punkte[0]
-            IF wid <> "" THEN ARRAY_PUSH(warnungen, NEW Verstoss(ERC_WARNUNG, "Zusammenhaengende Busse heissen verschieden: " + nm + " und " + wid, bi, ort.x, ort.y))
+            IF wid <> "" THEN ARRAY_PUSH(warnungen, NEW Verstoss(ERC_WARNUNG, "Zusammenhängende Busse heißen verschieden: " + nm + " und " + wid, bi, ort.x, ort.y))
             DIM fe AS STRING
             DIM m AS ARRAY OF STRING : m = busMitglieder(nm, fe)
             IF fe <> "" THEN ARRAY_PUSH(warnungen, NEW Verstoss(ERC_WARNUNG, fe, bi, ort.x, ort.y))
@@ -330,7 +330,7 @@ SUB ercBusBlatt(dok AS Dokument, n AS Netze, bi AS INTEGER, BYREF warnungen AS A
                 IF LEN(nn) = 0 THEN
                     ARRAY_PUSH(warnungen, NEW Verstoss(ERC_WARNUNG, "Abzweig vom Bus " + bname + " ohne Label -- welches Mitglied ist es?", bi, p.x, p.y))
                 ELSE
-                    ARRAY_PUSH(warnungen, NEW Verstoss(ERC_WARNUNG, JOIN$(nn, "/") + " gehoert nicht zum Bus " + bname, bi, p.x, p.y))
+                    ARRAY_PUSH(warnungen, NEW Verstoss(ERC_WARNUNG, JOIN$(nn, "/") + " gehört nicht zum Bus " + bname, bi, p.x, p.y))
                 END IF
             NEXT
         NEXT

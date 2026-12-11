@@ -38,7 +38,7 @@ VV_VCC VCC 0 DC 5.0
 R1 VCC N1 4.7k
 D1 N1 0 D_LED
 .model D_LED D(IS=1.1e-18 N=2 RS=2 CJO=30p BV=5 IBV=10u)
-* Hinweis: Modell geschaetzt (Wert unbekannt): D1
+* Hinweis: Modell geschätzt (Wert unbekannt): D1
 * Hinweis: Versorgung ohne Spannung im Namen, gerechnet mit 5 V: VCC
 .end
 SPICE enthaelt R1 VCC N1 4.7k: TRUE  (erwartet TRUE)
@@ -144,16 +144,16 @@ Bauform-Vorgabe im Symbol: TO92-GDS  (erwartet TO92-GDS)
 Fehler eigene Bauform: TRUE TRUE TRUE TRUE TRUE  (erwartet TRUE TRUE TRUE TRUE TRUE)
 Mehr Bauformen: TO92 TRUE 3  TO220-GDS TRUE TO220-GDS G  TO92-EEB FALSE  HDR2X5 TRUE 10 Pin 2 bei 1,0 Pin 10 bei 1,4  TRIM TRUE Schleifer 1,1  (erwartet TO92 TRUE 3  TO220-GDS TRUE TO220-GDS G  TO92-EEB FALSE  HDR2X5 TRUE 10 Pin 2 bei 1,0 Pin 10 bei 1,4  TRIM TRUE Schleifer 1,1)
 Arbeitsliste: Trennstellen TRUE  Bruecken TRUE  Bauteile TRUE  R1 vor D1 TRUE  Laenge mm TRUE  kein Schluessel TRUE  (erwartet alle TRUE)
-Platine 30 x 20 Loecher, Streifenraster -- Spalte/Zeile ab 1, von oben links auf der Bestueckungsseite
+Platine 30 x 20 Löcher, Streifenraster -- Spalte/Zeile ab 1, von oben links auf der Bestückungsseite
 
 Trennstellen (10):
   3/2     6/2     3/3     6/3     3/4     6/4     3/5     3/6     
   3/8     3/9     
 
-Drahtbruecken (3):
-  2/2     - 5/2     Laenge 3.0 Loecher (7.6 mm)
-  2/6     - 2/8     Laenge 2.0 Loecher (5.1 mm)
-  2/9     - 5/4     Laenge 5.8 Loecher (14.8 mm)
+Drahtbrücken (3):
+  2/2     - 5/2     Länge 3.0 Löcher (7.6 mm)
+  2/6     - 2/8     Länge 2.0 Löcher (5.1 mm)
+  2/9     - 5/4     Länge 5.8 Löcher (14.8 mm)
 
 Bauteile (3):
   C1    100n      RAD2      Bein 1 bei 5/2     gedreht 90 Grad
@@ -192,7 +192,7 @@ KiCad-Unterblatt: R3.1 SIG_EIN  R3.2 SIG_AUS  (erwartet SIG_EIN SIG_AUS)
 KiCad-Instanzen: R4.1 SIG2_EIN  R4.2 SIG2_AUS  Blattsymbole 2  kein Mehrfach-Hinweis TRUE  (erwartet SIG2_EIN SIG2_AUS  Blattsymbole 2  TRUE)
 KiCad-Kreuzung: mit Punkt verbunden TRUE  ohne Punkt verbunden FALSE  (erwartet TRUE FALSE)
 KiCad-Teile: R1 10k Laenge -600  U1B kicad:Test:NAND2/2 DIP14 5 Pins  Q1 TO92  (erwartet 10k Laenge -600  U1B kicad:Test:NAND2/2 DIP14 5 Pins  Q1 TO92)
-KiCad-Hinweise: Freie Grafik: freie Texte und Zeichnungen auf dem Blatt weggelassen | Bus-Alias: Bus-Aliase kennt Funkenflug nicht (weggelassen) | Versteckte Versorgung: versteckte Versorgungs-Pins (z. B. VCC/GND von Logik-ICs) haengen wie in KiCad am gleichnamigen Netz (2x)
+KiCad-Hinweise: Freie Grafik: freie Texte und Zeichnungen auf dem Blatt weggelassen | Bus-Alias: Bus-Aliase kennt Funkenflug nicht (weggelassen) | Versteckte Versorgung: versteckte Versorgungs-Pins (z. B. VCC/GND von Logik-ICs) hängen wie in KiCad am gleichnamigen Netz (2x)
 KiCad-Fremd: ok FALSE  Das ist kein KiCad-Schaltplan (kicad_sch fehlt).  (erwartet FALSE  ... kein KiCad-Schaltplan)
 KiCad->.fkn: gespeichert TRUE  R3.2 SIG_AUS  Q5.1 Q5_1  (erwartet TRUE SIG_AUS Q5_1)
 siZahl: 0.01 4700.0 1000000.0 1000000.0 0.0000022 0.01 1000.0 3.3 5.0 ? -12.0  (erwartet 0.01 4700.0 1000000.0 1000000.0 0.0000022 0.01 1000.0 3.3 5.0 ? -12.0)

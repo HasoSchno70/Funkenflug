@@ -448,7 +448,7 @@ FUNCTION gerberErzeugen(dok AS Dokument, projekt AS STRING) AS GerberSatz
     drl = drl + "T0" + nl + "M30" + nl
     ' --- was die Pruefung meldet
     IF LEN(r.luft) > 0 THEN ARRAY_PUSH(gs.hinweise, STR$(LEN(r.luft)) + " Luftlinie(n) noch offen -- diese Verbindungen fehlen auf der Platine")
-    IF r.kurzschluesse > 0 THEN ARRAY_PUSH(gs.hinweise, STR$(r.kurzschluesse) + " Kurzschluss/Kurzschluesse auf der Platine")
+    IF r.kurzschluesse > 0 THEN ARRAY_PUSH(gs.hinweise, STR$(r.kurzschluesse) + " Kurzschluss/Kurzschlüsse auf der Platine")
     IF LEN(r.unplatziert) > 0 THEN ARRAY_PUSH(gs.hinweise, "nicht auf der Platine: " + JOIN$(r.unplatziert, ", "))
     IF LEN(pl.teile) = 0 THEN ARRAY_PUSH(gs.hinweise, "auf der Platine steckt noch nichts")
     DIM lies AS STRING : lies = "Funkenflug -- Gerber-Datensatz " + projekt + nl + nl

@@ -181,7 +181,7 @@ END FUNCTION
 ' Verbindet das Umbenennen zwei Netze, fragt es vorher.
 FUNCTION umbenennenErlaubt(neu AS STRING, x AS INTEGER, y AS INTEGER) AS BOOLEAN
     IF NOT nameAufAnderemNetz(neu, x, y) THEN RETURN TRUE
-    RETURN bestaetigen("Netze zusammenfuehren?", "Den Namen " + neu + " traegt schon ein anderes Netz." + CHR$(10) + "Umbenennen verbindet beide Netze elektrisch.", "Zusammenfuehren")
+    RETURN bestaetigen("Netze zusammenführen?", "Den Namen " + neu + " trägt schon ein anderes Netz." + CHR$(10) + "Umbenennen verbindet beide Netze elektrisch.", "Zusammenführen")
 END FUNCTION
 
 ' Ein Label umbenennen: gleichnamige Labels und Versorgungen mit (Haken),
@@ -465,7 +465,7 @@ SUB labelSetzen()
     ' Position VOR dem Dialog festhalten: waehrend er offen ist, koennen
     ' Mausereignisse gMausWX/WY schon verschieben.
     DIM ort AS kern.Punkt : ort = NEW kern.Punkt(gMausWX, gMausWY)
-    DIM text AS STRING : text = TRIM$(umbenennenDialog$("Label setzen", "Netzname:", "", "global -- verbindet gleichnamige Labels auf allen Blaettern", gLabelGlobal))
+    DIM text AS STRING : text = TRIM$(umbenennenDialog$("Label setzen", "Netzname:", "", "global -- verbindet gleichnamige Labels auf allen Blättern", gLabelGlobal))
     IF text = "" THEN RETURN
     gLabelGlobal = gDlgHakenWert                       ' das naechste Label wie dieses
     verlaufMerken()
@@ -510,7 +510,7 @@ FUNCTION mmText$(u AS FLOAT) AS STRING
 END FUNCTION
 
 FUNCTION messText$() AS STRING
-    IF NOT gMessAktiv THEN RETURN "Messen: Anfang klicken (faengt an Pins und Drahtenden)"
+    IF NOT gMessAktiv THEN RETURN "Messen: Anfang klicken (fängt an Pins und Drahtenden)"
     DIM dx AS INTEGER : dx = messEndeX() - gMessAX
     DIM dy AS INTEGER : dy = messEndeY() - gMessAY
     DIM d AS FLOAT : d = SQR(dx * dx + dy * dy)

@@ -48,7 +48,7 @@ END SUB
 SUB p3Laden()
     g3Modell = kern.platineModell3(gDok)
     g3Eingepasst = FALSE              ' Platine kann eine andere Groesse haben
-    IF g3Info <> 0 THEN gtk_label_set_text(g3Info, STR$(g3Modell.koerper) + " Bauteile, " + STR$(LEN(g3Modell.flaechen)) + " Flaechen -- ziehen dreht, Mausrad zoomt.")
+    IF g3Info <> 0 THEN gtk_label_set_text(g3Info, STR$(g3Modell.koerper) + " Bauteile, " + STR$(LEN(g3Modell.flaechen)) + " Flächen -- ziehen dreht, Mausrad zoomt.")
     IF g3Flaeche <> 0 THEN gtk_widget_queue_draw(g3Flaeche)
 END SUB
 
@@ -60,16 +60,16 @@ SUB platine3dZeigen()
     END IF
     g3Kamera = NEW kern.Kamera3()
     g3Eingepasst = FALSE
-    g3Dlg = gtk_dialog_new_with_buttons("Platine in 3D", gFenster, 0, "Schliessen", GTK_ANTWORT_OK, NIL)
+    g3Dlg = gtk_dialog_new_with_buttons("Platine in 3D", gFenster, 0, "Schließen", GTK_ANTWORT_OK, NIL)
     gtk_window_set_default_size(g3Dlg, 900, 620)
     DIM vb AS INTEGER : vb = gtk_box_new(GTK_SENKRECHT, 6)
     gtk_container_set_border_width(vb, 6)
     DIM leiste AS INTEGER : leiste = gtk_box_new(GTK_WAAGERECHT, 6)
     DIM ko AS INTEGER : ko = gtk_button_new_with_label("Von oben")
-    DIM ku AS INTEGER : ku = gtk_button_new_with_label("Loetseite")
-    DIM ks AS INTEGER : ks = gtk_button_new_with_label("Schraeg")
+    DIM ku AS INTEGER : ku = gtk_button_new_with_label("Lötseite")
+    DIM ks AS INTEGER : ks = gtk_button_new_with_label("Schräg")
     DIM kn AS INTEGER : kn = gtk_button_new_with_label("Neu laden")
-    gtk_widget_set_tooltip_text(ku, "Von unten, links/rechts gespiegelt wie die Loetseite im Ausdruck")
+    gtk_widget_set_tooltip_text(ku, "Von unten, links/rechts gespiegelt wie die Lötseite im Ausdruck")
     gtk_widget_set_tooltip_text(kn, "Das Modell aus der aktuellen Platine neu bauen")
     gtk_box_pack_start(leiste, ko, FALSE, FALSE, 0)
     gtk_box_pack_start(leiste, ku, FALSE, FALSE, 0)

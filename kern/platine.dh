@@ -199,7 +199,7 @@ FUNCTION bauformFuer(b AS Bauteil, BYREF hinweis AS STRING) AS Bauform
     DIM bf AS Bauform
     IF b.gehaeuse <> "" THEN
         IF bauformLesen(b.gehaeuse, bf) THEN RETURN bf
-        hinweis = "Gehaeuse " + b.gehaeuse + " von " + b.referenz + " kennt die Platine nicht (AX4, RAD2, TO92-CBE, DIP8, SIL3 ...)"
+        hinweis = "Gehäuse " + b.gehaeuse + " von " + b.referenz + " kennt die Platine nicht (AX4, RAD2, TO92-CBE, DIP8, SIL3 ...)"
     END IF
     ' eigenes Symbol mit eigenen Loechern bzw. eigener Vorgabe
     IF b.sym.loecher <> "" THEN RETURN bauformAusLoechern(b.sym.loecher)
@@ -442,7 +442,7 @@ FUNCTION platinePruefen(dok AS Dokument) AS PlatBericht
     FOR i = 0 TO LEN(pl.bahnen) - 1
         DIM ba AS Bahn : ba = pl.bahnen[i]
         IF NOT aufPlatine(pl, ba.s1, ba.z1) OR NOT aufPlatine(pl, ba.s2, ba.z2) THEN
-            platFehler(r, "Eine " + IIF(ba.art = BA_LOET, "Loetbahn", "Drahtbruecke") + " ragt ueber den Platinenrand", ba.s1, ba.z1, FALSE)
+            platFehler(r, "Eine " + IIF(ba.art = BA_LOET, "Lötbahn", "Drahtbrücke") + " ragt über den Platinenrand", ba.s1, ba.z1, FALSE)
             CONTINUE
         END IF
         IF ba.art = BA_LOET AND (ba.s1 = ba.s2 OR ba.z1 = ba.z2) THEN
@@ -476,7 +476,7 @@ FUNCTION platinePruefen(dok AS Dokument) AS PlatBericht
             DIM pt AS STRING : pt = b.referenz + "." + b.sym.pins[j].nummer
             DIM ks AS ARRAY OF INTEGER : ks = bauformPinsZu(bf, b, j)
             IF LEN(ks) = 0 THEN
-                platFehler(r, "Bauform " + bf.name + " hat kein Bein fuer " + pt, t.s, t.z, FALSE)
+                platFehler(r, "Bauform " + bf.name + " hat kein Bein für " + pt, t.s, t.z, FALSE)
                 CONTINUE
             END IF
             ' das Netz des Pins -- fuer alle seine Beine dasselbe
@@ -493,7 +493,7 @@ FUNCTION platinePruefen(dok AS Dokument) AS PlatBericht
             FOR kk = 0 TO LEN(ks) - 1
                 DIM lo AS Punkt : lo = lochVon(t, bf.pins[ks[kk]])
                 IF NOT aufPlatine(pl, lo.x, lo.y) THEN
-                    platFehler(r, pt + " liegt ausserhalb der Platine", t.s, t.z, FALSE)
+                    platFehler(r, pt + " liegt außerhalb der Platine", t.s, t.z, FALSE)
                     CONTINUE
                 END IF
                 DIM lk AS STRING : lk = lochKey$(lo.x, lo.y)
@@ -1135,7 +1135,7 @@ END FUNCTION
 FUNCTION platineArbeitsliste$(dok AS Dokument) AS STRING
     dok = flach(dok)                  ' Mehrfach-Instanzen ausgerollt
     DIM pl AS Platine : pl = dok.platine
-    DIM t AS STRING : t = "Platine " + STR$(pl.spalten) + " x " + STR$(pl.zeilen) + " Loecher, " + IIF(pl.art = PL_STREIFEN, "Streifenraster", "Lochraster") + " -- Spalte/Zeile ab 1, von oben links auf der Bestueckungsseite" + NL_ZEILE
+    DIM t AS STRING : t = "Platine " + STR$(pl.spalten) + " x " + STR$(pl.zeilen) + " Löcher, " + IIF(pl.art = PL_STREIFEN, "Streifenraster", "Lochraster") + " -- Spalte/Zeile ab 1, von oben links auf der Bestückungsseite" + NL_ZEILE
     DIM i AS INTEGER
     IF pl.art = PL_STREIFEN THEN
         t = t + NL_ZEILE + "Trennstellen (" + STR$(LEN(pl.trenn)) + "):" + lochReihe$(pl.trenn, 8) + NL_ZEILE
@@ -1150,15 +1150,15 @@ FUNCTION platineArbeitsliste$(dok AS Dokument) AS STRING
         IF ba.art = BA_BRUECKE THEN
             ' Drahtlaenge in Loechern (gerundet), fuers Ablaengen
             DIM l AS FLOAT : l = SQR((ba.s2 - ba.s1) * (ba.s2 - ba.s1) + (ba.z2 - ba.z1) * (ba.z2 - ba.z1))
-            br = br + zeile + "Laenge " + STR$(ROUND(l * 10) / 10.0) + " Loecher (" + STR$(ROUND(l * 25.4) / 10.0) + " mm)"
+            br = br + zeile + "Länge " + STR$(ROUND(l * 10) / 10.0) + " Löcher (" + STR$(ROUND(l * 25.4) / 10.0) + " mm)"
             nb = nb + 1
         ELSE
             lb = lb + zeile
             nl = nl + 1
         END IF
     NEXT
-    t = t + NL_ZEILE + "Drahtbruecken (" + STR$(nb) + "):" + br + NL_ZEILE
-    IF nl > 0 OR pl.art = PL_LOCH THEN t = t + NL_ZEILE + "Loetbahnen (" + STR$(nl) + "):" + lb + NL_ZEILE
+    t = t + NL_ZEILE + "Drahtbrücken (" + STR$(nb) + "):" + br + NL_ZEILE
+    IF nl > 0 OR pl.art = PL_LOCH THEN t = t + NL_ZEILE + "Lötbahnen (" + STR$(nl) + "):" + lb + NL_ZEILE
     t = t + NL_ZEILE + "Bauteile (" + STR$(LEN(pl.teile)) + "):"
     DIM hinweis AS STRING
     DIM k AS ARRAY OF STRING : k = []

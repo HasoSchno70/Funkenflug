@@ -141,7 +141,7 @@ SUB kbAktualisieren()
     gtk_widget_show_all(gKbListe)
     DIM info AS STRING
     IF LEN(gKbBibs) = 0 THEN
-        info = "Keine KiCad-Bibliothek gefunden -- KiCad installieren oder mit " + CHR$(34) + "Bibliothek hinzufuegen ..." + CHR$(34) + " eine .kicad_sym-Datei waehlen"
+        info = "Keine KiCad-Bibliothek gefunden -- KiCad installieren oder mit " + CHR$(34) + "Bibliothek hinzufügen ..." + CHR$(34) + " eine .kicad_sym-Datei wählen"
     ELSE
         info = STR$(LEN(gKbBibs)) + IIF(LEN(gKbBibs) = 1, " Bibliothek, ", " Bibliotheken, ") + STR$(kbSymbolZahl()) + " Symbole -- " + STR$(LEN(gKbTreffer)) + IIF(mehr, "+", "") + " Treffer"
         IF mehr THEN info = info + " (die ersten " + STR$(KB_HOECHSTENS) + ", genauer suchen)"
@@ -180,7 +180,7 @@ SUB kbWaehlen(i AS INTEGER)
     DIM nm AS STRING : nm = b.eintraege[ei].name
     DIM neu AS INTEGER : neu = kern.kicadBibPruefen(b, ei)
     IF neu < 0 THEN
-        gtk_label_set_text(gKbText, nm + " steht nicht mehr in " + b.name + ".kicad_sym (Datei geaendert?)")
+        gtk_label_set_text(gKbText, nm + " steht nicht mehr in " + b.name + ".kicad_sym (Datei geändert?)")
         gtk_widget_queue_draw(gKbVorschau)
         RETURN
     END IF
@@ -200,7 +200,7 @@ SUB kbWaehlen(i AS INTEGER)
         FOR k = 0 TO LEN(vv) - 1
             vn = vn + IIF(k > 0, ", ", "") + gKbSym.pins[vv[k]].name
         NEXT
-        t = t + IIF(t = "", "", CHR$(10)) + "versteckte Versorgung " + vn + " -- verbindet ueber den Namen"
+        t = t + IIF(t = "", "", CHR$(10)) + "versteckte Versorgung " + vn + " -- verbindet über den Namen"
     END IF
     t = t + IIF(t = "", "", CHR$(10)) + STR$(LEN(gKbSym.pins)) + " Pins" + IIF(gKbSym.bauform <> "", ", Bauform " + gKbSym.bauform, "")
     gtk_label_set_text(gKbText, t)
@@ -236,7 +236,7 @@ END FUNCTION
 
 ' "Bibliothek hinzufuegen ...": eine .kicad_sym-Datei in kicadbib.txt eintragen
 SUB kbHinzufuegen(knopf AS INTEGER, daten AS INTEGER)
-    DIM d AS INTEGER : d = gtk_file_chooser_dialog_new("KiCad-Symbolbibliothek waehlen", gKbDlg, GTK_DATEI_OEFFNEN, "Abbrechen", GTK_ANTWORT_ABBRECHEN, "Hinzufuegen", GTK_ANTWORT_ANNEHMEN, NIL)
+    DIM d AS INTEGER : d = gtk_file_chooser_dialog_new("KiCad-Symbolbibliothek wählen", gKbDlg, GTK_DATEI_OEFFNEN, "Abbrechen", GTK_ANTWORT_ABBRECHEN, "Hinzufügen", GTK_ANTWORT_ANNEHMEN, NIL)
     DIM filter AS INTEGER : filter = gtk_file_filter_new()
     gtk_file_filter_set_name(filter, "KiCad-Symbolbibliothek (*.kicad_sym)")
     gtk_file_filter_add_pattern(filter, "*.kicad_sym")
@@ -286,7 +286,7 @@ SUB kicadSymbolWaehlen()
     gKbFeld = feldNeu("")
     gtk_entry_set_placeholder_text(gKbFeld, "Suchen: Name, Beschreibung, Stichworte (74hc00, regler 5v, Device:R ...)")
     gtk_box_pack_start(oben, gKbFeld, TRUE, TRUE, 0)
-    DIM dazu AS INTEGER : dazu = gtk_button_new_with_label("Bibliothek hinzufuegen ...")
+    DIM dazu AS INTEGER : dazu = gtk_button_new_with_label("Bibliothek hinzufügen ...")
     gtk_widget_set_tooltip_text(dazu, "Eine .kicad_sym-Datei aufnehmen (steht danach in kicadbib.txt im Konfigurationsordner)")
     gtk_box_pack_start(oben, dazu, FALSE, FALSE, 0)
     signal(dazu, "clicked", kbHinzufuegen, 0, 0, 0)

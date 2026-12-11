@@ -338,7 +338,7 @@ flab.drehung = 270
 ARRAY_PUSH(fd.blaetter[0].labels, flab)
 DIM fz AS ARRAY OF kern.BomZeile : fz = kern.stuecklisteDok(fd)
 PRINT "Stueckliste nach Gehaeuse: "; LEN(fz); " Positionen  "; JOIN$(fz[0].referenzen, ","); "/"; fz[0].gehaeuse; "/"; fz[0].bestellnr; "  "; JOIN$(fz[1].referenzen, ","); "/"; fz[1].gehaeuse; "  "; JOIN$(fz[2].referenzen, ","); "/"; fz[2].gehaeuse; "  (erwartet 3 Positionen  R1/0805/RC0805-10K  R2/0805  R3/1206)"
-PRINT "CSV-Kopf: "; STARTSWITH(kern.stuecklisteCsv$(fd), "Menge;Referenzen;Wert;Bauteil;Gehaeuse;Bestellnummer;Beschreibung"); "  Markdown-Spalten: "; CONTAINS(kern.stuecklisteMarkdown$(fd, "F"), "| Gehaeuse | Bestellnummer |"); " "; CONTAINS(kern.stuecklisteMarkdown$(fd, "F"), "| 1 | R3 | 10k | Widerstand | 1206 |  |"); "  (erwartet TRUE TRUE TRUE)"
+PRINT "CSV-Kopf: "; STARTSWITH(kern.stuecklisteCsv$(fd), "Menge;Referenzen;Wert;Bauteil;Gehaeuse;Bestellnummer;Beschreibung"); "  Markdown-Spalten: "; CONTAINS(kern.stuecklisteMarkdown$(fd, "F"), "| Gehäuse | Bestellnummer |"); " "; CONTAINS(kern.stuecklisteMarkdown$(fd, "F"), "| 1 | R3 | 10k | Widerstand | 1206 |  |"); "  (erwartet TRUE TRUE TRUE)"
 DIM fd2 AS kern.Dokument : fd2 = kern.dokumentAusJson(kern.dokumentNachJson(fd))
 PRINT "JSON: "; fd2.blaetter[0].bauteile[0].gehaeuse; " "; fd2.blaetter[0].bauteile[0].bestellnr; " "; fd2.blaetter[0].bauteile[1].bestellnr = ""; " "; fd2.blaetter[0].labels[0].text; " "; fd2.blaetter[0].labels[0].drehung; "  (erwartet 0805 RC0805-10K TRUE ~{RESET} 270)"
 ARRAY_PUSH(fd.blaetter[0].labels, NEW kern.Label("~{RESET}", fd.blaetter[0].bauteile[0].pinPunkt(0), kern.LA_LOKAL))
@@ -401,7 +401,7 @@ DIM phw AS STRING
 PRINT "Bauform je Symbol: "; kern.bauformFuer(pR, phw).name; " "; kern.bauformFuer(pD, phw).name; " "; kern.bauformFuer(pC, phw).name; "  (erwartet AX4 RAD1 RAD2)"
 pR.gehaeuse = "0805"
 DIM pfR AS kern.Bauform : pfR = kern.bauformFuer(pR, phw)
-PRINT "Unbekanntes Gehaeuse: "; pfR.name; " Hinweis "; CONTAINS(phw, "Gehaeuse 0805 von R1 kennt die Platine nicht"); "  (erwartet AX4 Hinweis TRUE)"
+PRINT "Unbekanntes Gehaeuse: "; pfR.name; " Hinweis "; CONTAINS(phw, "Gehäuse 0805 von R1 kennt die Platine nicht"); "  (erwartet AX4 Hinweis TRUE)"
 pR.gehaeuse = ""
 DIM pr0 AS kern.PlatBericht : pr0 = kern.platinePruefen(pdok)
 PRINT "Leere Platine: unplatziert "; JOIN$(pr0.unplatziert, ","); "  (erwartet R1,D1,C1)"
@@ -684,7 +684,7 @@ eigTB.sym = eigT
 PRINT "Bauform-Vorgabe im Symbol: "; kern.bauformFuer(eigTB, phw).name; "  (erwartet TO92-GDS)"
 DIM eigP AS kern.Pinliste : eigP = kern.pinlisteLesen("1 A" + lf + "2 B" + lf + "loch 1 0 0" + lf + "loch 1 1 0" + lf + "loch 3 2 0" + lf + "loch 4 0 0" + lf + "bauform XY9")
 DIM eigFt AS STRING : eigFt = JOIN$(eigP.fehler, "|")
-PRINT "Fehler eigene Bauform: "; CONTAINS(eigFt, "loch fuer Pin 1 gibt es schon"); " "; CONTAINS(eigFt, "Loch 0,0 ist schon belegt"); " "; CONTAINS(eigFt, "loch fuer Pin 3: diesen Pin gibt es nicht"); " "; CONTAINS(eigFt, "Pin 2 hat kein loch"); " "; CONTAINS(eigFt, "Bauform 'XY9' gibt es nicht"); "  (erwartet TRUE TRUE TRUE TRUE TRUE)"
+PRINT "Fehler eigene Bauform: "; CONTAINS(eigFt, "loch für Pin 1 gibt es schon"); " "; CONTAINS(eigFt, "Loch 0,0 ist schon belegt"); " "; CONTAINS(eigFt, "loch für Pin 3: diesen Pin gibt es nicht"); " "; CONTAINS(eigFt, "Pin 2 hat kein loch"); " "; CONTAINS(eigFt, "Bauform 'XY9' gibt es nicht"); "  (erwartet TRUE TRUE TRUE TRUE TRUE)"
 
 ' weitere Bauformen
 DIM bfb AS kern.Bauform
@@ -692,7 +692,7 @@ PRINT "Mehr Bauformen: TO92 "; kern.bauformLesen("TO92", bfb); " "; bfb.pins[2].
 ' Arbeitsliste
 DIM NL_PK AS STRING : NL_PK = CHR$(10)
 DIM pal AS STRING : pal = kern.platineArbeitsliste$(pdok)
-PRINT "Arbeitsliste: Trennstellen "; CONTAINS(pal, "Trennstellen (" + STR$(LEN(pdok.platine.trenn)) + "):"); "  Bruecken "; CONTAINS(pal, "Drahtbruecken (3):"); "  Bauteile "; CONTAINS(pal, "Bauteile (3):"); "  R1 vor D1 "; INSTR(pal, NL_PK + "  C1") < INSTR(pal, NL_PK + "  D1") AND INSTR(pal, NL_PK + "  D1") < INSTR(pal, NL_PK + "  R1"); "  Laenge mm "; CONTAINS(pal, " mm)"); "  kein Schluessel "; NOT CONTAINS(pal, "|"); "  (erwartet alle TRUE)"
+PRINT "Arbeitsliste: Trennstellen "; CONTAINS(pal, "Trennstellen (" + STR$(LEN(pdok.platine.trenn)) + "):"); "  Bruecken "; CONTAINS(pal, "Drahtbrücken (3):"); "  Bauteile "; CONTAINS(pal, "Bauteile (3):"); "  R1 vor D1 "; INSTR(pal, NL_PK + "  C1") < INSTR(pal, NL_PK + "  D1") AND INSTR(pal, NL_PK + "  D1") < INSTR(pal, NL_PK + "  R1"); "  Laenge mm "; CONTAINS(pal, " mm)"); "  kein Schluessel "; NOT CONTAINS(pal, "|"); "  (erwartet alle TRUE)"
 PRINT pal
 ARRAY_REMOVE_AT(pbl.bauteile, 1)
 PRINT "Abgleich nach Loeschen von D1: "; kern.platineAbgleichen(pdok); " entfernt, "; LEN(pdok.platine.teile); " bleiben  (erwartet 1 entfernt, 2 bleiben)"
@@ -1165,7 +1165,7 @@ DIM bErc AS ARRAY OF kern.Verstoss : bErc = kern.ercPruefenDok(bdok)
 DIM bOhne AS INTEGER, bFremd AS INTEGER, bPin AS INTEGER, bOffen AS INTEGER, bOffenBus AS INTEGER
 FOR bmi = 0 TO LEN(bErc) - 1
     IF CONTAINS(bErc[bmi].text, "Abzweig vom Bus D[0..3] ohne Label") THEN bOhne = bOhne + 1
-    IF CONTAINS(bErc[bmi].text, "X9 gehoert nicht zum Bus D[0..3]") THEN bFremd = bFremd + 1
+    IF CONTAINS(bErc[bmi].text, "X9 gehört nicht zum Bus D[0..3]") THEN bFremd = bFremd + 1
     IF CONTAINS(bErc[bmi].text, "Pin R1.1 liegt auf einem Bus") THEN bPin = bPin + 1
     IF CONTAINS(bErc[bmi].text, "Offenes Drahtende") THEN
         bOffen = bOffen + 1
@@ -1181,7 +1181,7 @@ bZusatz = busNeu(bbl, "", 0, 5000, 2000, 5000)
 bErc = kern.ercPruefenDok(bdok)
 DIM bZwei AS BOOLEAN, bLeer AS BOOLEAN
 FOR bmi = 0 TO LEN(bErc) - 1
-    IF CONTAINS(bErc[bmi].text, "Zusammenhaengende Busse heissen verschieden") THEN bZwei = TRUE
+    IF CONTAINS(bErc[bmi].text, "Zusammenhängende Busse heißen verschieden") THEN bZwei = TRUE
     IF bErc[bmi].text = "Bus ohne Namen" THEN bLeer = TRUE
 NEXT
 PRINT "Bus-ERC Gruppen: zwei Namen "; bZwei; "  ohne Namen "; bLeer; "  Gruppen "; JOIN$(ARRAY_MAP(kern.busGruppen(bbl), FUNCTION(g) STR$(g)), ","); "  (erwartet TRUE TRUE  Gruppen 0,0,2)"

@@ -91,7 +91,7 @@ END SUB
 FUNCTION ercZeilen() AS ARRAY OF STRING
     DIM v AS ARRAY OF kern.Verstoss : v = kern.ercPruefenDok(gDok)
     DIM r AS ARRAY OF STRING : r = []
-    IF LEN(v) = 0 THEN ARRAY_PUSH(r, "Keine Verstoesse.")
+    IF LEN(v) = 0 THEN ARRAY_PUSH(r, "Keine Verstöße.")
     DIM i AS INTEGER
     FOR i = 0 TO LEN(v) - 1
         DIM wo AS STRING : wo = ""
@@ -115,9 +115,9 @@ FUNCTION berichtPlan() AS ARRAY OF BerichtSeite
         b.abschnitt = "Schaltplan"
         ARRAY_PUSH(plan, b)
     NEXT
-    brTextAbschnitt(plan, "Stueckliste", brZeilen(kern.stuecklisteTextSp$(gDok, bomSpaltenAktuell())))
+    brTextAbschnitt(plan, "Stückliste", brZeilen(kern.stuecklisteTextSp$(gDok, bomSpaltenAktuell())))
     brTextAbschnitt(plan, "Netzliste", brZeilen(kern.netzlisteTextDok$(gDok)))
-    brTextAbschnitt(plan, "Elektrische Regelpruefung", ercZeilen())
+    brTextAbschnitt(plan, "Elektrische Regelprüfung", ercZeilen())
     IF LEN(gDok.platine.teile) > 0 THEN
         FOR i = 0 TO plSeitenGesamt(plSeiteH()) - 1
             DIM p AS BerichtSeite : p = NEW BerichtSeite()
@@ -182,19 +182,19 @@ SUB berichtDeckblatt(cr AS INTEGER, b AS FLOAT, h AS FLOAT, plan AS ARRAY OF Ber
     FOR i = 0 TO LEN(v) - 1
         IF v[i].schwere = kern.ERC_FEHLER THEN nf = nf + 1
     NEXT
-    pdText(cr, x, y, "Uebersicht", "Sans Bold 12", &H1F1F1F, 0)
+    pdText(cr, x, y, "Übersicht", "Sans Bold 12", &H1F1F1F, 0)
     y = y + 20
     DIM zahlen AS ARRAY OF STRING : zahlen = []
     DIM namen AS ARRAY OF STRING : namen = []
     FOR i = 0 TO LEN(gDok.blaetter) - 1
         ARRAY_PUSH(namen, kern.blattPfad$(gDok, i))
     NEXT
-    ARRAY_PUSH(zahlen, STR$(LEN(gDok.blaetter)) + IIF(LEN(gDok.blaetter) = 1, " Blatt", " Blaetter") + ":  " + JOIN$(namen, ", "))
+    ARRAY_PUSH(zahlen, STR$(LEN(gDok.blaetter)) + IIF(LEN(gDok.blaetter) = 1, " Blatt", " Blätter") + ":  " + JOIN$(namen, ", "))
     ARRAY_PUSH(zahlen, STR$(teile) + " Bauteile in " + STR$(LEN(kern.stuecklisteDok(gDok))) + " Positionen, " + STR$(LEN(n.liste)) + " Netze")
-    ARRAY_PUSH(zahlen, "ERC: " + IIF(LEN(v) = 0, "keine Verstoesse", STR$(nf) + " Fehler, " + STR$(LEN(v) - nf) + " Warnungen"))
+    ARRAY_PUSH(zahlen, "ERC: " + IIF(LEN(v) = 0, "keine Verstöße", STR$(nf) + " Fehler, " + STR$(LEN(v) - nf) + " Warnungen"))
     IF LEN(gDok.platine.teile) > 0 THEN
         DIM r AS kern.PlatBericht : r = kern.platinePruefen(gDok)
-        ARRAY_PUSH(zahlen, "Platine: " + STR$(gDok.platine.spalten) + " x " + STR$(gDok.platine.zeilen) + " " + IIF(gDok.platine.art = kern.PL_STREIFEN, "Streifenraster", "Lochraster") + ", " + IIF(LEN(r.luft) = 0 AND r.kurzschluesse = 0 AND LEN(r.unplatziert) = 0, "stimmt mit dem Schaltplan ueberein", STR$(LEN(r.luft)) + " offene Verbindungen, " + STR$(r.kurzschluesse) + " Kurzschluesse, " + STR$(LEN(r.unplatziert)) + " Teile fehlen"))
+        ARRAY_PUSH(zahlen, "Platine: " + STR$(gDok.platine.spalten) + " x " + STR$(gDok.platine.zeilen) + " " + IIF(gDok.platine.art = kern.PL_STREIFEN, "Streifenraster", "Lochraster") + ", " + IIF(LEN(r.luft) = 0 AND r.kurzschluesse = 0 AND LEN(r.unplatziert) = 0, "stimmt mit dem Schaltplan überein", STR$(LEN(r.luft)) + " offene Verbindungen, " + STR$(r.kurzschluesse) + " Kurzschlüsse, " + STR$(LEN(r.unplatziert)) + " Teile fehlen"))
     ELSE
         ARRAY_PUSH(zahlen, "Platine: noch nicht angelegt")
     END IF
@@ -285,5 +285,5 @@ SUB aufMenueBericht(eintrag AS INTEGER, daten AS INTEGER)
     DIM pfad AS STRING : pfad = dateiExportWahl("Projektbericht (PDF)", "projektbericht.pdf", ["PDF (*.pdf)"], ["*.pdf"])
     IF pfad = "" THEN RETURN
     IF NOT ENDSWITH(LOWER$(pfad), ".pdf") THEN pfad = pfad + ".pdf"
-    IF NOT projektbericht(pfad) THEN meldung("Der Bericht liess sich nicht nach " + pfad + " schreiben.")
+    IF NOT projektbericht(pfad) THEN meldung("Der Bericht ließ sich nicht nach " + pfad + " schreiben.")
 END SUB

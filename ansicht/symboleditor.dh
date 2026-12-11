@@ -10,7 +10,7 @@ CONST SE_BEISPIEL = "# Nummer  Name  Seite  Typ" + CHR$(10) + _
     "3  OUT  rechts aus" + CHR$(10) + _
     "4  GND  unten  vin" + CHR$(10) + _
     "# Freie Grafik (mm): linie x1 y1 x2 y2 .. [voll], rechteck, kreis x y r," + CHR$(10) + _
-    "#   bogen x y r w1 w2, text x y Inhalt, pin Nr Name x y Seite [Typ] [Laenge]" + CHR$(10) + _
+    "#   bogen x y r w1 w2, text x y Inhalt, pin Nr Name x y Seite [Typ] [Länge]" + CHR$(10) + _
     "# Platine: bauform DIP8 (Vorgabe) oder je Pin: loch Nr Spalte Zeile"
 
 DIM seDlg AS INTEGER
@@ -274,7 +274,7 @@ FUNCTION seNaechsterPin$(pl AS kern.Pinliste) AS STRING
     RETURN STR$(m + 1)
 END FUNCTION
 
-' Einen Pin an (x, y) setzen; er steht von der Grafik weg nach aussen.
+' Einen Pin an (x, y) setzen; er steht von der Grafik weg nach außen.
 SUB sePinSetzen(x AS INTEGER, y AS INTEGER)
     DIM pl AS kern.Pinliste : pl = kern.pinlisteLesen(seTextLesen$())
     DIM s AS kern.Symbol : s = seSymbol()
@@ -552,7 +552,7 @@ FUNCTION seVerlassen(w AS INTEGER, ev AS INTEGER, daten AS INTEGER) AS BOOLEAN
     RETURN FALSE
 END FUNCTION
 
-CONST SE_HINWEISE = "Zeichnen: ein Werkzeug waehlen -- jeder Strich wird eine Zeile in der Liste."
+CONST SE_HINWEISE = "Zeichnen: ein Werkzeug wählen -- jeder Strich wird eine Zeile in der Liste."
 
 SUB seWerkzeug(w AS INTEGER)
     IF seWz = SE_LINIE AND w <> SE_LINIE THEN seLinieFertig()
@@ -569,11 +569,11 @@ SUB seWerkzeug(w AS INTEGER)
     SELECT CASE w
         CASE SE_LINIE : h = "Linie: Punkte klicken (0,5-mm-Raster), Doppelklick oder rechte Taste beendet."
         CASE SE_RECHTECK : h = "Rechteck: aufziehen."
-        CASE SE_KREIS : h = "Kreis: in der Mitte druecken, Radius ziehen."
-        CASE SE_PIN : h = "Pin: Anschlusspunkt klicken (1-mm-Raster); er steht von der Grafik weg nach aussen."
-        CASE SE_LOESCHEN : h = "Loeschen: Element anklicken -- seine Zeile verschwindet."
+        CASE SE_KREIS : h = "Kreis: in der Mitte drücken, Radius ziehen."
+        CASE SE_PIN : h = "Pin: Anschlusspunkt klicken (1-mm-Raster); er steht von der Grafik weg nach außen."
+        CASE SE_LOESCHEN : h = "Löschen: Element anklicken -- seine Zeile verschwindet."
         CASE SE_BOGEN : h = "Bogen: Mitte, dann Anfang (Radius), dann Ende klicken -- im Uhrzeigersinn, Winkel auf 5 Grad."
-        CASE SE_TEXT : h = "Text: Stelle klicken, Inhalt eingeben (~{RESET} wird ueberstrichen)."
+        CASE SE_TEXT : h = "Text: Stelle klicken, Inhalt eingeben (~{RESET} wird überstrichen)."
         CASE SE_VERSCHIEBEN : h = "Verschieben: Element anfassen und ziehen (0,5-mm-Raster, Pins 1 mm)."
     END SELECT
     IF seHinweis <> 0 THEN gtk_label_set_text(seHinweis, h)
@@ -606,7 +606,7 @@ FUNCTION seVorschauBauen() AS INTEGER
     DIM leiste AS INTEGER : leiste = gtk_box_new(GTK_WAAGERECHT, 4)
     gtkKlasse(leiste, "leiste")
     seKnoepfe = []
-    DIM namen AS ARRAY OF STRING : namen = ["Linie", "Rechteck", "Kreis", "Pin", "Loeschen", "Bogen", "Text", "Verschieben"]
+    DIM namen AS ARRAY OF STRING : namen = ["Linie", "Rechteck", "Kreis", "Pin", "Löschen", "Bogen", "Text", "Verschieben"]
     DIM i AS INTEGER
     FOR i = 0 TO LEN(namen) - 1
         DIM k AS INTEGER : k = gtk_toggle_button_new_with_label(namen[i])
@@ -614,8 +614,8 @@ FUNCTION seVorschauBauen() AS INTEGER
         gtk_box_pack_start(leiste, k, FALSE, FALSE, 0)
         signal(k, "clicked", aufSeWerkzeug, 0, 0, 0)
     NEXT
-    DIM zur AS INTEGER : zur = gtk_button_new_with_label("Rueckgaengig")
-    gtk_widget_set_tooltip_text(zur, "Die letzte gezeichnete Aenderung zuruecknehmen")
+    DIM zur AS INTEGER : zur = gtk_button_new_with_label("Rückgängig")
+    gtk_widget_set_tooltip_text(zur, "Die letzte gezeichnete Änderung zurücknehmen")
     gtk_box_pack_end(leiste, zur, FALSE, FALSE, 0)
     signal(zur, "clicked", aufSeRueckgaengig, 0, 0, 0)
     gtk_box_pack_start(rechts, leiste, FALSE, FALSE, 0)
@@ -648,7 +648,7 @@ END FUNCTION
 ' Bauteile, die es benutzen, aendern sich mit -- ein Undo-Schritt), sonst
 ' entsteht ein neues. Rueckgabe: die Id des Symbols, "" bei Abbruch.
 FUNCTION symbolEditor(vorlage AS kern.Symbol, bearbeiten AS BOOLEAN) AS STRING
-    seDlg = gtk_dialog_new_with_buttons(IIF(bearbeiten, "Symbol bearbeiten", "Neues Symbol"), gFenster, GTK_DIALOG_MODAL, "Abbrechen", GTK_ANTWORT_ABBRECHEN, "Uebernehmen", GTK_ANTWORT_OK, NIL)
+    seDlg = gtk_dialog_new_with_buttons(IIF(bearbeiten, "Symbol bearbeiten", "Neues Symbol"), gFenster, GTK_DIALOG_MODAL, "Abbrechen", GTK_ANTWORT_ABBRECHEN, "Übernehmen", GTK_ANTWORT_OK, NIL)
     gtk_window_set_default_size(seDlg, 900, 580)
     gtk_dialog_set_default_response(seDlg, GTK_ANTWORT_OK)
     DIM hb AS INTEGER : hb = gtk_box_new(GTK_WAAGERECHT, 12)
@@ -664,7 +664,7 @@ FUNCTION symbolEditor(vorlage AS kern.Symbol, bearbeiten AS BOOLEAN) AS STRING
     gtk_entry_set_activates_default(seName, FALSE)
     gtk_grid_attach(g, etikettNeu("Name:"), 0, 0, 1, 1)
     gtk_grid_attach(g, seName, 1, 0, 1, 1)
-    gtk_grid_attach(g, etikettNeu("Praefix:"), 0, 1, 1, 1)
+    gtk_grid_attach(g, etikettNeu("Präfix:"), 0, 1, 1, 1)
     gtk_grid_attach(g, sePraefix, 1, 1, 1, 1)
     gtk_grid_attach(g, etikettNeu("Wert:"), 0, 2, 1, 1)
     gtk_grid_attach(g, seWert, 1, 2, 1, 1)
@@ -683,7 +683,7 @@ FUNCTION symbolEditor(vorlage AS kern.Symbol, bearbeiten AS BOOLEAN) AS STRING
     seMeldung = etikettNeu("")
     gtk_label_set_line_wrap(seMeldung, TRUE)
     gtk_box_pack_start(links, seMeldung, FALSE, FALSE, 0)
-    seHaken = gtk_check_button_new_with_label("auch in meiner Bibliothek speichern (fuer andere Projekte)")
+    seHaken = gtk_check_button_new_with_label("auch in meiner Bibliothek speichern (für andere Projekte)")
     gtk_box_pack_start(links, seHaken, FALSE, FALSE, 0)
     gtk_widget_set_size_request(links, 420, -1)
     gtk_box_pack_start(hb, links, FALSE, TRUE, 0)
@@ -716,7 +716,7 @@ FUNCTION symbolEditor(vorlage AS kern.Symbol, bearbeiten AS BOOLEAN) AS STRING
         DIM pl AS kern.Pinliste : pl = kern.pinlisteLesen(seTextLesen$())
         DIM problem AS STRING : problem = ""
         IF TRIM$(gtk_entry_get_text(seName)) = "" THEN problem = "Das Symbol braucht einen Namen."
-        IF problem = "" AND TRIM$(gtk_entry_get_text(sePraefix)) = "" THEN problem = "Das Symbol braucht einen Praefix (U, IC, X ...)."
+        IF problem = "" AND TRIM$(gtk_entry_get_text(sePraefix)) = "" THEN problem = "Das Symbol braucht einen Präfix (U, IC, X ...)."
         IF problem = "" AND LEN(pl.fehler) > 0 THEN problem = "Die Pinliste hat Fehler (siehe oben)."
         IF problem = "" AND pl.pinAnzahl() = 0 THEN problem = "Das Symbol braucht mindestens einen Pin."
         IF problem <> "" THEN
@@ -738,7 +738,7 @@ FUNCTION symbolEditor(vorlage AS kern.Symbol, bearbeiten AS BOOLEAN) AS STRING
     IF bearbeiten THEN verlaufMerken()          ' Bauteile mit diesem Symbol aendern sich
     DIM reg AS kern.Symbol : reg = kern.symbolRegistrieren(s)
     IF inBib THEN
-        IF NOT bibliothekSichern(reg) THEN meldung("Die Bibliothek liess sich nicht nach " + gBibPfad + " schreiben.")
+        IF NOT bibliothekSichern(reg) THEN meldung("Die Bibliothek ließ sich nicht nach " + gBibPfad + " schreiben.")
     END IF
     IF bearbeiten THEN geaendert()
     RETURN reg.id

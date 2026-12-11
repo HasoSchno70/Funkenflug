@@ -526,15 +526,15 @@ FUNCTION simElemente$(dok AS Dokument, n AS Netze, knoten AS ARRAY OF STRING, vc
                     t = t + spiceName$("L", ref) + " " + k[0] + " " + k[1] + " " + spiceWert$(b.wert) + nl
                 CASE "D", "LED", "DZ", "DS"
                     mn = simModellName$("D", art, b.wert, simModell$(art, b.wert, ges), modelle)
-                    IF ges THEN simHinweis(arten, refs, "Modell geschaetzt (Wert unbekannt)", ref)
+                    IF ges THEN simHinweis(arten, refs, "Modell geschätzt (Wert unbekannt)", ref)
                     t = t + spiceName$("D", ref) + " " + simKnotenAn$(b, k, "A") + " " + simKnotenAn$(b, k, "K") + " " + mn + nl
                 CASE "NPN", "PNP"
                     mn = simModellName$("Q", art, b.wert, simModell$(art, b.wert, ges), modelle)
-                    IF ges THEN simHinweis(arten, refs, "Modell geschaetzt (Wert unbekannt)", ref)
+                    IF ges THEN simHinweis(arten, refs, "Modell geschätzt (Wert unbekannt)", ref)
                     t = t + spiceName$("Q", ref) + " " + simKnotenAn$(b, k, "C") + " " + simKnotenAn$(b, k, "B") + " " + simKnotenAn$(b, k, "E") + " " + mn + nl
                 CASE "NMOS", "PMOS"
                     mn = simModellName$("M", art, b.wert, simModell$(art, b.wert, ges), modelle)
-                    IF ges THEN simHinweis(arten, refs, "Modell geschaetzt (Wert unbekannt)", ref)
+                    IF ges THEN simHinweis(arten, refs, "Modell geschätzt (Wert unbekannt)", ref)
                     DIM ks AS STRING : ks = simKnotenAn$(b, k, "S")
                     t = t + spiceName$("M", ref) + " " + simKnotenAn$(b, k, "D") + " " + simKnotenAn$(b, k, "G") + " " + ks + " " + ks + " " + mn + nl
                 CASE "V"
@@ -562,7 +562,7 @@ FUNCTION simElemente$(dok AS Dokument, n AS Netze, knoten AS ARRAY OF STRING, vc
                 CASE "SW"
                     DIM zu AS BOOLEAN : zu = CONTAINS(",zu,ein,an,geschlossen,on,closed,", "," + LOWER$(TRIM$(b.wert)) + ",")
                     t = t + spiceName$("R", ref) + " " + k[0] + " " + k[1] + IIF(zu, " 1m", " 1G") + nl
-                    IF NOT zu THEN simHinweis(arten, refs, "Schalter/Taster offen (Wert 'zu' schliesst ihn)", ref)
+                    IF NOT zu THEN simHinweis(arten, refs, "Schalter/Taster offen (Wert 'zu' schließt ihn)", ref)
                 CASE "K"
                     t = t + spiceName$("R", ref) + "_SPULE " + simKnotenAn$(b, k, "A1") + " " + simKnotenAn$(b, k, "A2") + " 400" + nl
                     t = t + spiceName$("R", ref) + "_NC " + simKnotenAn$(b, k, "COM") + " " + simKnotenAn$(b, k, "NC") + " 1m" + nl

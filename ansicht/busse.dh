@@ -116,7 +116,7 @@ SUB busEnde()
         DIM nm AS STRING : nm = "D[0..7]"
         IF busNameAbfragen(nm, "Neuer Bus") THEN bu.name = nm
     ELSE
-        gSpMeldung = "Bus haengt an " + schon
+        gSpMeldung = "Bus hängt an " + schon
     END IF
     geaendert()
 END SUB

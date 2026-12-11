@@ -180,7 +180,7 @@ END FUNCTION
 SUB ausgabeExportieren()
     DIM pfad AS STRING : pfad = dateiExportWahl("Schaltplan exportieren", "schaltplan.pdf", ["PDF (*.pdf)", "SVG (*.svg)", "PNG, 150 dpi (*.png)"], ["*.pdf", "*.svg", "*.png"])
     IF pfad = "" THEN RETURN
-    IF NOT ausgabeNach(pfad) THEN meldung("Der Schaltplan liess sich nicht nach " + pfad + " schreiben.")
+    IF NOT ausgabeNach(pfad) THEN meldung("Der Schaltplan ließ sich nicht nach " + pfad + " schreiben.")
 END SUB
 
 ' --- Drucken ------------------------------------------------------------------
@@ -247,11 +247,11 @@ SUB ausgabeMenueBauen()
     gtk_menu_shell_append(gAusgabeMenue, gtk_separator_menu_item_new())
     signal(menueEintrag(gAusgabeMenue, "Platine als PDF (1:1) ..."), "activate", aufMenuePlatinePdf, 0, 0, 0)
     signal(menueEintrag(gAusgabeMenue, "Platine drucken (1:1) ..."), "activate", aufMenuePlatineDrucken, 0, 0, 0)
-    signal(menueEintrag(gAusgabeMenue, "Platine als Gerber (ZIP) fuer den Fertiger ..."), "activate", aufMenueGerber, 0, 0, 0)
+    signal(menueEintrag(gAusgabeMenue, "Platine als Gerber (ZIP) für den Fertiger ..."), "activate", aufMenueGerber, 0, 0, 0)
     gtk_menu_shell_append(gAusgabeMenue, gtk_separator_menu_item_new())
     signal(menueEintrag(gAusgabeMenue, "Projektbericht (PDF) ..."), "activate", aufMenueBericht, 0, 0, 0)
     gtk_menu_shell_append(gAusgabeMenue, gtk_separator_menu_item_new())
-    signal(menueEintrag(gAusgabeMenue, "Stueckliste ..."), "activate", aufMenueStueckliste, 0, 0, 0)
+    signal(menueEintrag(gAusgabeMenue, "Stückliste ..."), "activate", aufMenueStueckliste, 0, 0, 0)
     signal(menueEintrag(gAusgabeMenue, "Netzliste exportieren ..."), "activate", aufMenueNetzliste, 0, 0, 0)
     gtk_widget_show_all(gAusgabeMenue)
 END SUB

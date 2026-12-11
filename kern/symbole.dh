@@ -151,7 +151,7 @@ FUNCTION grafikZeile$(pl AS Pinliste, t AS ARRAY OF STRING, BYREF gesehen AS MAP
         CASE "text"
             IF LEN(t) < 4 THEN RETURN "text braucht x y und den Inhalt"
             DIM tx AS INTEGER, ty AS INTEGER
-            IF NOT mmLesen(t[1], tx) OR NOT mmLesen(t[2], ty) THEN RETURN "text: x und y muessen Zahlen sein (mm)"
+            IF NOT mmLesen(t[1], tx) OR NOT mmLesen(t[2], ty) THEN RETURN "text: x und y müssen Zahlen sein (mm)"
             g = NEW Primitiv(PR_TEXT)
             ARRAY_PUSH(g.punkte, NEW Punkt(tx, ty))
             DIM rest AS ARRAY OF STRING : rest = []
@@ -168,21 +168,21 @@ FUNCTION grafikZeile$(pl AS Pinliste, t AS ARRAY OF STRING, BYREF gesehen AS MAP
         CASE "loch"
             IF LEN(t) <> 4 THEN RETURN "loch braucht Nummer Spalte Zeile"
             DIM ls AS INTEGER, lz AS INTEGER
-            IF NOT ganzzahlLesen(REPLACE$(t[2], "-", ""), ls) OR NOT ganzzahlLesen(REPLACE$(t[3], "-", ""), lz) THEN RETURN "loch: Spalte und Zeile sind ganze Loecher"
+            IF NOT ganzzahlLesen(REPLACE$(t[2], "-", ""), ls) OR NOT ganzzahlLesen(REPLACE$(t[3], "-", ""), lz) THEN RETURN "loch: Spalte und Zeile sind ganze Löcher"
             IF LEFT$(t[2], 1) = "-" THEN ls = -ls
             IF LEFT$(t[3], 1) = "-" THEN lz = -lz
             DIM li AS INTEGER
             FOR li = 0 TO LEN(pl.loecher) - 1
-                IF LEFT$(pl.loecher[li], INSTR(pl.loecher[li], ":")) = t[1] THEN RETURN "loch fuer Pin " + t[1] + " gibt es schon"
+                IF LEFT$(pl.loecher[li], INSTR(pl.loecher[li], ":")) = t[1] THEN RETURN "loch für Pin " + t[1] + " gibt es schon"
                 IF MID$(pl.loecher[li], INSTR(pl.loecher[li], ":") + 1) = STR$(ls) + "," + STR$(lz) THEN RETURN "Loch " + STR$(ls) + "," + STR$(lz) + " ist schon belegt"
             NEXT
             ARRAY_PUSH(pl.loecher, t[1] + ":" + STR$(ls) + "," + STR$(lz))
             RETURN ""
         CASE "pin"
-            IF LEN(t) < 6 OR LEN(t) > 8 THEN RETURN "pin braucht Nummer Name x y Seite [Typ] [Laenge]"
+            IF LEN(t) < 6 OR LEN(t) > 8 THEN RETURN "pin braucht Nummer Name x y Seite [Typ] [Länge]"
             DIM px AS INTEGER, py AS INTEGER, laenge AS INTEGER
-            IF NOT mmLesen(t[3], px) OR NOT mmLesen(t[4], py) THEN RETURN "pin: x und y muessen Zahlen sein (mm)"
-            IF px MOD RASTER <> 0 OR py MOD RASTER <> 0 THEN RETURN "pin " + t[1] + ": der Punkt liegt nicht auf dem 1-mm-Raster -- so liesse er sich nicht anschliessen"
+            IF NOT mmLesen(t[3], px) OR NOT mmLesen(t[4], py) THEN RETURN "pin: x und y müssen Zahlen sein (mm)"
+            IF px MOD RASTER <> 0 OR py MOD RASTER <> 0 THEN RETURN "pin " + t[1] + ": der Punkt liegt nicht auf dem 1-mm-Raster -- so ließe er sich nicht anschließen"
             DIM se AS INTEGER : se = seiteAusWort(t[5])
             IF se < 0 THEN RETURN "unbekannte Seite '" + t[5] + "' (links, rechts, oben, unten)"
             DIM typ AS INTEGER : typ = PIN_PASSIV
@@ -192,7 +192,7 @@ FUNCTION grafikZeile$(pl AS Pinliste, t AS ARRAY OF STRING, BYREF gesehen AS MAP
             END IF
             laenge = IC_PINLAENGE
             IF LEN(t) = 8 THEN
-                IF NOT mmLesen(t[7], laenge) OR laenge < 0 THEN RETURN "pin: Laenge '" + t[7] + "' ist keine Zahl (mm)"
+                IF NOT mmLesen(t[7], laenge) OR laenge < 0 THEN RETURN "pin: Länge '" + t[7] + "' ist keine Zahl (mm)"
             END IF
             IF MAPHAS(gesehen, t[1]) THEN RETURN "Pin-Nummer " + t[1] + " gibt es schon (Zeile " + STR$(MAPGET(gesehen, t[1])) + ")"
             MAPPUT(gesehen, t[1], zeile)
@@ -319,7 +319,7 @@ FUNCTION pinlisteLesen(text AS STRING) AS Pinliste
         FOR k = 0 TO LEN(pl.loecher) - 1
             DIM lnr AS STRING : lnr = LEFT$(pl.loecher[k], INSTR(pl.loecher[k], ":"))
             MAPPUT(hat, lnr, 1)
-            IF NOT MAPHAS(gesehen, lnr) THEN ARRAY_PUSH(pl.fehler, "loch fuer Pin " + lnr + ": diesen Pin gibt es nicht")
+            IF NOT MAPHAS(gesehen, lnr) THEN ARRAY_PUSH(pl.fehler, "loch für Pin " + lnr + ": diesen Pin gibt es nicht")
         NEXT
         DIM alle AS ARRAY OF STRING : alle = MAPKEYS(gesehen)
         SORT(alle)
