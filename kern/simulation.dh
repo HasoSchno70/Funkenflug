@@ -413,7 +413,7 @@ FUNCTION simQuelle$(wert AS STRING, BYREF hinweis AS STRING) AS STRING
     hinweis = ""
     DIM w AS STRING : w = TRIM$(wert)
     IF w = "" THEN
-        hinweis = "ohne Wert, 0 V"
+        hinweis = tr$("ohne Wert, 0 V")
         RETURN "DC 0"
     END IF
     DIM v AS FLOAT
@@ -423,10 +423,10 @@ FUNCTION simQuelle$(wert AS STRING, BYREF hinweis AS STRING) AS STRING
     IF CONTAINS(w, "(") OR CONTAINS(",DC,AC,SIN,PULSE,PWL,EXP,SFFM,AM,DISTOF1,DISTOF2,", "," + erstes + ",") THEN RETURN w
     ' "9V Block", "LiPo 3.7V": die Spannung aus dem Text
     IF versorgungsSpannung(w, v) THEN
-        hinweis = "Wert als " + STR$(v) + " V gelesen"
+        hinweis = trf$("Wert als {0} V gelesen", [STR$(v)])
         RETURN "DC " + STR$(v)
     END IF
-    hinweis = "Wert nicht lesbar, 0 V"
+    hinweis = tr$("Wert nicht lesbar, 0 V")
     RETURN "DC 0"
 END FUNCTION
 
@@ -526,15 +526,15 @@ FUNCTION simElemente$(dok AS Dokument, n AS Netze, knoten AS ARRAY OF STRING, vc
                     t = t + spiceName$("L", ref) + " " + k[0] + " " + k[1] + " " + spiceWert$(b.wert) + nl
                 CASE "D", "LED", "DZ", "DS"
                     mn = simModellName$("D", art, b.wert, simModell$(art, b.wert, ges), modelle)
-                    IF ges THEN simHinweis(arten, refs, "Modell geschaetzt (Wert unbekannt)", ref)
+                    IF ges THEN simHinweis(arten, refs, tr$("Modell geschätzt (Wert unbekannt)"), ref)
                     t = t + spiceName$("D", ref) + " " + simKnotenAn$(b, k, "A") + " " + simKnotenAn$(b, k, "K") + " " + mn + nl
                 CASE "NPN", "PNP"
                     mn = simModellName$("Q", art, b.wert, simModell$(art, b.wert, ges), modelle)
-                    IF ges THEN simHinweis(arten, refs, "Modell geschaetzt (Wert unbekannt)", ref)
+                    IF ges THEN simHinweis(arten, refs, tr$("Modell geschätzt (Wert unbekannt)"), ref)
                     t = t + spiceName$("Q", ref) + " " + simKnotenAn$(b, k, "C") + " " + simKnotenAn$(b, k, "B") + " " + simKnotenAn$(b, k, "E") + " " + mn + nl
                 CASE "NMOS", "PMOS"
                     mn = simModellName$("M", art, b.wert, simModell$(art, b.wert, ges), modelle)
-                    IF ges THEN simHinweis(arten, refs, "Modell geschaetzt (Wert unbekannt)", ref)
+                    IF ges THEN simHinweis(arten, refs, tr$("Modell geschätzt (Wert unbekannt)"), ref)
                     DIM ks AS STRING : ks = simKnotenAn$(b, k, "S")
                     t = t + spiceName$("M", ref) + " " + simKnotenAn$(b, k, "D") + " " + simKnotenAn$(b, k, "G") + " " + ks + " " + ks + " " + mn + nl
                 CASE "V"
@@ -546,28 +546,28 @@ FUNCTION simElemente$(dok AS Dokument, n AS Netze, knoten AS ARRAY OF STRING, vc
                     IF kp = "0" THEN MAPPUT(getrieben, km, ref)
                     DIM qh AS STRING
                     t = t + vn + " " + kp + " " + km + " " + simQuelle$(b.wert, qh) + nl
-                    IF qh <> "" THEN simHinweis(arten, refs, "Quelle: " + qh, ref)
+                    IF qh <> "" THEN simHinweis(arten, refs, trf$("Quelle: {0}", [qh]), ref)
                 CASE "RV"
                     ' Schleifer in der Mitte: zwei halbe Widerstaende
                     DIM rv AS FLOAT
                     IF NOT siZahl(SPLIT$(TRIM$(b.wert) + " ", " ")[0], rv) THEN
                         rv = 10000
-                        simHinweis(arten, refs, "Poti-Wert nicht lesbar, 10 kOhm", ref)
+                        simHinweis(arten, refs, tr$("Poti-Wert nicht lesbar, 10 kOhm"), ref)
                     END IF
                     t = t + spiceName$("R", ref) + "_A " + k[0] + " " + k[1] + " " + STR$(rv / 2) + nl
                     t = t + spiceName$("R", ref) + "_B " + k[1] + " " + k[2] + " " + STR$(rv / 2) + nl
-                    simHinweis(arten, refs, "Poti mit dem Schleifer in der Mitte", ref)
+                    simHinweis(arten, refs, tr$("Poti mit dem Schleifer in der Mitte"), ref)
                 CASE "F"
                     t = t + spiceName$("R", ref) + " " + k[0] + " " + k[1] + " 10m" + nl
                 CASE "SW"
                     DIM zu AS BOOLEAN : zu = CONTAINS(",zu,ein,an,geschlossen,on,closed,", "," + LOWER$(TRIM$(b.wert)) + ",")
                     t = t + spiceName$("R", ref) + " " + k[0] + " " + k[1] + IIF(zu, " 1m", " 1G") + nl
-                    IF NOT zu THEN simHinweis(arten, refs, "Schalter/Taster offen (Wert 'zu' schliesst ihn)", ref)
+                    IF NOT zu THEN simHinweis(arten, refs, tr$("Schalter/Taster offen (Wert 'zu' schließt ihn)"), ref)
                 CASE "K"
                     t = t + spiceName$("R", ref) + "_SPULE " + simKnotenAn$(b, k, "A1") + " " + simKnotenAn$(b, k, "A2") + " 400" + nl
                     t = t + spiceName$("R", ref) + "_NC " + simKnotenAn$(b, k, "COM") + " " + simKnotenAn$(b, k, "NC") + " 1m" + nl
                     t = t + spiceName$("R", ref) + "_NO " + simKnotenAn$(b, k, "COM") + " " + simKnotenAn$(b, k, "NO") + " 1G" + nl
-                    simHinweis(arten, refs, "Relais unbestromt (Ruhekontakt zu), Spule 400 Ohm", ref)
+                    simHinweis(arten, refs, tr$("Relais unbestromt (Ruhekontakt zu), Spule 400 Ohm"), ref)
                 CASE "OPV"
                     ' ideal (Verstaerkung 1e5), Ausgang weich begrenzt auf die Versorgung
                     DIM vp AS STRING, vm AS STRING
@@ -588,12 +588,12 @@ FUNCTION simElemente$(dok AS Dokument, n AS Netze, knoten AS ARRAY OF STRING, vc
                             versorgt = TRUE
                         END IF
                     END IF
-                    IF NOT versorgt THEN simHinweis(arten, refs, "OPV ohne Versorgung, Grenzen +-15 V", ref)
+                    IF NOT versorgt THEN simHinweis(arten, refs, tr$("OPV ohne Versorgung, Grenzen +-15 V"), ref)
                     MAPPUT(getrieben, simKnotenAn$(b, k, "OUT"), ref)
                     DIM mitte AS STRING : mitte = "((" + vp + ")+(" + vm + "))/2"
                     DIM halb AS STRING : halb = "max(((" + vp + ")-(" + vm + "))/2,1m)"
                     t = t + spiceName$("B", ref) + " " + simKnotenAn$(b, k, "OUT") + " 0 V=" + mitte + "+" + halb + "*tanh(1e5*(" + simV$(simKnotenAn$(b, k, "IN+")) + "-" + simV$(simKnotenAn$(b, k, "IN-")) + ")/" + halb + ")" + nl
-                    simHinweis(arten, refs, "OPV ideal gerechnet", ref)
+                    simHinweis(arten, refs, tr$("OPV ideal gerechnet"), ref)
                 CASE "REG"
                     DIM vr AS FLOAT
                     IF simRegler(b.wert, vr) THEN
@@ -605,17 +605,17 @@ FUNCTION simElemente$(dok AS Dokument, n AS Netze, knoten AS ARRAY OF STRING, vc
                         ELSE
                             t = t + spiceName$("B", ref) + " " + simKnotenAn$(b, k, "OUT") + " " + kg + " V=max(min(" + ein + "+2,0)," + STR$(vr) + ")" + nl
                         END IF
-                        simHinweis(arten, refs, "Regler ideal (2 V Abfall, Eingang ohne Last)", ref)
+                        simHinweis(arten, refs, tr$("Regler ideal (2 V Abfall, Eingang ohne Last)"), ref)
                     ELSE
                         t = t + "* " + ref + " (" + b.wert + ") ohne Modell" + nl
-                        simHinweis(arten, refs, "ohne Simulationsmodell, weggelassen", ref)
+                        simHinweis(arten, refs, tr$("ohne Simulationsmodell, weggelassen"), ref)
                     END IF
                 CASE "STECKER"
                     ' nur Anschluesse
                 CASE ELSE
                     IF LEFT$(b.sym.praefix, 1) <> "#" THEN
                         t = t + "* " + ref + " (" + b.sym.name + ") hat kein SPICE-Modell" + nl
-                        simHinweis(arten, refs, "ohne Simulationsmodell, weggelassen", ref)
+                        simHinweis(arten, refs, tr$("ohne Simulationsmodell, weggelassen"), ref)
                     END IF
             END SELECT
         NEXT
@@ -629,17 +629,17 @@ FUNCTION simElemente$(dok AS Dokument, n AS Netze, knoten AS ARRAY OF STRING, vc
         IF LEN(n.liste[i].versorgungen) = 0 OR knoten[i] = "0" OR MAPHAS(da, knoten[i]) THEN CONTINUE
         MAPPUT(da, knoten[i], 1)
         IF MAPHAS(getrieben, knoten[i]) THEN
-            simHinweis(arten, refs, "Versorgung kommt aus der Schaltung (keine eigene Quelle)", n.liste[i].name + " von " + MAPGET(getrieben, knoten[i]))
+            simHinweis(arten, refs, tr$("Versorgung kommt aus der Schaltung (keine eigene Quelle)"), trf$("{0} von {1}", [n.liste[i].name, MAPGET(getrieben, knoten[i])]))
             CONTINUE
         END IF
         DIM v AS FLOAT
         IF NOT versorgungsSpannung(n.liste[i].name, v) THEN
             IF negativeVersorgung(n.liste[i].name) THEN
                 v = -vcc
-                simHinweis(arten, refs, "negative Versorgung ohne Spannung im Namen, gerechnet mit " + siText$(-vcc, "V"), n.liste[i].name)
+                simHinweis(arten, refs, trf$("negative Versorgung ohne Spannung im Namen, gerechnet mit {0}", [siText$(-vcc, "V")]), n.liste[i].name)
             ELSE
                 v = vcc
-                simHinweis(arten, refs, "Versorgung ohne Spannung im Namen, gerechnet mit " + siText$(vcc, "V"), n.liste[i].name)
+                simHinweis(arten, refs, trf$("Versorgung ohne Spannung im Namen, gerechnet mit {0}", [siText$(vcc, "V")]), n.liste[i].name)
             END IF
         END IF
         DIM qn AS STRING : qn = "VV_" + knoten[i]
@@ -650,7 +650,7 @@ FUNCTION simElemente$(dok AS Dokument, n AS Netze, knoten AS ARRAY OF STRING, vc
     FOR i = 0 TO LEN(knoten) - 1
         IF knoten[i] = "0" THEN hatMasse = TRUE
     NEXT
-    IF NOT hatMasse AND LEN(n.liste) > 0 THEN simHinweis(arten, refs, "kein Masse-Netz (GND) -- die Spannungen haben keinen Bezug", "Schaltung")
+    IF NOT hatMasse AND LEN(n.liste) > 0 THEN simHinweis(arten, refs, tr$("kein Masse-Netz (GND) -- die Spannungen haben keinen Bezug"), tr$("Schaltung"))
     t = vers + t
     FOR i = 0 TO LEN(arten) - 1
         ARRAY_PUSH(hinweise, arten[i] + ": " + MAPGET(refs, arten[i]))
@@ -689,7 +689,7 @@ FUNCTION simDeck(dok AS Dokument, e AS SimEinstellung, r AS SimErgebnis) AS ARRA
     FOR i = 0 TO LEN(namen) - 1
         ARRAY_PUSH(z, MAPGET(modelle, namen[i]))
     NEXT
-    IF e.analyse = SIM_AC AND NOT CONTAINS(UPPER$(el), " AC") THEN ARRAY_PUSH(r.hinweise, "Keine Quelle mit AC-Anteil (z. B. Wert 'AC 1') -- der Frequenzgang bleibt flach bei null")
+    IF e.analyse = SIM_AC AND NOT CONTAINS(UPPER$(el), " AC") THEN ARRAY_PUSH(r.hinweise, tr$("Keine Quelle mit AC-Anteil (z. B. Wert 'AC 1') -- der Frequenzgang bleibt flach bei null"))
     ' gegen schwebende Knoten (Kondensator in Reihe, weggelassene ICs)
     ARRAY_PUSH(z, ".options rshunt=1e12")
     ARRAY_PUSH(z, simAnalyse$(e))
@@ -749,12 +749,12 @@ FUNCTION simRechnen(dok AS Dokument, e AS SimEinstellung) AS SimErgebnis
     ' abgeschnitten; das ist kein Ergebnis
     DIM logText AS STRING : logText = LOWER$(ngFehlerText$())
     IF CONTAINS(logText, "abort") OR CONTAINS(logText, "singular") OR CONTAINS(logText, "too small") OR CONTAINS(logText, "not converge") OR CONTAINS(logText, "failed") THEN
-        r.fehler = "ngspice ist nicht zu Ende gekommen." + CHR$(10) + ngFehlerText$()
+        r.fehler = tr$("ngspice ist nicht zu Ende gekommen.") + CHR$(10) + ngFehlerText$()
         RETURN r
     END IF
     FOR i = 0 TO LEN(r.netze) - 1
         IF LEN(r.netze[i].re) = 0 THEN
-            r.fehler = "ngspice hat keine Werte geliefert." + CHR$(10) + ngFehlerText$()
+            r.fehler = tr$("ngspice hat keine Werte geliefert.") + CHR$(10) + ngFehlerText$()
             RETURN r
         END IF
     NEXT

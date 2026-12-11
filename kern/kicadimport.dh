@@ -410,7 +410,7 @@ FUNCTION kimSymbolNeu(e AS KicadErgebnis, ls AS SAusdruck, schluessel AS STRING,
             END IF
         NEXT
     NEXT
-    IF fremd > 0 THEN kimHinweis(e, "Grafik", "Grafik-Elemente in Symbolen, die Funkenflug nicht kennt (weggelassen)")
+    IF fremd > 0 THEN kimHinweis(e, tr$("Grafik"), tr$("Grafik-Elemente in Symbolen, die Funkenflug nicht kennt (weggelassen)"))
     RETURN ks
 END FUNCTION
 
@@ -575,7 +575,7 @@ SUB kimBauteil(e AS KicadErgebnis, bl AS Blatt, sy AS SAusdruck, libs AS SAusdru
         END IF
     NEXT
     IF NOT gefunden THEN
-        kimHinweis(e, "Symbol fehlt " + schluessel, "steht nicht in lib_symbols -- Platzhalter")
+        kimHinweis(e, trf$("Symbol fehlt {0}", [schluessel]), tr$("steht nicht in lib_symbols -- Platzhalter"))
     END IF
     DIM einheit AS INTEGER : einheit = 1
     IF sy.hat("unit") THEN einheit = ROUND(VAL(sy.kind("unit").wert$(0)))
@@ -649,7 +649,7 @@ SUB kimBauteil(e AS KicadErgebnis, bl AS Blatt, sy AS SAusdruck, libs AS SAusdru
     END IF
     ARRAY_PUSH(bl.bauteile, b)
     ' versteckte Versorgungs-Pins verbinden sich ueber den Namen (netze.dh)
-    IF gefunden AND LEN(ks.versteckt) > 0 THEN kimHinweis(e, "Versteckte Versorgung", "versteckte Versorgungs-Pins (z. B. VCC/GND von Logik-ICs) haengen wie in KiCad am gleichnamigen Netz")
+    IF gefunden AND LEN(ks.versteckt) > 0 THEN kimHinweis(e, tr$("Versteckte Versorgung"), tr$("versteckte Versorgungs-Pins (z. B. VCC/GND von Logik-ICs) hängen wie in KiCad am gleichnamigen Netz"))
 END SUB
 
 FUNCTION kimLabelArt(kopf AS STRING) AS INTEGER
@@ -732,11 +732,11 @@ FUNCTION kimBlatt(e AS KicadErgebnis, wurzel AS SAusdruck, name AS STRING, ordne
                 ARRAY_PUSH(ew.punkte, NEW Punkt(eo.x + kimMass(eg.wert$(0)), eo.y + kimMass(eg.wert$(1))))
                 ARRAY_PUSH(bl.draehte, ew)
             CASE "bus_alias"
-                kimHinweis(e, "Bus-Alias", "Bus-Aliase kennt Funkenflug nicht (weggelassen)")
+                kimHinweis(e, tr$("Bus-Alias"), tr$("Bus-Aliase kennt Funkenflug nicht (weggelassen)"))
             CASE "no_connect"
-                kimHinweis(e, "Nicht verbunden", "Nicht-verbunden-Marker weggelassen (der ERC meldet diese Pins als offen)")
+                kimHinweis(e, tr$("Nicht verbunden"), tr$("Nicht-verbunden-Marker weggelassen (der ERC meldet diese Pins als offen)"))
             CASE "text", "text_box", "polyline", "rectangle", "circle", "arc", "image"
-                kimHinweis(e, "Freie Grafik", "freie Texte und Zeichnungen auf dem Blatt weggelassen")
+                kimHinweis(e, tr$("Freie Grafik"), tr$("freie Texte und Zeichnungen auf dem Blatt weggelassen"))
         END SELECT
     NEXT
     kimAnKnotenTrennen(bl, knoten)
@@ -775,7 +775,7 @@ SUB kimUnterblatt(e AS KicadErgebnis, bl AS Blatt, s AS SAusdruck, ordner AS STR
     DIM pfad AS STRING : pfad = PATHJOIN(ordner, datei)
     DIM schl AS STRING : schl = LOWER$(REPLACE$(pfad, "\", "/"))
     IF MAPHAS(offen, schl) THEN
-        kimHinweis(e, "Zyklus " + datei, "Unterblatt enthaelt sich selbst -- uebersprungen")
+        kimHinweis(e, trf$("Zyklus {0}", [datei]), tr$("Unterblatt enthält sich selbst -- übersprungen"))
         RETURN
     END IF
     DIM unterId AS STRING : unterId = ""
@@ -784,12 +784,12 @@ SUB kimUnterblatt(e AS KicadErgebnis, bl AS Blatt, s AS SAusdruck, ordner AS STR
         unterId = MAPGET(fertig, schl)
     ELSE
         IF NOT FILEEXISTS(pfad) THEN
-            kimHinweis(e, "Datei fehlt " + datei, "Unterblatt-Datei nicht gefunden")
+            kimHinweis(e, trf$("Datei fehlt {0}", [datei]), tr$("Unterblatt-Datei nicht gefunden"))
             RETURN
         END IF
         DIM kw AS SAusdruck : kw = sLesen(READALL$(pfad))
         IF kw.kopf <> "kicad_sch" THEN
-            kimHinweis(e, "Kein Schaltplan " + datei, "Unterblatt ist kein KiCad-Schaltplan")
+            kimHinweis(e, trf$("Kein Schaltplan {0}", [datei]), tr$("Unterblatt ist kein KiCad-Schaltplan"))
             RETURN
         END IF
         IF nm = "" THEN nm = kimDateiName$(datei)
@@ -830,7 +830,7 @@ SUB kimPortsAnschliessen(e AS KicadErgebnis)
             END IF
         NEXT
         IF pi2 < 0 THEN
-            kimHinweis(e, "Port fehlt " + kp.name, "Blatt-Pin ohne hierarchisches Label im Unterblatt -- nicht angeschlossen")
+            kimHinweis(e, trf$("Port fehlt {0}", [kp.name]), tr$("Blatt-Pin ohne hierarchisches Label im Unterblatt -- nicht angeschlossen"))
             CONTINUE
         END IF
         DIM pp AS Punkt : pp = kp.teil.pinPunkt(pi2)
@@ -872,11 +872,11 @@ FUNCTION kicadAusText(text AS STRING, name AS STRING, ordner AS STRING) AS Kicad
     gKimZaehler = {}
     DIM w AS SAusdruck : w = sLesen(text)
     IF w.kopf <> "kicad_sch" THEN
-        e.fehler = "Das ist kein KiCad-Schaltplan (kicad_sch fehlt)."
+        e.fehler = tr$("Das ist kein KiCad-Schaltplan (kicad_sch fehlt).")
         RETURN e
     END IF
     IF VAL(w.kind("version").wert$(0)) < 20200000 THEN
-        e.fehler = "Zu alt: erst KiCad 6 schreibt Schaltplaene als .kicad_sch."
+        e.fehler = tr$("Zu alt: erst KiCad 6 schreibt Schaltpläne als .kicad_sch.")
         RETURN e
     END IF
     gKimWurzel = w.kind("uuid").wert$(0)
@@ -907,7 +907,7 @@ END FUNCTION
 FUNCTION kicadImportieren(pfad AS STRING) AS KicadErgebnis
     IF NOT FILEEXISTS(pfad) THEN
         DIM e AS KicadErgebnis : e = NEW KicadErgebnis()
-        e.fehler = "Datei nicht gefunden: " + pfad
+        e.fehler = trf$("Datei nicht gefunden: {0}", [pfad])
         RETURN e
     END IF
     RETURN kicadAusText(READALL$(pfad), kimDateiName$(pfad), kimOrdner$(pfad))

@@ -106,22 +106,40 @@ END FUNCTION
 
 FUNCTION dokumentSpeichern(dok AS Dokument, pfad AS STRING) AS BOOLEAN
     TRY
-        WRITEALL(pfad, JSON_STRINGIFY(dokumentNachJson(dok)))
+        dateiErsetzen(pfad, JSON_STRINGIFY(dokumentNachJson(dok)))
     CATCH e
         RETURN FALSE
     END TRY
     RETURN TRUE
 END FUNCTION
 
+' Eine Datei ersetzen, ohne sie unterwegs zu verlieren: erst daneben
+' schreiben (pfad.tmp), dann darueber umbenennen -- RENAME ersetzt das Ziel
+' in einem Schritt. Bricht das Schreiben ab (Absturz, Platte voll, Stick
+' gezogen), bleibt die alte Datei, wie sie war. Ein Fehler kommt durch.
+SUB dateiErsetzen(pfad AS STRING, text AS STRING)
+    DIM tmp AS STRING : tmp = pfad + ".tmp"
+    TRY
+        WRITEALL(tmp, text)
+        RENAME(tmp, pfad)
+    CATCH f
+        TRY
+            IF FILEEXISTS(tmp) THEN DELETEFILE(tmp)
+        CATCH weg
+        END TRY
+        THROW f
+    END TRY
+END SUB
+
 ' Einen JSON-Baum zurueck in ein Dokument (auch fuer Undo).
 FUNCTION dokumentAusJson(j AS JSON_HANDLE) AS Dokument
     DIM dok AS Dokument : dok = NEW Dokument()
     dok.blaetter = []
-    IF JSON_HAS(j, "id") THEN dok.id = JSON_GET_STRING(j, "id")
-    IF JSON_HAS(j, "titel") THEN dok.titel = JSON_GET_STRING(j, "titel")
-    IF JSON_HAS(j, "autor") THEN dok.autor = JSON_GET_STRING(j, "autor")
-    IF JSON_HAS(j, "revision") THEN dok.revision = JSON_GET_STRING(j, "revision")
-    IF JSON_HAS(j, "firma") THEN dok.firma = JSON_GET_STRING(j, "firma")
+    dok.id = JSON_GET_STRING_OR(j, "id", dok.id)
+    dok.titel = JSON_GET_STRING_OR(j, "titel", dok.titel)
+    dok.autor = JSON_GET_STRING_OR(j, "autor", dok.autor)
+    dok.revision = JSON_GET_STRING_OR(j, "revision", dok.revision)
+    dok.firma = JSON_GET_STRING_OR(j, "firma", dok.firma)
     DIM bi AS INTEGER, ci AS INTEGER, wi AS INTEGER, li AS INTEGER, pk AS INTEGER
     ' zuerst die eigenen Symbole -- die Bauteile darunter zeigen auf sie
     IF JSON_HAS(j, "symbole") THEN
@@ -132,21 +150,21 @@ FUNCTION dokumentAusJson(j AS JSON_HANDLE) AS Dokument
     FOR bi = 0 TO JSON_LEN(j, "blaetter") - 1
         DIM bp AS STRING : bp = "blaetter." + STR$(bi)
         DIM bl AS Blatt : bl = NEW Blatt(JSON_GET_STRING(j, bp + ".name"))
-        IF JSON_HAS(j, bp + ".id") THEN bl.id = JSON_GET_STRING(j, bp + ".id")
-        IF JSON_HAS(j, bp + ".breite") THEN bl.breite = JSON_GET_INT(j, bp + ".breite")
-        IF JSON_HAS(j, bp + ".hoehe") THEN bl.hoehe = JSON_GET_INT(j, bp + ".hoehe")
-        IF JSON_HAS(j, bp + ".erste") THEN bl.erste = JSON_GET_STRING(j, bp + ".erste")
+        bl.id = JSON_GET_STRING_OR(j, bp + ".id", bl.id)
+        bl.breite = JSON_GET_INT_OR(j, bp + ".breite", bl.breite)
+        bl.hoehe = JSON_GET_INT_OR(j, bp + ".hoehe", bl.hoehe)
+        bl.erste = JSON_GET_STRING_OR(j, bp + ".erste", bl.erste)
         ' Bauteile
         FOR ci = 0 TO JSON_LEN(j, bp + ".bauteile") - 1
             DIM cp AS STRING : cp = bp + ".bauteile." + STR$(ci)
             DIM l AS Lage : l = neueLage(JSON_GET_INT(j, cp + ".x"), JSON_GET_INT(j, cp + ".y"))
-            IF JSON_HAS(j, cp + ".rot") THEN l.drehung = JSON_GET_INT(j, cp + ".rot")
-            IF JSON_HAS(j, cp + ".sp") THEN l.gespiegelt = JSON_GET_BOOL(j, cp + ".sp")
+            l.drehung = JSON_GET_INT_OR(j, cp + ".rot", l.drehung)
+            l.gespiegelt = JSON_GET_BOOL_OR(j, cp + ".sp", l.gespiegelt)
             DIM bt AS Bauteil : bt = neuesBauteil(JSON_GET_STRING(j, cp + ".sym"), l)
-            IF JSON_HAS(j, cp + ".id") THEN bt.id = JSON_GET_STRING(j, cp + ".id")
-            IF JSON_HAS(j, cp + ".ref") THEN bt.referenz = JSON_GET_STRING(j, cp + ".ref")
-            IF JSON_HAS(j, cp + ".wert") THEN bt.wert = JSON_GET_STRING(j, cp + ".wert")
-            IF JSON_HAS(j, cp + ".geh") THEN bt.gehaeuse = JSON_GET_STRING(j, cp + ".geh")
+            bt.id = JSON_GET_STRING_OR(j, cp + ".id", bt.id)
+            bt.referenz = JSON_GET_STRING_OR(j, cp + ".ref", bt.referenz)
+            bt.wert = JSON_GET_STRING_OR(j, cp + ".wert", bt.wert)
+            bt.gehaeuse = JSON_GET_STRING_OR(j, cp + ".geh", bt.gehaeuse)
             IF JSON_HAS(j, cp + ".iref") THEN
                 pk = 0
                 WHILE pk + 1 < JSON_LEN(j, cp + ".iref")
@@ -154,7 +172,7 @@ FUNCTION dokumentAusJson(j AS JSON_HANDLE) AS Dokument
                     pk = pk + 2
                 WEND
             END IF
-            IF JSON_HAS(j, cp + ".best") THEN bt.bestellnr = JSON_GET_STRING(j, cp + ".best")
+            bt.bestellnr = JSON_GET_STRING_OR(j, cp + ".best", bt.bestellnr)
             IF JSON_HAS(j, cp + ".refV") THEN bt.refVersatz = NEW Punkt(JSON_GET_INT(j, cp + ".refV.0"), JSON_GET_INT(j, cp + ".refV.1"))
             IF JSON_HAS(j, cp + ".wertV") THEN bt.wertVersatz = NEW Punkt(JSON_GET_INT(j, cp + ".wertV.0"), JSON_GET_INT(j, cp + ".wertV.1"))
             ARRAY_PUSH(bl.bauteile, bt)
@@ -163,7 +181,7 @@ FUNCTION dokumentAusJson(j AS JSON_HANDLE) AS Dokument
         FOR wi = 0 TO JSON_LEN(j, bp + ".draehte") - 1
             DIM wp AS STRING : wp = bp + ".draehte." + STR$(wi)
             DIM w AS Draht : w = NEW Draht()
-            IF JSON_HAS(j, wp + ".id") THEN w.id = JSON_GET_STRING(j, wp + ".id")
+            w.id = JSON_GET_STRING_OR(j, wp + ".id", w.id)
             DIM anz AS INTEGER : anz = JSON_LEN(j, wp + ".pts")
             pk = 0
             WHILE pk + 1 < anz
@@ -177,7 +195,7 @@ FUNCTION dokumentAusJson(j AS JSON_HANDLE) AS Dokument
             FOR li = 0 TO JSON_LEN(j, bp + ".labels") - 1
                 DIM lp AS STRING : lp = bp + ".labels." + STR$(li)
                 DIM la AS Label : la = NEW Label(JSON_GET_STRING(j, lp + ".txt"), NEW Punkt(JSON_GET_INT(j, lp + ".x"), JSON_GET_INT(j, lp + ".y")), JSON_GET_INT(j, lp + ".art"))
-                IF JSON_HAS(j, lp + ".rot") THEN la.drehung = JSON_GET_INT(j, lp + ".rot")
+                la.drehung = JSON_GET_INT_OR(j, lp + ".rot", la.drehung)
                 ARRAY_PUSH(bl.labels, la)
             NEXT
         END IF

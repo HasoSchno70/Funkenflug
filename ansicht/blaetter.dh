@@ -86,14 +86,14 @@ END SUB
 
 SUB blattUmbenennen()
     DIM i AS INTEGER : i = aktuellerBlattIndex()
-    DIM neu AS STRING : neu = TRIM$(textAbfrage$("Blatt umbenennen", "Name:", gBlatt.name))
+    DIM neu AS STRING : neu = TRIM$(textAbfrage$(tr$("Blatt umbenennen"), tr$("Name:"), gBlatt.name))
     IF neu = "" OR neu = gBlatt.name THEN RETURN
     IF CONTAINS(neu, "/") THEN
-        meldung("Ein Blattname darf kein / enthalten (er steht vor lokalen Netznamen).")
+        meldung(tr$("Ein Blattname darf kein / enthalten (er steht vor lokalen Netznamen)."))
         RETURN
     END IF
     IF NOT blattNameFrei(neu, i) THEN
-        meldung("Ein Blatt namens " + neu + " gibt es schon.")
+        meldung(trf$("Ein Blatt namens {0} gibt es schon.", [neu]))
         RETURN
     END IF
     verlaufMerken()
@@ -104,14 +104,14 @@ END SUB
 
 SUB blattLoeschen()
     IF LEN(gDok.blaetter) <= 1 THEN
-        meldung("Das letzte Blatt laesst sich nicht loeschen.")
+        meldung(tr$("Das letzte Blatt lässt sich nicht löschen."))
         RETURN
     END IF
     DIM i AS INTEGER : i = aktuellerBlattIndex()
     IF LEN(gBlatt.bauteile) + LEN(gBlatt.draehte) + LEN(gBlatt.labels) > 0 THEN
         DIM zusatz AS STRING : zusatz = ""
-        IF kern.elternVon(gDok, i) >= 0 THEN zusatz = CHR$(10) + "Es ist ein Unterblatt -- sein Blattsymbol bleibt rot stehen, bis Sie es loeschen."
-        IF NOT bestaetigen("Blatt loeschen?", "Das Blatt " + gBlatt.name + " ist nicht leer." + zusatz + CHR$(10) + "Es laesst sich mit Rueckgaengig zurueckholen.", "Loeschen") THEN RETURN
+        IF kern.elternVon(gDok, i) >= 0 THEN zusatz = CHR$(10) + tr$("Es ist ein Unterblatt -- sein Blattsymbol bleibt rot stehen, bis Sie es löschen.")
+        IF NOT bestaetigen(tr$("Blatt löschen?"), trf$("Das Blatt {0} ist nicht leer.", [gBlatt.name]) + zusatz + CHR$(10) + tr$("Es lässt sich mit Rückgängig zurückholen."), tr$("Löschen")) THEN RETURN
     END IF
     verlaufMerken()
     ARRAY_REMOVE_AT(gDok.blaetter, i)
@@ -129,14 +129,14 @@ SUB blattUnterEinsetzen()
     WHILE NOT blattNameFrei("Blatt" + STR$(k), -1)
         k = k + 1
     WEND
-    DIM name AS STRING : name = TRIM$(textAbfrage$("Unterblatt einsetzen", "Name des Unterblatts:", "Blatt" + STR$(k)))
+    DIM name AS STRING : name = TRIM$(textAbfrage$(tr$("Unterblatt einsetzen"), tr$("Name des Unterblatts:"), "Blatt" + STR$(k)))
     IF name = "" THEN RETURN
     IF CONTAINS(name, "/") THEN
-        meldung("Ein Blattname darf kein / enthalten (er steht vor lokalen Netznamen).")
+        meldung(tr$("Ein Blattname darf kein / enthalten (er steht vor lokalen Netznamen)."))
         RETURN
     END IF
     IF NOT blattNameFrei(name, -1) THEN
-        meldung("Ein Blatt namens " + name + " gibt es schon.")
+        meldung(trf$("Ein Blatt namens {0} gibt es schon.", [name]))
         RETURN
     END IF
     verlaufMerken()
@@ -179,17 +179,17 @@ END SUB
 
 SUB blattMenueBauen()
     gBlattMenue = gtk_menu_new()
-    gBlattMenueNeu = menueEintrag(gBlattMenue, "Neues Blatt")
+    gBlattMenueNeu = menueEintrag(gBlattMenue, tr$("Neues Blatt"))
     signal(gBlattMenueNeu, "activate", aufMenueBlattNeu, 0, 0, 0)
-    gBlattMenueUnter = menueEintrag(gBlattMenue, "Unterblatt einsetzen ...")
+    gBlattMenueUnter = menueEintrag(gBlattMenue, tr$("Unterblatt einsetzen ..."))
     signal(gBlattMenueUnter, "activate", aufMenueBlattUnter, 0, 0, 0)
-    signal(menueEintrag(gBlattMenue, "Vorhandenes Blatt erneut einsetzen ..."), "activate", aufMenueErneut, 0, 0, 0)
-    gBlattMenueEltern = menueEintrag(gBlattMenue, "Zum Elternblatt")
+    signal(menueEintrag(gBlattMenue, tr$("Vorhandenes Blatt erneut einsetzen ...")), "activate", aufMenueErneut, 0, 0, 0)
+    gBlattMenueEltern = menueEintrag(gBlattMenue, tr$("Zum Elternblatt"))
     signal(gBlattMenueEltern, "activate", aufMenueBlattEltern, 0, 0, 0)
-    signal(menueEintrag(gBlattMenue, "Naechste Instanz (I)"), "activate", aufMenueInstanz, 0, 0, 0)
-    signal(menueEintrag(gBlattMenue, "Blatt umbenennen ..."), "activate", aufMenueBlattUmbenennen, 0, 0, 0)
+    signal(menueEintrag(gBlattMenue, tr$("Nächste Instanz (I)")), "activate", aufMenueInstanz, 0, 0, 0)
+    signal(menueEintrag(gBlattMenue, tr$("Blatt umbenennen ...")), "activate", aufMenueBlattUmbenennen, 0, 0, 0)
     gtk_menu_shell_append(gBlattMenue, gtk_separator_menu_item_new())
-    signal(menueEintrag(gBlattMenue, "Blatt loeschen ..."), "activate", aufMenueBlattLoeschen, 0, 0, 0)
+    signal(menueEintrag(gBlattMenue, tr$("Blatt löschen ...")), "activate", aufMenueBlattLoeschen, 0, 0, 0)
     gtk_widget_show_all(gBlattMenue)
 END SUB
 

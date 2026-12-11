@@ -1,0 +1,81 @@
+' Die Oberflaeche (GTK 3): main.dh -- --foto fuehrt sich selbst vor und
+' prueft dabei jeden Schritt (pruefe in main.dh: "ok ..." oder "FEHLER ...").
+' Hier steht, was NICHT "ok" ist -- also jede FEHLER-Zeile -- dazu die Zahl
+' der ok-Zeilen, damit kein Schritt still verschwindet. Ohne GTK mit
+' Bildschirm (die Linux-CI) ueberspringt sich der Fall. Fotos, Bibliothek
+' und Einstellungen des Laufs liegen im Fallordner.
+'
+' Derselbe Lauf auf Englisch (FUNKENFLUG_SPRACHE=en): die Pruefungen
+' vergleichen ueber tr$, und am Ende nennt der Selbsttest jeden Text, der
+' auf Englisch gefragt wurde und in daten/sprache/en.txt fehlt -- auch
+' solche aus Variablen, die sprache.dhtest im Quelltext nicht sieht.
+
+=== funkenflug fuehrt sich vor
+IMPORT "helfer.dh"
+vorfuehren()
+--- umgebung
+FUNKENFLUG_NGSPICE=aus
+--- datei helfer.dh
+IMPORT "{sammlung}/../_hilfen/dhrtlauf.dh"
+CONST HAUPT = "{sammlung}/../../../main.dh"
+SUB vorfuehren()
+    dlStarten(["run", HAUPT, "--", "--foto", CWD$() + "/foto.png"])
+    IF INSTR(dlAus, "GTK nicht gefunden") >= 0 OR INSTR(dlAus, "keinen Bildschirm") >= 0 THEN
+        PRINT "UEBERSPRINGEN: kein GTK mit Bildschirm"
+        RETURN
+    END IF
+    PRINT "rueckgabe "; dlCode
+    DIM ok AS INTEGER : ok = 0
+    DIM z AS STRING
+    FOR EACH z IN SPLIT$(dlAus, CHR$(10))
+        IF LEFT$(z, 3) = "ok " THEN
+            ok = ok + 1
+        ELSEIF z <> "" AND LEFT$(z, 5) <> "Foto " AND NOT REGEX_TEST(z, "^3D: ein Bild in [0-9]+ ms$") THEN
+            PRINT z
+        END IF
+    NEXT
+    PRINT "ok-zeilen: "; ok
+    PRINT "foto da: "; FILEEXISTS("foto.png")
+    IF dlErr <> "" THEN PRINT "stderr: "; dlErr
+END SUB
+--- erwartet
+rueckgabe 0
+ngspice fehlt -- Simulationsschritte uebersprungen (FUNKENFLUG_NGSPICE setzen)
+Pruefungen mit Fehler: 0
+ok-zeilen: 333
+foto da: TRUE
+
+=== funkenflug fuehrt sich auf englisch vor
+IMPORT "helfer.dh"
+vorfuehren()
+--- umgebung
+FUNKENFLUG_NGSPICE=aus
+FUNKENFLUG_SPRACHE=en
+--- datei helfer.dh
+IMPORT "{sammlung}/../_hilfen/dhrtlauf.dh"
+CONST HAUPT = "{sammlung}/../../../main.dh"
+SUB vorfuehren()
+    dlStarten(["run", HAUPT, "--", "--foto", CWD$() + "/foto.png"])
+    IF INSTR(dlAus, "GTK nicht gefunden") >= 0 OR INSTR(dlAus, "keinen Bildschirm") >= 0 THEN
+        PRINT "UEBERSPRINGEN: kein GTK mit Bildschirm"
+        RETURN
+    END IF
+    PRINT "rueckgabe "; dlCode
+    DIM ok AS INTEGER : ok = 0
+    DIM z AS STRING
+    FOR EACH z IN SPLIT$(dlAus, CHR$(10))
+        IF LEFT$(z, 3) = "ok " THEN
+            ok = ok + 1
+        ELSEIF z <> "" AND LEFT$(z, 5) <> "Foto " AND NOT REGEX_TEST(z, "^3D: ein Bild in [0-9]+ ms$") THEN
+            PRINT z
+        END IF
+    NEXT
+    PRINT "ok-zeilen: "; ok
+    IF dlErr <> "" THEN PRINT "stderr: "; dlErr
+END SUB
+--- erwartet
+rueckgabe 0
+ngspice fehlt -- Simulationsschritte uebersprungen (FUNKENFLUG_NGSPICE setzen)
+nicht uebersetzt: 0
+Pruefungen mit Fehler: 0
+ok-zeilen: 333

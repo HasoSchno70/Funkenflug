@@ -14,12 +14,11 @@ Commits zeigen auf die PRs von damals).
 
 ## Voraussetzungen
 
-- **Drachenhauch 2026.45 oder neuer**: das Paket von der
+- **Drachenhauch 2026.62 oder neuer** (geprüft wird gegen die neueste Fassung): das Paket von der
   [Release-Seite](https://github.com/HasoSchno70/Drachenhauch/releases/latest)
   bringt `dhrt` mit.
 - **GTK 3** (siehe unten).
-- Für die Simulation **ngspice**, für den Gerber-Gegentest Python 3 mit Pillow
-  (`daten/gerber_pruefen.py`).
+- Für die Simulation **ngspice**.
 
 ## Starten
 
@@ -33,6 +32,23 @@ GTK 3 muss vorhanden sein: unter Linux fast immer (`libgtk-3-0`), unter macOS
 über Homebrew (`brew install gtk+3`), unter Windows aus MSYS2 im PATH – oder aus
 einem Programm, das es mitbringt (**Inkscape**, GIMP). Die Bibliotheks-Namen in
 `gtk/gtk.dh` nennen diese Fundorte durch `|` getrennt.
+
+**Sprache:** Die Oberfläche spricht Deutsch oder Englisch, nach der Sprache
+des Systems. Umschalten über *Datei ▾ → Oberfläche auf Englisch* bzw.
+*Interface in German* (gilt ab dem nächsten Start) oder für einen Lauf mit
+`FUNKENFLUG_SPRACHE=en` bzw. `de`. Jeder Anzeigetext geht durch `tr$("…")`
+bzw. `trf$("… {0} …", [wert])`; die englischen Texte stehen in
+`daten/sprache/en.txt` (Deutsch, Tabulator, Englisch).
+`tests/pruef/funkenflug/sprache.dhtest` findet jeden Text, der dort fehlt, der
+Selbsttest auf Englisch auch die aus Variablen. Gespeicherte Dateien und
+Exporte (Stückliste als CSV, Netzliste, KiCad, Gerber) bleiben deutsch.
+
+**Aussehen:** Funkenflug schaltet GTK auf das dunkle Adwaita (auch Dialoge und
+Dateiauswahl) und legt `daten/stil.css` darüber – Farben wie die Zeichenfläche,
+Funkenorange für das Aktive. Die Sinnbilder der Knöpfe sind symbolische SVGs in
+`daten/sinnbilder/hicolor/scalable/actions/` (GTK färbt sie nach dem Stil); fehlt
+eins, bleibt der Knopf ein Textknopf. Ein Fehler in der CSS steht beim Start in
+der Konsole und im Selbsttest ("Stil ohne Fehler").
 
 ## Bedienung
 
@@ -513,19 +529,21 @@ Lage sie sind, der Fertiger ordnet sie ohne Nachfragen zu.
 - Offene Luftlinien, Kurzschlüsse und nicht gesetzte Teile stehen als
   ACHTUNG im LIESMICH und im Dialog – exportiert wird trotzdem.
 
-![Gerber-Satz, gezeichnet von daten/gerber_pruefen.py](gerber.png)
+![Gerber-Satz, gezeichnet vom Gerber-Gegentest](gerber.png)
 
-`daten/gerber_pruefen.py` prüft einen Satz **unabhängig** von Funkenflug:
+`daten/gerber_pruefen.dh` prüft einen Satz **unabhängig** von Funkenflug
+(`dhrt run daten/gerber_pruefen.dh -- platine.zip platine.erwartet [bild.png]`):
 liest Gerber und Excellon, rechnet aus der Geometrie (sich berührende Augen
 und Bahnen, Durchkontaktierung, Brücken) die Kupferinseln aus und vergleicht
 sie mit den Netzen – nichts zerfällt, nichts ist kurzgeschlossen, jedes Bein
 gebohrt mit Auge oben und unten, Restring und Randabstand passen. Mit
 absichtlich beschädigten Sätzen meldet er die fehlenden Bahnen bzw. den
-Kurzschluss.
+Kurzschluss (`tests/pruef/funkenflug/gerber.dhtest` macht genau das).
 
 ## Datei und Bearbeiten
 
 **Datei ▾**: „Speichern unter …" und die acht zuletzt geöffneten Dateien.
+Die Dateidialoge beginnen im Ordner der offenen Datei, sonst in *Dokumente*.
 **Autosave**: jede Minute, wenn sich etwas geändert hat, nach
 `<Datei>.sicherung` (ein Schaltplan ohne Namen nach
 `unbenannt.sicherung.fkn` im Einstellungs-Ordner). Speichern löscht die
@@ -589,7 +607,8 @@ und spiegelt *nach* dem Drehen („mirror x" = oben/unten). Funkenflug dreht im
 Uhrzeigersinn und spiegelt links/rechts. Die Umrechnung (`mirror x` = links/
 rechts + 180°) prüft `pruef_kern.dh` an einer Testdatei mit allen acht Lagen:
 jeder Pin muss auf dem Drahtende liegen, das mit KiCads eigener
-Transform-Rechnung erzeugt wurde (`daten/kicad/erzeugen.py`).
+Transform-Rechnung erzeugt wurde (`daten/kicad/erzeugen.dh`, ohne Teile von
+Funkenflug; `kicad_testdaten.dhtest` hält die Dateien und den Erzeuger gleich).
 
 **Busse** kommen mit: das Label auf dem Bus wird sein Name, jeder
 Bus-Eintrag (der Schrägstrich) ein Draht, der auf dem Bus endet – also ein
@@ -735,10 +754,12 @@ ngspice-Bibliothek setzen; fehlt sie, werden sie übersprungen. `pruef_kern.dh`
 rechnet dann Teiler, LED, NPN-Schalter, OPV ×2 und übersteuert, RC-Sprung (τ),
 RC-Tiefpass (−3 dB, −45°) und ein kaputtes Deck nach. Mit
 `FUNKENFLUG_GERBER_ORDNER` schreibt `pruef_kern.dh` zwei Gerber-Sätze
-(Lochraster, Streifenraster) samt erwarteten Netzen für `gerber_pruefen.py`. `pruef_kern.dh` prüft u. a. die
+(Lochraster, Streifenraster) samt erwarteten Netzen für `gerber_pruefen.dh`. `pruef_kern.dh` prüft u. a. die
 Gruppen-Lage in allen 8 Orientierungen × 3 Arten (72 Pin-Prüfungen). Der Selbsttest
 lässt die Zwischenablage des Systems in Ruhe und schreibt seine Bibliothek in
-eine Wegwerf-Datei neben dem Bild. `--nur-foto bild.png` macht nur das Bild.
+eine Wegwerf-Datei neben dem Bild und läuft auf Deutsch, außer
+`FUNKENFLUG_SPRACHE` sagt etwas anderes (`oberflaeche.dhtest` fährt ihn in
+beiden Sprachen). `--nur-foto bild.png` macht nur das Bild.
 
 ## Was gegenüber SparkNode bewusst anders ist
 

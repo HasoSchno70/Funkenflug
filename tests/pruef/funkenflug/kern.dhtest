@@ -1,0 +1,247 @@
+' Funkenflug ohne Oberflaeche: pruef_kern.dh (Modell, Netze, ERC, Platine,
+' Gerber, 3D, KiCad, SPICE, Busse, Hierarchie) mit seiner GANZEN Ausgabe als
+' Erwartung -- jede Zeile nennt selbst, was herauskommen muss ("erwartet").
+' ngspice ist abgeschaltet (FUNKENFLUG_NGSPICE=aus), damit jeder Rechner
+' dasselbe sieht; die Rechnungen mit ngspice laufen mit `dhrt run
+' pruef_kern.dh`, wo es installiert ist. Format: dhrt test.
+
+=== pruef_kern: alles ohne fenster
+IMPORT "helfer.dh"
+--- argumente
+{sammlung}/../../..
+--- umgebung
+FUNKENFLUG_NGSPICE=aus
+--- datei helfer.dh
+IMPORT "{sammlung}/../../../pruef_kern.dh"
+--- erwartet
+Symbole: 37
+Pin0 rot0:  800,1000  (erwartet 800,1000)
+Pin0 rot90: 1000,800  (erwartet 1000,800)
+Pin1(1200,1000) ~ Drahtende(2000,1000)? TRUE (erwartet TRUE)
+Pin0(800,1000)  ~ Drahtende(2000,1000)? FALSE (erwartet FALSE)
+rastern 0/49/50/149/-49/-50: 0 0 100 100 0 -100  (erwartet 0 0 100 100 0 -100)
+Label A ~ Drahtende (T)?   TRUE (erwartet TRUE)
+Label A ~ Label B (Name)?  TRUE (erwartet TRUE)
+Drahtende ~ Label B?       TRUE (erwartet TRUE)
+Netze: 2  (erwartet 2)
+Netz an R1.1 / GND rechts / R1.2: GND / GND / N1  (erwartet GND / GND / N1)
+echte Pins in GND: 1  (erwartet 1)
+ERC-Verstoesse: 1  (erwartet 1)
+  -> Pin R1.2 ist nicht verbunden
+Kurzschluss erkannt: TRUE  (erwartet TRUE)
+  -> Kurzschluss: VCC und GND liegen im selben Netz
+spiceWert: 4.7k 2.2 1Meg 100n 10 330 4.7u
+           (erwartet 4.7k 2.2 1Meg 100n 10 330 4.7u)
+## SPICE
+* Pruefung -- Funkenflug
+VV_VCC VCC 0 DC 5.0
+R1 VCC N1 4.7k
+D1 N1 0 D_LED
+.model D_LED D(IS=1.1e-18 N=2 RS=2 CJO=30p BV=5 IBV=10u)
+* Hinweis: Modell geschätzt (Wert unbekannt): D1
+* Hinweis: Versorgung ohne Spannung im Namen, gerechnet mit 5 V: VCC
+.end
+SPICE enthaelt R1 VCC N1 4.7k: TRUE  (erwartet TRUE)
+SPICE enthaelt D1 N1 0 D_LED:  TRUE  (erwartet TRUE)
+ERC der LED-Schaltung: 0 Verstoesse  (erwartet 0)
+## CSV
+Netz;Referenz;Pin;Pinname;Wert
+GND;D1;2;K;LED
+N1;R1;2;;4k7
+N1;D1;1;A;LED
+VCC;R1;1;;4k7
+Stellen GND: 1  (erwartet 1)
+umbenannt GND->AGND: 1  (erwartet 1)
+umbenannt VCC->+5V:  1  (erwartet 1)
+SPICE AGND bleibt Masse: TRUE  (erwartet TRUE)
+SPICE +5V als _5V:       TRUE  (erwartet TRUE)
+aufgeraeumt: 3 Ecken  (erwartet 3)
+Spitze bleibt: 3 Ecken  (erwartet 3)
+Pin angeschlossen: TRUE  frei: FALSE  (erwartet TRUE FALSE)
+Gummiband Ende  : 2000,1200 2000,1800 2500,1800  (erwartet 2000,1200 2000,1800 2500,1800)
+Gummiband Anfang: 2500,2200 2000,2200 2000,2800  (erwartet 2500,2200 2000,2200 2000,2800)
+Nachbar rueckt  : 0,0 0,1300 1000,1300  (erwartet 0,0 0,1300 1000,1300)
+Gleiten         : 0,0 0,1000 1200,1000  (erwartet 0,0 0,1000 1200,1000)
+Original bleibt : 0,0 0,1000 1000,1000  (erwartet 0,0 0,1000 1000,1000)
+Pinliste: 2 Pins, 4 Fehler  (erwartet 2 Pins, 4 Fehler)
+  Zeile 3: unbekannte Seite 'seitwaerts' (links, rechts, oben, unten)
+  Zeile 4: unbekannter Typ 'quatsch' (passiv, ein, aus, bidir, vin, vout, nc)
+  Zeile 5: Pin-Nummer 1 gibt es schon (Zeile 2)
+  Zeile 6: zu viele Angaben (Nummer Name Seite Typ)
+NE555: 8 Pins, alle auf dem Raster: TRUE  (erwartet 8 TRUE)
+  Pin 3 OUT: 800,-300 Typ aus Richtung 180
+JSON hin und zurueck: 8 Pins, Pin 8 bei -300,-1000, Quelle gleich: TRUE  (erwartet 8, wie oben, TRUE)
+unbekannt -> Platzhalter: TRUE  ERC: Symbol E_TEST555 fehlt (U1)
+nach Registrieren geheilt: TRUE, 8 Pins  (erwartet TRUE, 8)
+Symbol steckt in der Datei: TRUE  (erwartet TRUE)
+## Stueckliste
+Menge Referenzen                  Wert          Bauteil
+1     C1                          100n          Kondensator
+4     R1-R3, R10                  4k7           Widerstand
+1     R4                          1k            Widerstand
+Zeilen: 3  erste: C1  4k7: R1-R3, R10 x4  (erwartet 3, C1, R1-R3, R10 x4)
+Gruppen-Lage: 72 Pin-Pruefungen, Fehler: 0  (erwartet 72, 0)
+Gummiband beide Enden gleich: 100,200 1100,200  (erwartet 100,200 1100,200)
+Gummiband beide verschieden : 0,200 0,-200 1000,-200  (erwartet 0,200 0,-200 1000,-200: Enden am Ziel, rechtwinklig)
+Drehen: oben 2000,1200 2000,2000 2200,2000 | unten 1800,2000 1800,2800 2000,2800
+  Enden an den neuen Pins: TRUE  kein Kurzschluss: TRUE  (erwartet TRUE TRUE)
+Blaetter: SIG verbunden TRUE, lokales L getrennt TRUE, VCC verbunden TRUE  (erwartet TRUE TRUE TRUE)
+Namen der lokalen L: Haupt/L / Takt/L  (erwartet Haupt/L / Takt/L)
+SPICE ueber Blaetter: TRUE  (erwartet TRUE)
+Stueckliste ueber Blaetter: R1, R2 x2  (erwartet R1, R2 x2)
+ERC: 2 Verstoesse, R1.1 offen TRUE, R2.1 offen TRUE  (erwartet 2, TRUE, TRUE)
+ERC doppelte Ref ueber Blaetter: TRUE  einzelnes globales Label: TRUE  (erwartet TRUE TRUE)
+Ueberstrich sichtbar: RESET CS/WR A~B WR/RD  (erwartet RESET CS/WR A~B WR/RD)
+Markup: TRUE TRUE R&amp;D&lt;1&gt;  (erwartet TRUE TRUE R&amp;D&lt;1&gt;)
+Ohne Tilde unveraendert: VCC FALSE  (erwartet VCC FALSE)
+Label-Richtung: R 90 0  X 180 90  Y 270 180  (erwartet R 90 0  X 180 90  Y 270 180)
+Stueckliste nach Gehaeuse: 3 Positionen  R1/0805/RC0805-10K  R2/0805  R3/1206  (erwartet 3 Positionen  R1/0805/RC0805-10K  R2/0805  R3/1206)
+CSV-Kopf: TRUE  Markdown-Spalten: TRUE TRUE  (erwartet TRUE TRUE TRUE)
+JSON: 0805 RC0805-10K TRUE ~{RESET} 270  (erwartet 0805 RC0805-10K TRUE ~{RESET} 270)
+Netzname bleibt der geschriebene Text: ~{RESET}  (erwartet ~{RESET})
+Frei: Fehler 0, Grafik 4, Pins 3, kein Rechteck TRUE  (erwartet 0, 4, 3, TRUE)
+Frei: Polylinie 4 Punkte, Kreis voll TRUE r 50, Bogen bis 90 Grad, Text OPV  (erwartet 4 Punkte, TRUE r 50, 90 Grad, OPV)
+Frei: Pin 3 bei 500,0 Laenge 200 Richtung 180 Typ aus TRUE, Pin 1 Richtung 0  (erwartet 500,0 Laenge 200 Richtung 180 Typ aus TRUE, Pin 1 Richtung 0)
+Frei: Texte ueber/unter der Grafik TRUE TRUE  (erwartet TRUE TRUE)
+Frei JSON: 4 TRUE OPV 3 Name IN- versteckt TRUE  (erwartet 4 TRUE OPV 3 Name IN- versteckt TRUE)
+Frei Fehler: 5 doppelt TRUE Raster TRUE Kreis TRUE Zahl TRUE Bogen TRUE  (erwartet 5 TRUE TRUE TRUE TRUE TRUE)
+Gemischt: 2 Grafik (Rechteck + Text), erstes Rechteck TRUE  (erwartet 2, TRUE)
+Versatz JSON: 250,-150 Wert 0,0  (erwartet 250,-150 Wert 0,0)
+Bauformen: AX4 TRUE 4  DIP-8 TRUE Pin 8 bei 3,0  TO92-EBC TRUE EBC  0805 FALSE  DIP7 FALSE  (erwartet AX4 TRUE 4  DIP-8 TRUE Pin 8 bei 3,0  TO92-EBC TRUE EBC  0805 FALSE  DIP7 FALSE)
+Bauform je Symbol: AX4 RAD1 RAD2  (erwartet AX4 RAD1 RAD2)
+Unbekanntes Gehaeuse: AX4 Hinweis TRUE  (erwartet AX4 Hinweis TRUE)
+Leere Platine: unplatziert R1,D1,C1  (erwartet R1,D1,C1)
+Eingesetzt 3 (gedreht 90), Fehler 0, Kurzschluesse 0, Luftlinien 3, unplatziert 0  (erwartet 3 (gedreht 90), Fehler 0, Kurzschluesse 0, Luftlinien 3, unplatziert 0)
+Loch R1.1 gehoert zu: VCC  (erwartet VCC)
+Mit Bruecken: Luftlinien 0, Kurzschluesse 0  (erwartet 0, 0)
+Falsche Bruecke: 1 TRUE  (erwartet 1 TRUE)
+Lochraster (ohne Streifen): Luftlinien 0, Kurzschluesse 0  (erwartet 0, 0)
+Bruecke ueber R1.1 hinweg: 0  Loetbahn ueber R1.1 bis R1.2: 1  (erwartet 0  1)
+Trennstelle im Pad TRUE  doppelt TRUE  am Rand eingerueckt 27  (erwartet TRUE  TRUE  27)
+Platine JSON: 3 Teile, 3 Bahnen, TRUE Trennstellen, Art 1, Pruefung 0 0  (erwartet 3 Teile, 3 Bahnen, TRUE, Art 1, Pruefung 0 0)
+Verbinden (Streifen): 3 gelegt, offen 0, Kurzschluesse 0, Hinweise 0, Bruecken TRUE  (erwartet 3 gelegt, offen 0, Kurzschluesse 0, Hinweise 0, Bruecken TRUE)
+Gerade Bruecke, wenn moeglich: 1 TRUE Laenge 4  (erwartet 1 TRUE Laenge 4)
+Verbinden (Loch): 3 gelegt, offen 0, Kurzschluesse 0, Hinweise 0, nur Loetbahnen TRUE  (erwartet 3 gelegt, offen 0, Kurzschluesse 0, Hinweise 0, nur Loetbahnen TRUE)
+Verbinden zweimal: 0 weitere  (erwartet 0 weitere)
+Gerber Loch: Dateien 8  Augen oben 6 = Bohrungen 6  Bohrdatei 6  Bahnen unten TRUE  X2 TRUE  Ende TRUE  ohne Achtung TRUE  (erwartet 8  Augen = Bohrungen  Bohrdatei gleich  TRUE TRUE TRUE TRUE)
+Gerber Namen: Pruef_Loch-F_Cu.gbr Pruef_Loch.drl  Druck mit R1 TRUE  Strichschrift TRUE  (erwartet Pruef_Loch-F_Cu.gbr Pruef_Loch.drl  TRUE TRUE)
+Gerber Streifen: fertig verbunden TRUE  Trennstellen TRUE  Bruecken im Druck TRUE  Streifenstuecke TRUE  (erwartet TRUE TRUE TRUE TRUE)
+Gerber unfertig: TRUE TRUE TRUE  (erwartet TRUE TRUE TRUE)
+3D von oben: rechts 110  hinten oben 90  Oberseite sichtbar TRUE  Unterseite FALSE  (erwartet 110  90  TRUE FALSE)
+3D von unten: gespiegelt 90  hinten oben 90  Unterseite sichtbar TRUE  Oberseite FALSE  (erwartet 90  90  TRUE FALSE)
+3D von vorn: vorn naeher TRUE  oben ist oben 90  (erwartet TRUE  90)
+Farbringe: 47x2 10x1 10x3 10x5 22x-1 33x1  (erwartet 47x2 10x1 10x3 10x5 22x-1 33x1)
+3D-Modell Streifen: Teile 3  Beschriftung 3  Loecher oben 600 = 600  Unterseite > Loecher TRUE  Koerperflaechen > 50 TRUE  (erwartet Teile 3  Beschriftung 3  Loecher oben gleich  TRUE TRUE)
+Zeichenfolge von oben: nichts von unten TRUE  zuerst die Platte TRUE  zuletzt ein Koerper TRUE  weniger als alle TRUE  (erwartet TRUE TRUE TRUE TRUE)
+Zeichenfolge von unten: zuletzt die Unterseite TRUE  Koerper zuerst TRUE  (erwartet TRUE TRUE)
+3D-Modell Bibliothek: Teile 33 = gesteckt 33  alle gesteckt TRUE  (erwartet gleich  TRUE)
+Gerber-Review: OPV-Bohrungen 10  schraege Loetbahn kein Kupfer 0  Druck im Rand TRUE  (erwartet 10  0  TRUE)
+3D-Review: schraege Loetbahn ohne Platte TRUE  (erwartet TRUE)
+Luftlinien der Kette (Reihenfolge / nach Netzen): Streifen 44 / 19  Loch 62 / 17  kuerzer: TRUE  (erwartet kuerzer: TRUE)
+Eigene Bauform: eigen 3 Pin 2 bei 4,-1  JSON TRUE  (erwartet eigen 3 Pin 2 bei 4,-1  JSON TRUE)
+Gehaeuse schlaegt eigene Bauform: SIL3  (erwartet SIL3)
+Bauform-Vorgabe im Symbol: TO92-GDS  (erwartet TO92-GDS)
+Fehler eigene Bauform: TRUE TRUE TRUE TRUE TRUE  (erwartet TRUE TRUE TRUE TRUE TRUE)
+Mehr Bauformen: TO92 TRUE 3  TO220-GDS TRUE TO220-GDS G  TO92-EEB FALSE  HDR2X5 TRUE 10 Pin 2 bei 1,0 Pin 10 bei 1,4  TRIM TRUE Schleifer 1,1  (erwartet TO92 TRUE 3  TO220-GDS TRUE TO220-GDS G  TO92-EEB FALSE  HDR2X5 TRUE 10 Pin 2 bei 1,0 Pin 10 bei 1,4  TRIM TRUE Schleifer 1,1)
+Arbeitsliste: Trennstellen TRUE  Bruecken TRUE  Bauteile TRUE  R1 vor D1 TRUE  Laenge mm TRUE  kein Schluessel TRUE  (erwartet alle TRUE)
+Platine 30 x 20 Löcher, Streifenraster -- Spalte/Zeile ab 1, von oben links auf der Bestückungsseite
+
+Trennstellen (10):
+  3/2     6/2     3/3     6/3     3/4     6/4     3/5     3/6     
+  3/8     3/9     
+
+Drahtbrücken (3):
+  2/2     - 5/2     Länge 3.0 Löcher (7.6 mm)
+  2/6     - 2/8     Länge 2.0 Löcher (5.1 mm)
+  2/9     - 5/4     Länge 5.8 Löcher (14.8 mm)
+
+Bauteile (3):
+  C1    100n      RAD2      Bein 1 bei 5/2     gedreht 90 Grad
+  D1    LED       RAD1      Bein 1 bei 2/8     gedreht 90 Grad
+  R1    1k        AX4       Bein 1 bei 2/2     gedreht 90 Grad
+
+Abgleich nach Loeschen von D1: 1 entfernt, 2 bleiben  (erwartet 1 entfernt, 2 bleiben)
+Blattsymbol: TRUE Ref Takt Ports 2 CLK Richtung 0 EN Richtung 180  (erwartet TRUE Ref Takt Ports 2 CLK Richtung 0 EN Richtung 180)
+Port verbindet ueber die Blattgrenze: TRUE  Name CLK  echte Pins 2  (erwartet TRUE  Name CLK  echte Pins 2)
+Label im Elternblatt geht vor: TAKT  (erwartet TAKT)
+SPICE: R2 an TAKT TRUE  kein Blattsymbol als Bauteil TRUE  Stueckliste 2 Positionen 1  Platine 2  (erwartet TRUE  TRUE  Stueckliste 2 Positionen 1  Platine 2)
+ERC sauber: 0 Fehler  Pfad Haupt > Takt  (erwartet 0 Fehler  Pfad Haupt > Takt)
+ERC Hierarchie: zweimal eingesetzt ist erlaubt TRUE  Wurzel-Label TRUE  (erwartet TRUE TRUE)
+JSON: TRUE Takt 2 verbunden TRUE  (erwartet TRUE Takt 2 verbunden TRUE)
+Port folgt dem Label: ENA  (erwartet ENA)
+Unterblatt geloescht: TRUE TRUE kein 'Symbol fehlt' TRUE  (erwartet TRUE TRUE kein 'Symbol fehlt' TRUE)
+Bibliothek: 37 Symbole, Fehler: []  (erwartet 37 Symbole, Fehler: [])
+Taster/Relais auf der Platine: 9 Loetaugen, SW1.1 hat 2, gleiches Netz TRUE, Kurzschluesse 0, Hinweise 0  (erwartet 9 Loetaugen, SW1.1 hat 2, gleiches Netz TRUE, Kurzschluesse 0, Hinweise 0)
+OPV im DIP8: OUT = Bein 6, V- = Bein 4  (erwartet OUT = Bein 6, V- = Bein 4)
+Nur fehlende: 3 geaendert -> R9 R7 R8 C1 R2 GND ''  (erwartet 3 geaendert -> R9 R7 R8 C1 R2 GND '')
+Alle neu (zeilenweise, Blatt fuer Blatt): R1 R2 R3 C1 R4  (erwartet R1 R2 R3 C1 R4)
+Nochmal alle: 0 geaendert  (erwartet 0 geaendert)
+Suchen 10k: 3 ohne, 1 mit Gross/Klein; Label auf Blatt 1  (erwartet 3 ohne, 1 mit Gross/Klein; Label auf Blatt 1)
+Ersetzen nur Werte: 2 -> 22k 22k 4k7  Label bleibt CLK10K  (erwartet 2 -> 22k 22k 4k7  Label bleibt CLK10K)
+Mehrfach im Feld: 1 Treffer, ersetzt CL_10_  (erwartet 1 Treffer, ersetzt CL_10_)
+Schriftfeld: Netzteil/Hans/B/''  (erwartet Netzteil/Hans/B/'')
+Masse: TRUETRUETRUETRUE  Versorgung: TRUETRUETRUETRUETRUE  Signal: FALSEFALSEFALSEFALSE  (erwartet Masse: TRUETRUETRUETRUE  Versorgung: TRUETRUETRUETRUETRUE  Signal: FALSEFALSEFALSEFALSE)
+KiCad: Klammern TRUE  Q1 TO-92 TRUE  R1 axial TRUE  U1 DIP TRUE  Bestellnummer TRUE  C metrisch TRUE  (erwartet alle TRUE)
+KiCad-Pads: Basis auf Pad 2 TRUE  555 VCC auf Pad 8 TRUE  R1.1 an Q1.B TRUE  offen benannt TRUE  (erwartet alle TRUE)
+Spalten: TRUE TRUE TRUE  Vorgabe 5  (erwartet TRUE TRUE TRUE  Vorgabe 5)
+KiCad-Import: ok TRUE   Blaetter 2  Titel KiCad-Beispiel Rev B  (erwartet TRUE  Blaetter 2  Titel KiCad-Beispiel Rev B)
+KiCad-Lagen: Pins am richtigen Draht 32  falsch:   (erwartet 32  falsch: )
+KiCad-ERC: offene Drahtenden 4  (erwartet 4 -- die freien Enden der Kreuzungsdraehte)
+KiCad-Netze: R1.1 VCC  R1.2 GND  U1A.14 VCC  U1B.7 GND  (erwartet VCC GND VCC GND)
+KiCad-Unterblatt: R3.1 SIG_EIN  R3.2 SIG_AUS  (erwartet SIG_EIN SIG_AUS)
+KiCad-Instanzen: R4.1 SIG2_EIN  R4.2 SIG2_AUS  Blattsymbole 2  kein Mehrfach-Hinweis TRUE  (erwartet SIG2_EIN SIG2_AUS  Blattsymbole 2  TRUE)
+KiCad-Kreuzung: mit Punkt verbunden TRUE  ohne Punkt verbunden FALSE  (erwartet TRUE FALSE)
+KiCad-Teile: R1 10k Laenge -600  U1B kicad:Test:NAND2/2 DIP14 5 Pins  Q1 TO92  (erwartet 10k Laenge -600  U1B kicad:Test:NAND2/2 DIP14 5 Pins  Q1 TO92)
+KiCad-Hinweise: Freie Grafik: freie Texte und Zeichnungen auf dem Blatt weggelassen | Bus-Alias: Bus-Aliase kennt Funkenflug nicht (weggelassen) | Versteckte Versorgung: versteckte Versorgungs-Pins (z. B. VCC/GND von Logik-ICs) hängen wie in KiCad am gleichnamigen Netz (2x)
+KiCad-Fremd: ok FALSE  Das ist kein KiCad-Schaltplan (kicad_sch fehlt).  (erwartet FALSE  ... kein KiCad-Schaltplan)
+KiCad->.fkn: gespeichert TRUE  R3.2 SIG_AUS  Q5.1 Q5_1  (erwartet TRUE SIG_AUS Q5_1)
+siZahl: 0.01 4700.0 1000000.0 1000000.0 0.0000022 0.01 1000.0 3.3 5.0 ? -12.0  (erwartet 0.01 4700.0 1000000.0 1000000.0 0.0000022 0.01 1000.0 3.3 5.0 ? -12.0)
+siText: 4.98 V | 12.3 mA | 1 kHz | -12 V | 1 V | 0 V  (erwartet 4.98 V | 12.3 mA | 1 kHz | -12 V | 1 V | 0 V)
+Versorgung aus dem Namen: 5.0 3.3 -12.0 - 12.0 9.0  (erwartet 5.0 3.3 -12.0 - 12.0 9.0)
+Z-Spannung: 5.1 5.1 12.0 - 5.6  (erwartet 5.1 5.1 12.0 - 5.6)
+Regler: 5.0 12.0 5.0 -5.0 -  (erwartet 5.0 12.0 5.0 -5.0 -)
+Deck: Quelle TRUE  R1 TRUE  .op TRUE  555 gemeldet TRUE  (erwartet alle TRUE)
+SPICE-Export laeuft so in ngspice: Quelle TRUE  Hinweis TRUE  (erwartet TRUE TRUE)
+ngspice fehlt -- Rechnungen uebersprungen (FUNKENFLUG_NGSPICE setzen)
+Spannungsnamen streng: - - 12.0 5.0 -  (erwartet - - 12.0 5.0 -)
+Vorzeichen und Masse: -VCC TRUE  VEE TRUE  VSS Masse TRUE  VEE keine Masse TRUE  (erwartet TRUE TRUE TRUE TRUE)
+Werte: 4.7k 100nF 10k  4K7 TRUE 4700.0  Quelle '9V Block' DC 9.0 [Wert als 9.0 V gelesen]  (erwartet 4.7k 100nF 10k  4K7 TRUE 4700.0  Quelle DC 9.0 [Wert als 9.0 V gelesen])
+Modellnamen: D_LED TRUE  zweites eigenes TRUE  (erwartet TRUE TRUE)
+Regler am +5V-Netz: keine zweite Quelle TRUE  Hinweis TRUE  (erwartet TRUE TRUE)
+Bus-Mitglieder: D0 D1 D2 D3 | A3 A2 A1 A0 | D0 D1 CLK EN | I2C.SDA I2C.SCL | X Y | ? | ? |  (erwartet D0 D1 D2 D3 | A3 A2 A1 A0 | D0 D1 CLK EN | I2C.SDA I2C.SCL | X Y | ? | ? | )
+Bus-ERC: ohne Label 1  fremdes Label 1  Pin auf dem Bus 1  offene Enden 1 davon am Bus 0  (erwartet 1 1 1  offene Enden 1 davon am Bus 0)
+Bus verbindet nichts: D1 und X9 getrennt TRUE  freies Mitglied D0  (erwartet TRUE  freies Mitglied D0)
+Bus-ERC Gruppen: zwei Namen TRUE  ohne Namen TRUE  Gruppen 0,0,2  (erwartet TRUE TRUE  Gruppen 0,0,2)
+Bus in der Datei: 3 D[0..3] 4000  (erwartet 3 D[0..3] 4000)
+Bus-Port: Port D[0..1]  D0 oben = D0 unten TRUE  D0 oben = D1 unten FALSE  kein Netz D[0..1] TRUE  (erwartet D[0..1]  TRUE FALSE TRUE)
+Busname?: FALSE FALSE FALSE TRUE TRUE TRUE  (erwartet FALSE FALSE FALSE TRUE TRUE TRUE)
+Ueberstrich-Label verbindet: TRUE  (erwartet TRUE)
+Bus-Port nach Index: DATA0 = D0 TRUE  DATA1 = D1 TRUE  DATA0 = D1 FALSE  (erwartet TRUE TRUE FALSE)
+KiCad-Bus: 1 D[0..1]  Label weg TRUE  Bus-Meldungen 0  Alias gemeldet TRUE  (erwartet 1 D[0..1]  TRUE  0  TRUE)
+Instanzen: Blaetter 3  Kopie Kanal (2) aus 1  Pfade TRUE TRUE  Blattsymbole Kanal / Kanal (2)  Original bleibt 2 TRUE  (erwartet 3  Kanal (2) aus 1  TRUE TRUE  Kanal / Kanal (2)  2 TRUE)
+Instanzen: ohne Mehrfach dasselbe Dokument TRUE  flach von flach TRUE  Liste 2  (erwartet TRUE TRUE 2)
+Instanz-Netze: A_EIN: R1.1 | B_EIN: R1_2.1 | B_AUS: R1_2.2  (erwartet A_EIN: R1.1 | B_EIN: R1_2.1 | B_AUS: R1_2.2 )
+Instanz-Stueckliste: 2 R1,R1_2  ERC ohne Mehrfach-Fehler TRUE  doppelt FALSE  (erwartet 2 R1,R1_2  TRUE FALSE)
+Instanz annotieren: geaendert 1  Kopie R2  im Original R2  erste bleibt R1  (erwartet 1  R2  R2  R1)
+Instanz in der Datei: R2  Blattsymbol Kanal (2)  (erwartet R2  Kanal (2))
+Instanz auf der Platine: gesetzt 2 Teile 2  zweite Id TRUE  SPICE TRUE  (erwartet gesetzt 2 Teile 2  TRUE  TRUE)
+Erste Instanz weg: Referenz R2  Platz TRUE  alte Instanz-Refs weg 0  erste TRUE  (erwartet R2  TRUE  0  TRUE)
+Kreis-Pruefung vorher: K enthaelt P FALSE  (erwartet FALSE)
+Kreis ueber zwei Eltern: erkannt TRUE  ausgerollt endlich TRUE  (erwartet TRUE TRUE)
+KiCad-Bib Index: testbib[]:R/1/ R_Small/1/R NAND2/2/ GND/1/ | testbib9[]:R/1/ R_Small/1/R NAND2/2/ GND/1/ | testbib_zeile[]:R/1/ R_Small/1/R NAND2/2/ GND/1/ |  (erwartet je R/1/ R_Small/1/R NAND2/2/ GND/1/, ohne Fehler)
+KiCad-Bib R: kicad:testbib9:R 2 Pins Widerstand  R_Small: kicad:testbib9:R_Small 2 Pins Wert R_Small Widerstand, klein Ref R  (erwartet kicad:testbib9:R 2 Pins Widerstand  R_Small: kicad:testbib9:R_Small 2 Pins Wert R_Small Widerstand, klein Ref R)
+KiCad-Bib NAND2 B: kicad:testbib9:NAND2/2 5 Pins  versteckt VCC GND  gleich TRUE  registriert TRUE  (erwartet kicad:testbib9:NAND2/2 5 Pins  versteckt VCC GND  gleich TRUE  registriert TRUE)
+KiCad-Bib versteckte Versorgung: U1.14 VCC  U2.14 VCC  U1.7 GND  U2.7 GND  Labels 0  ERC ohne Quelle TRUE  mit GND-Symbol GND versorgt TRUE  (erwartet VCC VCC GND GND  Labels 0  TRUE  TRUE)
+KiCad-Bib GND: Leistung TRUE  keine versteckte Versorgung TRUE  R ohne TRUE  (erwartet TRUE TRUE TRUE)
+KiCad-Bib Suche: widerstand 0/0 0/1 1/0 1/1  'res klein' 0/1 1/1  testbib9:nand 0/2  hoechstens 1 1  (erwartet 0/0 0/1 1/0 1/1  0/1 1/1  0/2  1)
+KiCad-Bib Vorschau: kicad:testbib:R_Small 2 Pins  nicht registriert TRUE  (erwartet kicad:testbib:R_Small 2 Pins  nicht registriert TRUE)
+KiCad-Bib Text frei: TRUE  einzeilig behalten TRUE  (erwartet TRUE TRUE)
+KiCad-Bib geaendert: GND 3 -> 3 GND  R_Small weg -1  unveraendert TRUE  (erwartet GND 3 -> 3 GND  R_Small weg -1  unveraendert TRUE)
+KiCad-Bib Zwischenspeicher: Dateien 1  aus dem Speicher R/1//R aus dem Speicher R_Small/1/R/R aus dem Speicher NAND2/2// GND/1//  NAND2 5 Pins  nach Aenderung Widerstand, winzig  (erwartet Dateien 1 ... R/1//R aus dem Speicher R_Small/1/R/R aus dem Speicher NAND2/2// GND/1//  NAND2 5 Pins  nach Aenderung Widerstand, winzig)
+KiCad-Bib fremd: keine KiCad-Symbolbibliothek (kicad_symbol_lib fehlt) 0  fehlt Datei nicht gefunden  (erwartet keine KiCad-Symbolbibliothek ... 0  fehlt Datei nicht gefunden)
+Speichern: TRUE
+Geladen Bauteile: 1
+Geladen Ref:      R1
+Geladen Wert:     1k
+Geladen Draehte:  1
+fertig

@@ -1,0 +1,153 @@
+' Die Oberflaeche auf Deutsch und Englisch: jeder Anzeigetext geht durch
+' tr$("deutsch") bzw. trf$("... {0} ...", [w]); auf Englisch kommt er aus
+' daten/sprache/en.txt (Deutsch TAB Englisch).
+'
+' Gelesen wird der Quelltext selbst: jedes Literal in tr$/trf$ muss in der
+' Tafel stehen, mit denselben Platzhaltern, kein Eintrag darf verwaist oder
+' doppelt sein. Ein fehlender Eintrag ist sonst unsichtbar -- der Text bliebe
+' einfach deutsch. Texte aus Variablen (tr$(name)) sieht diese Pruefung
+' nicht; die meldet der Selbsttest auf Englisch (oberflaeche.dhtest).
+
+=== jeder angezeigte text steht in der tafel
+IMPORT "regex"
+IMPORT "pfad.dh"
+DIM tafel AS MAP OF STRING : tafel = {}
+DIM doppelt AS ARRAY OF STRING : doppelt = []
+DIM leer AS ARRAY OF STRING : leer = []
+DIM z AS STRING
+FOR EACH z IN READLINES(FF + "/daten/sprache/en.txt")
+    z = REPLACE$(z, CHR$(13), "")
+    DIM tab AS INTEGER : tab = INSTR(z, CHR$(9))
+    IF tab >= 0 THEN
+        DIM de AS STRING : de = LEFT$(z, tab)
+        IF MAPHAS(tafel, de) THEN ARRAY_PUSH(doppelt, de)
+        IF TRIM$(de) = "" OR TRIM$(MID$(z, tab + 1)) = "" THEN ARRAY_PUSH(leer, z)
+        MAPPUT(tafel, de, MID$(z, tab + 1))
+    END IF
+NEXT
+
+' Ein Kommentar endet die Zeile, ausser in einer Zeichenkette
+FUNCTION ohneKommentar$(l AS STRING) AS STRING
+    DIM q AS BOOLEAN : q = FALSE
+    DIM i AS INTEGER
+    FOR i = 0 TO LEN(l) - 1
+        DIM c AS STRING : c = MID$(l, i, 1)
+        IF c = CHR$(34) THEN
+            q = NOT q
+        ELSEIF c = "'" AND NOT q THEN
+            RETURN LEFT$(l, i)
+        END IF
+    NEXT
+    RETURN l
+END FUNCTION
+
+' Die Platzhalter eines Textes, sortiert
+FUNCTION platz$(t AS STRING) AS STRING
+    DIM p AS ARRAY OF STRING : p = REGEX_FIND_ALL(t, "\{[0-9]+\}")
+    SORT(p)
+    RETURN JOIN$(p, " ")
+END FUNCTION
+
+' Das Literal aus einem Treffer wie tr$("Text"
+FUNCTION literal$(treffer AS STRING) AS STRING
+    DIM a AS INTEGER : a = INSTR(treffer, CHR$(34))
+    RETURN MID$(treffer, a + 1, LEN(treffer) - a - 2)
+END FUNCTION
+
+DIM q AS STRING : q = CHR$(34)
+DIM musterTr AS STRING : musterTr = "(?:^|[^A-Za-z0-9_.])tr\$\(" + q + "[^" + q + "]*" + q
+DIM musterTrf AS STRING : musterTrf = "(?:^|[^A-Za-z0-9_.])trf\$\(" + q + "[^" + q + "]*" + q
+DIM gesehen AS MAP OF STRING : gesehen = {}
+DIM fehlt AS ARRAY OF STRING : fehlt = []
+DIM falsch AS ARRAY OF STRING : falsch = []
+DIM dateien AS INTEGER : dateien = 0
+DIM f AS STRING
+FOR EACH f IN DIRLIST_REC(FF, "*.dh")
+    f = REPLACE$(f, "\", "/")
+    IF STARTSWITH(f, "tests/") THEN CONTINUE
+    dateien = dateien + 1
+    DIM nr AS INTEGER : nr = 0
+    DIM l AS STRING
+    FOR EACH l IN READLINES(PATHJOIN(FF, f))
+        nr = nr + 1
+        IF INSTR(l, "tr$(") < 0 AND INSTR(l, "trf$(") < 0 THEN CONTINUE
+        l = ohneKommentar$(l)
+        DIM t AS STRING
+        FOR EACH t IN REGEX_FIND_ALL(l, musterTr)
+            t = literal$(t)
+            MAPPUT(gesehen, t, "tr")
+            IF NOT MAPHAS(tafel, t) THEN ARRAY_PUSH(fehlt, f + ":" + STR$(nr) + " " + t)
+            ' tr$ setzt nichts ein -- ein {0} stuende woertlich da
+            IF REGEX_TEST(t, "\{[0-9]+\}") THEN ARRAY_PUSH(falsch, "tr$ mit {n}: " + f + ":" + STR$(nr) + " " + t)
+        NEXT
+        FOR EACH t IN REGEX_FIND_ALL(l, musterTrf)
+            t = literal$(t)
+            MAPPUT(gesehen, t, "trf")
+            IF NOT MAPHAS(tafel, t) THEN ARRAY_PUSH(fehlt, f + ":" + STR$(nr) + " " + t)
+            IF NOT REGEX_TEST(t, "\{[0-9]+\}") THEN ARRAY_PUSH(falsch, "trf$ ohne {n}: " + f + ":" + STR$(nr) + " " + t)
+        NEXT
+    NEXT
+NEXT
+' Werte, die der Kern als Schluessel haelt und die Ansicht mit tr$(wert)
+' anzeigt, stehen in der Tafel, ohne im Quelltext in tr$ zu stehen --
+' sie sind in daten/sprache/en.txt unter "# aus Variablen" gesammelt
+DIM ausVariablen AS BOOLEAN : ausVariablen = FALSE
+FOR EACH z IN READLINES(FF + "/daten/sprache/en.txt")
+    z = REPLACE$(z, CHR$(13), "")
+    IF STARTSWITH(z, "# aus Variablen") THEN ausVariablen = TRUE
+    IF ausVariablen AND INSTR(z, CHR$(9)) >= 0 THEN MAPPUT(gesehen, LEFT$(z, INSTR(z, CHR$(9))), "var")
+NEXT
+DIM anders AS ARRAY OF STRING : anders = []
+DIM verwaist AS ARRAY OF STRING : verwaist = []
+DIM k AS STRING
+FOR EACH k IN MAPKEYS(tafel)
+    IF platz$(k) <> platz$(tafel[k]) THEN ARRAY_PUSH(anders, k + " -> " + tafel[k])
+    IF NOT MAPHAS(gesehen, k) THEN ARRAY_PUSH(verwaist, k)
+NEXT
+PRINT "tafel ueber 500: "; LEN(MAPKEYS(tafel)) > 500; " | doppelt "; LEN(doppelt); " | leer "; LEN(leer)
+PRINT "dateien ueber 30: "; dateien > 30; " | texte ueber 500: "; LEN(MAPKEYS(gesehen)) > 500
+PRINT "fehlen in der tafel: "; LEN(fehlt)
+FOR EACH k IN fehlt
+    PRINT "  "; k
+NEXT
+PRINT "andere platzhalter: "; LEN(anders)
+FOR EACH k IN anders
+    PRINT "  "; k
+NEXT
+PRINT "falsch eingepackt: "; LEN(falsch)
+FOR EACH k IN falsch
+    PRINT "  "; k
+NEXT
+PRINT "verwaist: "; LEN(verwaist)
+FOR EACH k IN verwaist
+    PRINT "  "; k
+NEXT
+FOR EACH k IN doppelt
+    PRINT "  doppelt: "; k
+NEXT
+--- datei pfad.dh
+CONST FF = "{sammlung}/../../.."
+--- erwartet
+tafel ueber 500: TRUE | doppelt 0 | leer 0
+dateien ueber 30: TRUE | texte ueber 500: TRUE
+fehlen in der tafel: 0
+andere platzhalter: 0
+falsch eingepackt: 0
+verwaist: 0
+
+=== sprache nach einstellung und system
+IMPORT "sp.dh"
+PRINT spracheAufloesen$("en", "de-DE"); " "; spracheAufloesen$("de", "en-US"); " "; spracheAufloesen$("", "de-AT"); " "; spracheAufloesen$("", "fr-FR"); " "; spracheAufloesen$("quatsch", "de")
+DIM t AS STRING : t = CWD$() + "/en.txt"
+WRITEALL(t, "# Kommentar ohne Tabulator" + CHR$(10) + "Öffnen ..." + CHR$(9) + "Open ..." + CHR$(10) + "Blatt {0} von {1}" + CHR$(9) + "Sheet {0} of {1}" + CHR$(10))
+PRINT spracheLaden("de", t); " "; tr$("Öffnen ..."); " | ";
+PRINT spracheLaden("en", t); " "; tr$("Öffnen ..."); " | "; trf$("Blatt {0} von {1}", ["2", "3"]); " | "; tr$("Unbekannt")
+PRINT "fehlend: "; JOIN$(spracheFehlend(), ",")
+PRINT spracheLaden("en", CWD$() + "/gibtsnicht.txt"); " "; spracheJetzt$()
+--- datei sp.dh
+IMPORT "{sammlung}/../../../kern/sprache.dh"
+--- erwartet
+en de de en de
+TRUE Öffnen ... | TRUE Open ... | Sheet 2 of 3 | Unbekannt
+fehlend: Unbekannt
+FALSE de

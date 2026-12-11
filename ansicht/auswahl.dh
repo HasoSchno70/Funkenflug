@@ -481,7 +481,7 @@ SUB auswahlAusrichten(art AS INTEGER)
     DIM sB AS ARRAY OF kern.Bauteil : sB = selB()
     DIM n AS INTEGER : n = LEN(sB)
     IF n < 2 OR (art >= AR_WAAGRECHT AND n < 3) THEN
-        gSpMeldung = IIF(art >= AR_WAAGRECHT, "Verteilen braucht mindestens drei gewaehlte Bauteile", "Ausrichten braucht mindestens zwei gewaehlte Bauteile")
+        gSpMeldung = IIF(art >= AR_WAAGRECHT, tr$("Verteilen braucht mindestens drei gewählte Bauteile"), tr$("Ausrichten braucht mindestens zwei gewählte Bauteile"))
         statusAktualisieren()
         RETURN
     END IF
@@ -543,7 +543,7 @@ SUB auswahlAusrichten(art AS INTEGER)
         IF dxs[i] <> 0 OR dys[i] <> 0 THEN bewegt = TRUE
     NEXT
     IF NOT bewegt THEN
-        gSpMeldung = "Steht schon so"
+        gSpMeldung = tr$("Steht schon so")
         statusAktualisieren()
         RETURN
     END IF

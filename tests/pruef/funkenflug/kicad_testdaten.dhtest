@@ -1,0 +1,32 @@
+' daten/kicad/erzeugen.dh schreibt die KiCad-Testdateien, die pruef_kern.dh
+' und der Selbsttest lesen. Der Fall erzeugt sie neu und vergleicht sie mit
+' den eingecheckten -- bis auf die UUIDs, die jedes Mal zufaellig sind. Wer
+' erzeugen.dh aendert, muss die Dateien neu schreiben (und umgekehrt).
+
+=== erzeugte kicad-dateien gleichen den eingecheckten
+IMPORT "regex"
+IMPORT "pfade.dh"
+dlStarten(["run", ERZEUGEN, "--", CWD$()])
+PRINT "rueckgabe "; dlCode
+IF dlErr <> "" THEN PRINT "stderr: "; dlErr
+
+FUNCTION ohneUuid$(t AS STRING) AS STRING
+    RETURN REGEX_REPLACE(REPLACE$(t, CHR$(13), ""), "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", "U")
+END FUNCTION
+
+DIM n AS STRING
+FOR EACH n IN ["beispiel.kicad_sch", "unterblatt.kicad_sch", "testbib.kicad_sym", "testbib9.kicad_sym", "testbib_zeile.kicad_sym"]
+    DIM neu AS STRING : neu = READALL$(n)
+    PRINT n; ": "; IIF(ohneUuid$(neu) = ohneUuid$(READALL$(DATEN + "/" + n)), "gleich", "ANDERS"); " | uuids "; LEN(REGEX_FIND_ALL(neu, "[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[0-9a-f]{4}-[0-9a-f]{12}")) > 0
+NEXT
+--- datei pfade.dh
+IMPORT "{sammlung}/../_hilfen/dhrtlauf.dh"
+CONST ERZEUGEN = "{sammlung}/../../../daten/kicad/erzeugen.dh"
+CONST DATEN = "{sammlung}/../../../daten/kicad"
+--- erwartet
+rueckgabe 0
+beispiel.kicad_sch: gleich | uuids TRUE
+unterblatt.kicad_sch: gleich | uuids TRUE
+testbib.kicad_sym: gleich | uuids FALSE
+testbib9.kicad_sym: gleich | uuids FALSE
+testbib_zeile.kicad_sym: gleich | uuids FALSE

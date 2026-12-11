@@ -1,5 +1,15 @@
 ' Kern-Pruefung ohne Oberflaeche: Transform, Save/Load, Netze.
+'
+' Jede Zeile nennt hinter "(erwartet ...)", was herauskommen muss; verglichen
+' wird die ganze Ausgabe in tests/pruef/funkenflug/kern.dhtest (dhrt test).
+' Allein gestartet (dhrt run pruef_kern.dh) liest es die Beilagen aus daten/
+' neben sich, aus der Sammlung aus dem Ordner, den Argument 0 nennt.
 IMPORT "kern/kern.dh" AS kern
+
+DIM ffWurzel AS STRING : ffWurzel = IIF(ARGC() > 0, ARG$(0), CWD$())
+FUNCTION ffDatei$(rel AS STRING) AS STRING
+    RETURN PATHJOIN(ffWurzel, rel)
+END FUNCTION
 
 kern.bibliothekAufbauen()
 PRINT "Symbole: "; LEN(kern.bibliothekListe())
@@ -97,12 +107,12 @@ sw = NEW kern.Draht() : ARRAY_PUSH(sw.punkte, NEW kern.Punkt(2000, 1200)) : ARRA
 sw = NEW kern.Draht() : ARRAY_PUSH(sw.punkte, NEW kern.Punkt(2000, 2200)) : ARRAY_PUSH(sw.punkte, NEW kern.Punkt(2000, 2800)) : ARRAY_PUSH(sb.draehte, sw)
 sw = NEW kern.Draht() : ARRAY_PUSH(sw.punkte, NEW kern.Punkt(2000, 3200)) : ARRAY_PUSH(sw.punkte, NEW kern.Punkt(2000, 3600)) : ARRAY_PUSH(sb.draehte, sw)
 DIM sp AS STRING : sp = kern.netzlisteSpice$(sb, "Pruefung")
-PRINT "--- SPICE ---"
+PRINT "## SPICE"
 PRINT sp;
 PRINT "SPICE enthaelt R1 VCC N1 4.7k: "; CONTAINS(sp, "R1 VCC N1 4.7k"); "  (erwartet TRUE)"
 PRINT "SPICE enthaelt D1 N1 0 D_LED:  "; CONTAINS(sp, "D1 N1 0 D_LED"); "  (erwartet TRUE)"
 PRINT "ERC der LED-Schaltung: "; LEN(kern.ercPruefen(sb)); " Verstoesse  (erwartet 0)"
-PRINT "--- CSV ---"
+PRINT "## CSV"
 PRINT kern.netzlisteCsv$(sb);
 
 ' Umbenennen: GND -> AGND bleibt SPICE-Masse, VCC -> +5V wird Knoten _5V
@@ -192,7 +202,7 @@ FOR bi2 = 0 TO LEN(bomRefs) - 1
     ARRAY_PUSH(bb.bauteile, bt2)
 NEXT
 ARRAY_PUSH(bb.bauteile, kern.neuesBauteil("GND", kern.neueLage(0, 2000)))
-PRINT "--- Stueckliste ---"
+PRINT "## Stueckliste"
 PRINT kern.stuecklisteText$(kern.einBlattDokument(bb));
 DIM bz AS ARRAY OF kern.BomZeile : bz = kern.stueckliste(bb)
 PRINT "Zeilen: "; LEN(bz); "  erste: "; bz[0].referenzen[0]; "  4k7: "; kern.referenzBereiche$(bz[1].referenzen); " x"; bz[1].menge; "  (erwartet 3, C1, R1-R3, R10 x4)"
@@ -328,7 +338,7 @@ flab.drehung = 270
 ARRAY_PUSH(fd.blaetter[0].labels, flab)
 DIM fz AS ARRAY OF kern.BomZeile : fz = kern.stuecklisteDok(fd)
 PRINT "Stueckliste nach Gehaeuse: "; LEN(fz); " Positionen  "; JOIN$(fz[0].referenzen, ","); "/"; fz[0].gehaeuse; "/"; fz[0].bestellnr; "  "; JOIN$(fz[1].referenzen, ","); "/"; fz[1].gehaeuse; "  "; JOIN$(fz[2].referenzen, ","); "/"; fz[2].gehaeuse; "  (erwartet 3 Positionen  R1/0805/RC0805-10K  R2/0805  R3/1206)"
-PRINT "CSV-Kopf: "; STARTSWITH(kern.stuecklisteCsv$(fd), "Menge;Referenzen;Wert;Bauteil;Gehaeuse;Bestellnummer;Beschreibung"); "  Markdown-Spalten: "; CONTAINS(kern.stuecklisteMarkdown$(fd, "F"), "| Gehaeuse | Bestellnummer |"); " "; CONTAINS(kern.stuecklisteMarkdown$(fd, "F"), "| 1 | R3 | 10k | Widerstand | 1206 |  |"); "  (erwartet TRUE TRUE TRUE)"
+PRINT "CSV-Kopf: "; STARTSWITH(kern.stuecklisteCsv$(fd), "Menge;Referenzen;Wert;Bauteil;Gehaeuse;Bestellnummer;Beschreibung"); "  Markdown-Spalten: "; CONTAINS(kern.stuecklisteMarkdown$(fd, "F"), "| Gehäuse | Bestellnummer |"); " "; CONTAINS(kern.stuecklisteMarkdown$(fd, "F"), "| 1 | R3 | 10k | Widerstand | 1206 |  |"); "  (erwartet TRUE TRUE TRUE)"
 DIM fd2 AS kern.Dokument : fd2 = kern.dokumentAusJson(kern.dokumentNachJson(fd))
 PRINT "JSON: "; fd2.blaetter[0].bauteile[0].gehaeuse; " "; fd2.blaetter[0].bauteile[0].bestellnr; " "; fd2.blaetter[0].bauteile[1].bestellnr = ""; " "; fd2.blaetter[0].labels[0].text; " "; fd2.blaetter[0].labels[0].drehung; "  (erwartet 0805 RC0805-10K TRUE ~{RESET} 270)"
 ARRAY_PUSH(fd.blaetter[0].labels, NEW kern.Label("~{RESET}", fd.blaetter[0].bauteile[0].pinPunkt(0), kern.LA_LOKAL))
@@ -391,7 +401,7 @@ DIM phw AS STRING
 PRINT "Bauform je Symbol: "; kern.bauformFuer(pR, phw).name; " "; kern.bauformFuer(pD, phw).name; " "; kern.bauformFuer(pC, phw).name; "  (erwartet AX4 RAD1 RAD2)"
 pR.gehaeuse = "0805"
 DIM pfR AS kern.Bauform : pfR = kern.bauformFuer(pR, phw)
-PRINT "Unbekanntes Gehaeuse: "; pfR.name; " Hinweis "; CONTAINS(phw, "Gehaeuse 0805 von R1 kennt die Platine nicht"); "  (erwartet AX4 Hinweis TRUE)"
+PRINT "Unbekanntes Gehaeuse: "; pfR.name; " Hinweis "; CONTAINS(phw, "Gehäuse 0805 von R1 kennt die Platine nicht"); "  (erwartet AX4 Hinweis TRUE)"
 pR.gehaeuse = ""
 DIM pr0 AS kern.PlatBericht : pr0 = kern.platinePruefen(pdok)
 PRINT "Leere Platine: unplatziert "; JOIN$(pr0.unplatziert, ","); "  (erwartet R1,D1,C1)"
@@ -512,7 +522,7 @@ PRINT "Verbinden zweimal: "; kern.platineVerbinden(ldok, vow); " weitere  (erwar
 FUNCTION gbZaehle(t AS STRING, teil AS STRING) AS INTEGER
     RETURN (LEN(t) - LEN(REPLACE$(t, teil, ""))) \ LEN(teil)
 END FUNCTION
-' fuer die Gegenpruefung von aussen (gerber_pruefen.py): je Loch das Netz, je Bruecke die Enden
+' fuer die Gegenpruefung von aussen (daten/gerber_pruefen.dh): je Loch das Netz, je Bruecke die Enden
 SUB gbErwartet(dok AS kern.Dokument, pfad AS STRING)
     DIM r AS kern.PlatBericht : r = kern.platinePruefen(dok)
     DIM t AS STRING : t = ""
@@ -674,7 +684,7 @@ eigTB.sym = eigT
 PRINT "Bauform-Vorgabe im Symbol: "; kern.bauformFuer(eigTB, phw).name; "  (erwartet TO92-GDS)"
 DIM eigP AS kern.Pinliste : eigP = kern.pinlisteLesen("1 A" + lf + "2 B" + lf + "loch 1 0 0" + lf + "loch 1 1 0" + lf + "loch 3 2 0" + lf + "loch 4 0 0" + lf + "bauform XY9")
 DIM eigFt AS STRING : eigFt = JOIN$(eigP.fehler, "|")
-PRINT "Fehler eigene Bauform: "; CONTAINS(eigFt, "loch fuer Pin 1 gibt es schon"); " "; CONTAINS(eigFt, "Loch 0,0 ist schon belegt"); " "; CONTAINS(eigFt, "loch fuer Pin 3: diesen Pin gibt es nicht"); " "; CONTAINS(eigFt, "Pin 2 hat kein loch"); " "; CONTAINS(eigFt, "Bauform 'XY9' gibt es nicht"); "  (erwartet TRUE TRUE TRUE TRUE TRUE)"
+PRINT "Fehler eigene Bauform: "; CONTAINS(eigFt, "loch für Pin 1 gibt es schon"); " "; CONTAINS(eigFt, "Loch 0,0 ist schon belegt"); " "; CONTAINS(eigFt, "loch für Pin 3: diesen Pin gibt es nicht"); " "; CONTAINS(eigFt, "Pin 2 hat kein loch"); " "; CONTAINS(eigFt, "Bauform 'XY9' gibt es nicht"); "  (erwartet TRUE TRUE TRUE TRUE TRUE)"
 
 ' weitere Bauformen
 DIM bfb AS kern.Bauform
@@ -682,7 +692,7 @@ PRINT "Mehr Bauformen: TO92 "; kern.bauformLesen("TO92", bfb); " "; bfb.pins[2].
 ' Arbeitsliste
 DIM NL_PK AS STRING : NL_PK = CHR$(10)
 DIM pal AS STRING : pal = kern.platineArbeitsliste$(pdok)
-PRINT "Arbeitsliste: Trennstellen "; CONTAINS(pal, "Trennstellen (" + STR$(LEN(pdok.platine.trenn)) + "):"); "  Bruecken "; CONTAINS(pal, "Drahtbruecken (3):"); "  Bauteile "; CONTAINS(pal, "Bauteile (3):"); "  R1 vor D1 "; INSTR(pal, NL_PK + "  C1") < INSTR(pal, NL_PK + "  D1") AND INSTR(pal, NL_PK + "  D1") < INSTR(pal, NL_PK + "  R1"); "  Laenge mm "; CONTAINS(pal, " mm)"); "  kein Schluessel "; NOT CONTAINS(pal, "|"); "  (erwartet alle TRUE)"
+PRINT "Arbeitsliste: Trennstellen "; CONTAINS(pal, "Trennstellen (" + STR$(LEN(pdok.platine.trenn)) + "):"); "  Bruecken "; CONTAINS(pal, "Drahtbrücken (3):"); "  Bauteile "; CONTAINS(pal, "Bauteile (3):"); "  R1 vor D1 "; INSTR(pal, NL_PK + "  C1") < INSTR(pal, NL_PK + "  D1") AND INSTR(pal, NL_PK + "  D1") < INSTR(pal, NL_PK + "  R1"); "  Laenge mm "; CONTAINS(pal, " mm)"); "  kein Schluessel "; NOT CONTAINS(pal, "|"); "  (erwartet alle TRUE)"
 PRINT pal
 ARRAY_REMOVE_AT(pbl.bauteile, 1)
 PRINT "Abgleich nach Loeschen von D1: "; kern.platineAbgleichen(pdok); " entfernt, "; LEN(pdok.platine.teile); " bleiben  (erwartet 1 entfernt, 2 bleiben)"
@@ -876,7 +886,7 @@ DIM ksp AS STRING : ksp = kern.stuecklisteCsvSp$(kicDok, [kern.BS_REFERENZEN, ke
 PRINT "Spalten: "; CONTAINS(ksp, "Referenzen;Bauform;Bestellnummer" + CHR$(10)); " "; CONTAINS(ksp, "R1;AX4;MF0207-1K"); " "; CONTAINS(ksp, "Q1;TO92-CBE;"); "  Vorgabe "; LEN(kern.bomVorgabeSpalten(kicDok)); "  (erwartet TRUE TRUE TRUE  Vorgabe 5)"
 
 ' --- KiCad-Schaltplan importieren: jede Lage, Mehrteiler, Unterblatt
-DIM kim AS kern.KicadErgebnis : kim = kern.kicadImportieren("daten/kicad/beispiel.kicad_sch")
+DIM kim AS kern.KicadErgebnis : kim = kern.kicadImportieren(ffDatei$("daten/kicad/beispiel.kicad_sch"))
 PRINT "KiCad-Import: ok "; kim.ok; " "; kim.fehler; "  Blaetter "; LEN(kim.dok.blaetter); "  Titel "; kim.dok.titel; " Rev "; kim.dok.revision; "  (erwartet TRUE  Blaetter 2  Titel KiCad-Beispiel Rev B)"
 DIM kimN AS kern.Netze : kimN = kern.netzeDokument(kim.dok)
 ' jedes Label REF_NR muss im Netz von Pin NR des Bauteils REF haengen
@@ -1155,7 +1165,7 @@ DIM bErc AS ARRAY OF kern.Verstoss : bErc = kern.ercPruefenDok(bdok)
 DIM bOhne AS INTEGER, bFremd AS INTEGER, bPin AS INTEGER, bOffen AS INTEGER, bOffenBus AS INTEGER
 FOR bmi = 0 TO LEN(bErc) - 1
     IF CONTAINS(bErc[bmi].text, "Abzweig vom Bus D[0..3] ohne Label") THEN bOhne = bOhne + 1
-    IF CONTAINS(bErc[bmi].text, "X9 gehoert nicht zum Bus D[0..3]") THEN bFremd = bFremd + 1
+    IF CONTAINS(bErc[bmi].text, "X9 gehört nicht zum Bus D[0..3]") THEN bFremd = bFremd + 1
     IF CONTAINS(bErc[bmi].text, "Pin R1.1 liegt auf einem Bus") THEN bPin = bPin + 1
     IF CONTAINS(bErc[bmi].text, "Offenes Drahtende") THEN
         bOffen = bOffen + 1
@@ -1171,7 +1181,7 @@ bZusatz = busNeu(bbl, "", 0, 5000, 2000, 5000)
 bErc = kern.ercPruefenDok(bdok)
 DIM bZwei AS BOOLEAN, bLeer AS BOOLEAN
 FOR bmi = 0 TO LEN(bErc) - 1
-    IF CONTAINS(bErc[bmi].text, "Zusammenhaengende Busse heissen verschieden") THEN bZwei = TRUE
+    IF CONTAINS(bErc[bmi].text, "Zusammenhängende Busse heißen verschieden") THEN bZwei = TRUE
     IF bErc[bmi].text = "Bus ohne Namen" THEN bLeer = TRUE
 NEXT
 PRINT "Bus-ERC Gruppen: zwei Namen "; bZwei; "  ohne Namen "; bLeer; "  Gruppen "; JOIN$(ARRAY_MAP(kern.busGruppen(bbl), FUNCTION(g) STR$(g)), ","); "  (erwartet TRUE TRUE  Gruppen 0,0,2)"
@@ -1243,7 +1253,7 @@ ARRAY_PUSH(ix.blaetter[0].labels, NEW kern.Label("DATA1", NEW kern.Punkt(200, 60
 DIM ixN AS kern.Netze : ixN = kern.netzeDokument(ix)
 PRINT "Bus-Port nach Index: DATA0 = D0 "; ixN.gleichUeber(0, -200, 6000, 1, 800, 1200); "  DATA1 = D1 "; ixN.gleichUeber(0, 200, 6000, 1, 1200, 1200); "  DATA0 = D1 "; ixN.gleichUeber(0, -200, 6000, 1, 1200, 1200); "  (erwartet TRUE TRUE FALSE)"
 ' KiCad: Bus mit Name aus dem Label, Eintraege als Abzweige
-DIM kbus AS kern.KicadErgebnis : kbus = kern.kicadImportieren("daten/kicad/beispiel.kicad_sch")
+DIM kbus AS kern.KicadErgebnis : kbus = kern.kicadImportieren(ffDatei$("daten/kicad/beispiel.kicad_sch"))
 DIM kbBl AS kern.Blatt : kbBl = kbus.dok.blaetter[0]
 DIM kbLabel AS BOOLEAN : kbLabel = FALSE
 FOR bmi = 0 TO LEN(kbBl.labels) - 1
@@ -1354,7 +1364,7 @@ FOR mlk = 0 TO LEN(zkE) - 1
 NEXT
 PRINT "Kreis ueber zwei Eltern: erkannt "; CONTAINS(zkT, "ein Kreis"); "  ausgerollt endlich "; LEN(kern.flach(zk).blaetter) < 8; "  (erwartet TRUE TRUE)"
 ' --- KiCad-Symbolbibliotheken (.kicad_sym)
-DIM klPfade AS ARRAY OF STRING : klPfade = ["daten/kicad/testbib.kicad_sym", "daten/kicad/testbib9.kicad_sym", "daten/kicad/testbib_zeile.kicad_sym"]
+DIM klPfade AS ARRAY OF STRING : klPfade = [ffDatei$("daten/kicad/testbib.kicad_sym"), ffDatei$("daten/kicad/testbib9.kicad_sym"), ffDatei$("daten/kicad/testbib_zeile.kicad_sym")]
 DIM klT AS STRING : klT = ""
 DIM kli AS INTEGER, klj AS INTEGER
 FOR kli = 0 TO LEN(klPfade) - 1
@@ -1366,23 +1376,23 @@ FOR kli = 0 TO LEN(klPfade) - 1
     klT = klT + "| "
 NEXT
 PRINT "KiCad-Bib Index: "; klT; " (erwartet je R/1/ R_Small/1/R NAND2/2/ GND/1/, ohne Fehler)"
-DIM klb AS kern.KicadBib : klb = kern.kicadBibLaden("daten/kicad/testbib9.kicad_sym")
+DIM klB AS kern.KicadBib : klB = kern.kicadBibLaden(ffDatei$("daten/kicad/testbib9.kicad_sym"))
 DIM klV AS ARRAY OF INTEGER
-DIM klR AS kern.Symbol : klR = kern.kicadBibSymbol(klb, klb.eintrag("R"), 1, klV)
-DIM klS AS kern.Symbol : klS = kern.kicadBibSymbol(klb, klb.eintrag("R_Small"), 1, klV)
+DIM klR AS kern.Symbol : klR = kern.kicadBibSymbol(klB, klB.eintrag("R"), 1, klV)
+DIM klS AS kern.Symbol : klS = kern.kicadBibSymbol(klB, klB.eintrag("R_Small"), 1, klV)
 PRINT "KiCad-Bib R: "; klR.id; " "; LEN(klR.pins); " Pins "; klR.beschreibung; "  R_Small: "; klS.id; " "; LEN(klS.pins); " Pins Wert "; klS.wertVorgabe; " "; klS.beschreibung; " Ref "; klS.praefix; "  (erwartet kicad:testbib9:R 2 Pins Widerstand  R_Small: kicad:testbib9:R_Small 2 Pins Wert R_Small Widerstand, klein Ref R)"
-DIM klN AS kern.Symbol : klN = kern.kicadBibSymbol(klb, klb.eintrag("NAND2"), 2, klV)
+DIM klN AS kern.Symbol : klN = kern.kicadBibSymbol(klB, klB.eintrag("NAND2"), 2, klV)
 DIM klVt AS STRING : klVt = ""
 FOR klj = 0 TO LEN(klV) - 1
     klVt = klVt + klN.pins[klV[klj]].name + " "
 NEXT
 PRINT "KiCad-Bib NAND2 B: "; klN.id; " "; LEN(klN.pins); " Pins  versteckt "; klVt; " gleich "; JOIN$(ARRAY_MAP(kern.versteckteVersorgung(klN), FUNCTION(x) STR$(x)), ",") = JOIN$(ARRAY_MAP(klV, FUNCTION(x) STR$(x)), ","); "  registriert "; kern.istEigenBekannt(klN.id); "  (erwartet kicad:testbib9:NAND2/2 5 Pins  versteckt VCC GND  gleich TRUE  registriert TRUE)"
-DIM klG AS kern.Symbol : klG = kern.kicadBibSymbol(klb, klb.eintrag("GND"), 1, klV)
+DIM klG AS kern.Symbol : klG = kern.kicadBibSymbol(klB, klB.eintrag("GND"), 1, klV)
 ' versteckte Versorgung verbindet ueber den Namen -- ohne Label, auch nach dem Verschieben
 DIM klD AS kern.Dokument : klD = NEW kern.Dokument()
 DIM klU1 AS kern.Bauteil : klU1 = kern.neuesBauteil(klN.id, kern.neueLage(3000, 3000))
 klU1.referenz = "U1"
-DIM klNa AS kern.Symbol : klNa = kern.kicadBibSymbol(klb, klb.eintrag("NAND2"), 1, klV)
+DIM klNa AS kern.Symbol : klNa = kern.kicadBibSymbol(klB, klB.eintrag("NAND2"), 1, klV)
 DIM klU2 AS kern.Bauteil : klU2 = kern.neuesBauteil(klNa.id, kern.neueLage(8000, 3000))
 klU2.referenz = "U2"
 ARRAY_PUSH(klD.blaetter[0].bauteile, klU1)
@@ -1395,18 +1405,18 @@ DIM klDn AS kern.Netze : klDn = kern.netzeDokument(klD)
 DIM klE1 AS ARRAY OF kern.Verstoss : klE1 = kern.ercPruefenDok(klD)
 PRINT "KiCad-Bib versteckte Versorgung: U1.14 "; kimNetzMit$(klDn, "U1", "14"); "  U2.14 "; kimNetzMit$(klDn, "U2", "14"); "  U1.7 "; kimNetzMit$(klDn, "U1", "7"); "  U2.7 "; kimNetzMit$(klDn, "U2", "7"); "  Labels "; LEN(klD.blaetter[0].labels); "  ERC ohne Quelle "; CONTAINS(klE0t, "VCC: Versorgungseingang ohne Versorgung"); "  mit GND-Symbol GND versorgt "; NOT CONTAINS(JOIN$(ARRAY_MAP(klE1, FUNCTION(v) v.text), "|"), "GND: Versorgungseingang"); "  (erwartet VCC VCC GND GND  Labels 0  TRUE  TRUE)"
 PRINT "KiCad-Bib GND: Leistung "; klG.einheitLeistung; "  keine versteckte Versorgung "; LEN(kern.versteckteVersorgung(klG)) = 0; "  R ohne "; LEN(kern.versteckteVersorgung(klR)) = 0; "  (erwartet TRUE TRUE TRUE)"
-DIM klBibs AS ARRAY OF kern.KicadBib : klBibs = [klb, kern.kicadBibLaden("daten/kicad/testbib.kicad_sym")]
+DIM klBibs AS ARRAY OF kern.KicadBib : klBibs = [klB, kern.kicadBibLaden(ffDatei$("daten/kicad/testbib.kicad_sym"))]
 PRINT "KiCad-Bib Suche: widerstand "; JOIN$(kern.kicadBibSuchen(klBibs, "Widerstand", 50), " "); "  'res klein' "; JOIN$(kern.kicadBibSuchen(klBibs, "res klein", 50), " "); "  testbib9:nand "; JOIN$(kern.kicadBibSuchen(klBibs, "testbib9:nand", 50), " "); "  hoechstens 1 "; LEN(kern.kicadBibSuchen(klBibs, "", 1)); "  (erwartet 0/0 0/1 1/0 1/1  0/1 1/1  0/2  1)"
 DIM klVs AS kern.Symbol : klVs = kern.kicadBibVorschau(klBibs[1], klBibs[1].eintrag("R_Small"), 1)
 PRINT "KiCad-Bib Vorschau: "; klVs.id; " "; LEN(klVs.pins); " Pins  nicht registriert "; NOT kern.istEigenBekannt(klVs.id); "  (erwartet kicad:testbib:R_Small 2 Pins  nicht registriert TRUE)"
-DIM klF AS kern.KicadBib : klF = kern.kicadBibLaden("daten/kicad/beispiel.kicad_sch")
-DIM klF2 AS kern.KicadBib : klF2 = kern.kicadBibLaden("daten/kicad/gibtsnicht.kicad_sym")
+DIM klF AS kern.KicadBib : klF = kern.kicadBibLaden(ffDatei$("daten/kicad/beispiel.kicad_sch"))
+DIM klF2 AS kern.KicadBib : klF2 = kern.kicadBibLaden(ffDatei$("daten/kicad/gibtsnicht.kicad_sym"))
 ' geaenderte Datei: der Index wird beim Einsetzen erneuert
 DIM klAend AS STRING : klAend = "pruef_bib.kicad_sym"
-DIM klTx AS STRING : klTx = READALL$("daten/kicad/testbib.kicad_sym")
+DIM klTx AS STRING : klTx = READALL$(ffDatei$("daten/kicad/testbib.kicad_sym"))
 WRITEALL(klAend, klTx)
 DIM klA AS kern.KicadBib : klA = kern.kicadBibLaden(klAend)
-PRINT "KiCad-Bib Text frei: "; LEN(klA.zeilen) = 0; "  einzeilig behalten "; LEN(kern.kicadBibLaden("daten/kicad/testbib_zeile.kicad_sym").zeilen) > 0; "  (erwartet TRUE TRUE)"
+PRINT "KiCad-Bib Text frei: "; LEN(klA.zeilen) = 0; "  einzeilig behalten "; LEN(kern.kicadBibLaden(ffDatei$("daten/kicad/testbib_zeile.kicad_sym")).zeilen) > 0; "  (erwartet TRUE TRUE)"
 DIM klAi AS INTEGER : klAi = klA.eintrag("GND")
 WRITEALL(klAend, REPLACE$(klTx, "(symbol " + CHR$(34) + "R_Small" + CHR$(34), "(symbol " + CHR$(34) + "R_Kleiner_Name" + CHR$(34)))
 DIM klAj AS INTEGER : klAj = kern.kicadBibPruefen(klA, klAi)

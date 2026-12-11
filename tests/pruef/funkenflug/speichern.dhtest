@@ -1,0 +1,63 @@
+' Speichern ersetzt eine Datei ueber pfad.tmp und RENAME (kern.dateiErsetzen):
+' bricht das Schreiben ab, bleibt die alte Datei. Gezeigt an einer .tmp,
+' die nicht geschrieben werden kann (ein Ordner dieses Namens) -- direkt
+' geschrieben, waere die alte Datei weg.
+
+=== schaltplan und bibliothek ueber pfad.tmp
+IMPORT "helfer.dh"
+kern.bibliothekAufbauen()
+DIM dok AS kern.Dokument : dok = NEW kern.Dokument()
+dok.titel = "Erster"
+PRINT "neu: "; kern.dokumentSpeichern(dok, "a.fkn"); " "; kern.dokumentLaden("a.fkn").titel
+dok.titel = "Zweiter"
+PRINT "ersetzt: "; kern.dokumentSpeichern(dok, "a.fkn"); " "; kern.dokumentLaden("a.fkn").titel; " | tmp uebrig "; FILEEXISTS("a.fkn.tmp")
+' die .tmp ist ein Ordner: Schreiben scheitert, die alte Datei bleibt
+MKDIR("a.fkn.tmp")
+dok.titel = "Dritter"
+PRINT "blockiert: "; kern.dokumentSpeichern(dok, "a.fkn"); " "; kern.dokumentLaden("a.fkn").titel
+' dasselbe fuer die Symbolbibliothek
+DIM s AS kern.Symbol : s = NEW kern.Symbol("probe_sym", "Probe", "U")
+PRINT "bibliothek: "; kern.bibliothekAufnehmen(s, "sym.fkl"); " | tmp uebrig "; FILEEXISTS("sym.fkl.tmp")
+DIM vorher AS STRING : vorher = READALL$("sym.fkl")
+MKDIR("sym.fkl.tmp")
+PRINT "bibliothek blockiert: "; kern.bibliothekAufnehmen(NEW kern.Symbol("probe_zwei", "Zwei", "U"), "sym.fkl"); " | unveraendert "; READALL$("sym.fkl") = vorher
+--- argumente
+{sammlung}/../../..
+--- datei helfer.dh
+IMPORT "{sammlung}/../../../kern/kern.dh" AS kern
+--- erwartet
+neu: TRUE Erster
+ersetzt: TRUE Zweiter | tmp uebrig FALSE
+blockiert: FALSE Zweiter
+bibliothek: TRUE | tmp uebrig FALSE
+bibliothek blockiert: FALSE | unveraendert TRUE
+
+=== datei mit falschen typen laedt mit vorgaben
+' Eine Datei aus einem anderen Werkzeug: Titel als Zahl, Blattbreite als Text,
+' Drehung als Text. Das Laden nimmt dort die Vorgabe (JSON_GET_*_OR), statt
+' die ganze Datei abzulehnen.
+IMPORT "helfer.dh"
+kern.bibliothekAufbauen()
+DIM dok AS kern.Dokument : dok = NEW kern.Dokument()
+dok.titel = "Echt"
+DIM bt AS kern.Bauteil : bt = kern.neuesBauteil("R", kern.neueLage(1000, 1000))
+bt.referenz = "R1"
+bt.lage.drehung = 90
+ARRAY_PUSH(dok.blaetter[0].bauteile, bt)
+PRINT "gesichert: "; kern.dokumentSpeichern(dok, "t.fkn")
+DIM j AS JSON_HANDLE : j = JSON_PARSE(READALL$("t.fkn"))
+DIM breite AS INTEGER : breite = JSON_GET_INT(j, "blaetter.0.breite")
+JSON_SET_INT(j, "titel", 5)
+JSON_SET_STRING(j, "blaetter.0.breite", "breit")
+JSON_SET_STRING(j, "blaetter.0.bauteile.0.rot", "quer")
+WRITEALL("fremd.fkn", JSON_STRINGIFY(j))
+DIM f AS kern.Dokument : f = kern.dokumentLaden("fremd.fkn")
+DIM vorgabe AS kern.Dokument : vorgabe = NEW kern.Dokument()
+PRINT "titel '"; f.titel; "' | breite wie vorgabe "; f.blaetter[0].breite = vorgabe.blaetter[0].breite; " (gesichert "; breite = f.blaetter[0].breite; ") | R1 dreht "; f.blaetter[0].bauteile[0].lage.drehung; " | ref "; f.blaetter[0].bauteile[0].referenz
+--- argumente
+{sammlung}/../../..
+--- datei helfer.dh
+IMPORT "{sammlung}/../../../kern/kern.dh" AS kern
+--- erwartet
+gesichert: TRUE
+titel '' | breite wie vorgabe TRUE (gesichert TRUE) | R1 dreht 0 | ref R1

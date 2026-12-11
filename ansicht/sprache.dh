@@ -1,0 +1,46 @@
+' Die Sprache der Oberflaeche fuer die Ansicht (der Kern: kern/sprache.dh).
+'
+' Gewaehlt wird in dieser Reihenfolge: FUNKENFLUG_SPRACHE (de/en), im
+' Selbsttest Deutsch (seine Pruefungen vergleichen deutsche Texte), die
+' Einstellung im Menue (sprache.txt im Konfigurationsordner), sonst die
+' Sprache des Systems.
+
+FUNCTION tr$(t AS STRING) AS STRING
+    RETURN kern.tr$(t)
+END FUNCTION
+
+FUNCTION trf$(t AS STRING, werte AS ARRAY OF STRING) AS STRING
+    RETURN kern.trf$(t, werte)
+END FUNCTION
+
+FUNCTION spracheDatei$() AS STRING
+    RETURN PATHJOIN(konfigOrdner$(), "sprache.txt")
+END FUNCTION
+
+' "de", "en" oder "" (= nach dem System)
+FUNCTION spracheEinstellung$() AS STRING
+    TRY
+        IF FILEEXISTS(spracheDatei$()) THEN RETURN TRIM$(READALL$(spracheDatei$()))
+    CATCH e
+    END TRY
+    RETURN ""
+END FUNCTION
+
+FUNCTION spracheBeimStart$() AS STRING
+    IF GETENV$("FUNKENFLUG_SPRACHE", "") <> "" THEN RETURN kern.spracheAufloesen$(GETENV$("FUNKENFLUG_SPRACHE", ""), "de")
+    IF fotoZiel <> "" THEN RETURN "de"
+    RETURN kern.spracheAufloesen$(spracheEinstellung$(), SYSTEM_LANGUAGE$())
+END FUNCTION
+
+SUB spracheMerken(sprache AS STRING)
+    TRY
+        konfigOrdnerAnlegen()
+        WRITEALL(spracheDatei$(), sprache)
+    CATCH e
+        meldung(trf$("Die Einstellung ließ sich nicht nach {0} schreiben.", [spracheDatei$()]))
+    END TRY
+END SUB
+
+SUB spracheEinrichten()
+    kern.spracheLaden(spracheBeimStart$(), PATHJOIN(CWD$(), "daten/sprache/en.txt"))
+END SUB

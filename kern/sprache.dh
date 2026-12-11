@@ -1,0 +1,78 @@
+' Sprache der Oberflaeche (wie in Glutfaden): jeder Anzeigetext geht durch
+' tr$("deutscher Text") -- auf Deutsch kommt er unveraendert zurueck, auf
+' Englisch aus daten/sprache/en.txt. Was die Tafel nicht kennt, bleibt
+' deutsch: ein fehlender Eintrag ist ein Schoenheitsfehler, kein Absturz
+' (tests/pruef/funkenflug/sprache.dhtest findet ihn).
+'
+' Je Zeile der Tafel Deutsch, Tabulator, Englisch; eine Zeile ohne Tabulator
+' ist Kommentar. Texte mit Werten gehen durch trf$("Blatt {0} von {1}", [a, b]):
+' die Werte kommen erst nach dem Uebersetzen hinein.
+'
+' Schluessel bleiben deutsch: was gespeichert oder verglichen wird (Symbol-Ids,
+' Netznamen, Verstoss-Arten), wird nur beim Anzeigen uebersetzt.
+
+DIM spSprache AS STRING : spSprache = "de"
+DIM spTafel AS MAP OF STRING : spTafel = {}
+DIM spFehlt AS MAP OF STRING : spFehlt = {}  ' auf Englisch gefragt, aber nicht in der Tafel
+
+' "de" oder "en" wie eingestellt; sonst nach der Systemsprache (beginnt sie
+' mit "de" -> Deutsch, sonst Englisch)
+FUNCTION spracheAufloesen$(einstellung AS STRING, system AS STRING) AS STRING
+    DIM e AS STRING : e = LOWER$(TRIM$(einstellung))
+    IF e = "de" OR e = "en" THEN RETURN e
+    IF LEFT$(LOWER$(TRIM$(system)), 2) = "de" THEN RETURN "de"
+    RETURN "en"
+END FUNCTION
+
+' Die Sprache setzen; fuer "en" die Tafel lesen. Fehlt die Datei, bleibt es
+' deutsch (FALSE).
+FUNCTION spracheLaden(sprache AS STRING, pfad AS STRING) AS BOOLEAN
+    spTafel = {}
+    spSprache = "de"
+    IF sprache <> "en" THEN RETURN TRUE
+    IF NOT FILEEXISTS(pfad) THEN RETURN FALSE
+    spTafel = spracheTafel(pfad)
+    spSprache = "en"
+    RETURN TRUE
+END FUNCTION
+
+FUNCTION spracheTafel(pfad AS STRING) AS MAP OF STRING
+    DIM t AS MAP OF STRING : t = {}
+    DIM z AS STRING
+    FOR EACH z IN READLINES(pfad)
+        z = REPLACE$(z, CHR$(13), "")
+        DIM tab AS INTEGER : tab = INSTR(z, CHR$(9))
+        IF tab > 0 THEN MAPPUT(t, LEFT$(z, tab), MID$(z, tab + 1))
+    NEXT
+    RETURN t
+END FUNCTION
+
+FUNCTION spracheJetzt$() AS STRING
+    RETURN spSprache
+END FUNCTION
+
+FUNCTION tr$(t AS STRING) AS STRING
+    IF spSprache = "de" THEN RETURN t
+    IF MAPHAS(spTafel, t) THEN RETURN spTafel[t]
+    IF t <> "" THEN MAPPUT(spFehlt, t, "")
+    RETURN t
+END FUNCTION
+
+' Was seit dem Laden auf Englisch gefragt wurde und in der Tafel fehlt --
+' der Selbsttest auf Englisch meldet es (auch Texte aus Variablen, die keine
+' Pruefung des Quelltexts sieht)
+FUNCTION spracheFehlend() AS ARRAY OF STRING
+    DIM l AS ARRAY OF STRING : l = MAPKEYS(spFehlt)
+    SORT(l)
+    RETURN l
+END FUNCTION
+
+' Ein Text mit {0}, {1}, ... -- erst uebersetzen, dann die Werte einsetzen
+FUNCTION trf$(t AS STRING, werte AS ARRAY OF STRING) AS STRING
+    DIM aus AS STRING : aus = tr$(t)
+    DIM i AS INTEGER
+    FOR i = LEN(werte) - 1 TO 0 STEP -1
+        aus = REPLACE$(aus, "{" + STR$(i) + "}", werte[i])
+    NEXT
+    RETURN aus
+END FUNCTION

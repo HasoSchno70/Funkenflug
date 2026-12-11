@@ -82,7 +82,7 @@ FUNCTION busMitglieder(name AS STRING, BYREF fehler AS STRING) AS ARRAY OF STRIN
     fehler = ""
     DIM t AS STRING : t = TRIM$(name)
     IF t = "" THEN
-        fehler = "Bus ohne Namen"
+        fehler = tr$("Bus ohne Namen")
         RETURN r
     END IF
     ' in Teile zerlegen: Komma oder Leerzeichen, nicht innerhalb von {}
@@ -103,7 +103,7 @@ FUNCTION busMitglieder(name AS STRING, BYREF fehler AS STRING) AS ARRAY OF STRIN
     NEXT
     IF akt <> "" THEN ARRAY_PUSH(teile, akt)
     IF tiefe <> 0 THEN
-        fehler = "Klammern { } passen nicht in " + name
+        fehler = trf$("Klammern { } passen nicht in {0}", [name])
         RETURN []
     END IF
     DIM k AS INTEGER
@@ -114,7 +114,7 @@ FUNCTION busMitglieder(name AS STRING, BYREF fehler AS STRING) AS ARRAY OF STRIN
         IF g >= 0 THEN
             ' Gruppe: Vorsatz{A B C}
             IF NOT ENDSWITH(p, "}") THEN
-                fehler = "nach } darf nichts folgen: " + p
+                fehler = trf$("nach } darf nichts folgen: {0}", [p])
                 RETURN []
             END IF
             DIM vor AS STRING : vor = LEFT$(p, g)
@@ -132,7 +132,7 @@ FUNCTION busMitglieder(name AS STRING, BYREF fehler AS STRING) AS ARRAY OF STRIN
         ELSEIF e >= 0 THEN
             ' Vektor: NAME[a..b] oder NAME[a:b]
             IF NOT ENDSWITH(p, "]") OR e = 0 THEN
-                fehler = "Busname nicht lesbar: " + p + " (so: D[0..7])"
+                fehler = trf$("Busname nicht lesbar: {0} (so: D[0..7])", [p])
                 RETURN []
             END IF
             DIM basis AS STRING : basis = LEFT$(p, e)
@@ -141,15 +141,15 @@ FUNCTION busMitglieder(name AS STRING, BYREF fehler AS STRING) AS ARRAY OF STRIN
             DIM ab AS ARRAY OF STRING : ab = SPLIT$(bereich, trenn)
             DIM von AS INTEGER, bis AS INTEGER
             IF LEN(ab) <> 2 THEN
-                fehler = "Busname nicht lesbar: " + p + " (so: D[0..7])"
+                fehler = trf$("Busname nicht lesbar: {0} (so: D[0..7])", [p])
                 RETURN []
             END IF
             IF NOT ganzzahlLesen(ab[0], von) OR NOT ganzzahlLesen(ab[1], bis) THEN
-                fehler = "Busname nicht lesbar: " + p + " (so: D[0..7])"
+                fehler = trf$("Busname nicht lesbar: {0} (so: D[0..7])", [p])
                 RETURN []
             END IF
             IF ABS(bis - von) > 255 THEN
-                fehler = "Bus " + p + " ist breiter als 256"
+                fehler = trf$("Bus {0} ist breiter als 256", [p])
                 RETURN []
             END IF
             DIM st AS INTEGER : st = IIF(bis >= von, 1, -1)
@@ -297,7 +297,7 @@ SUB ercBusBlatt(dok AS Dokument, n AS Netze, bi AS INTEGER, BYREF warnungen AS A
             DIM wid AS STRING
             DIM nm AS STRING : nm = busGruppenName$(bl, g, i, wid)
             DIM ort AS Punkt : ort = bl.busse[i].punkte[0]
-            IF wid <> "" THEN ARRAY_PUSH(warnungen, NEW Verstoss(ERC_WARNUNG, "Zusammenhaengende Busse heissen verschieden: " + nm + " und " + wid, bi, ort.x, ort.y))
+            IF wid <> "" THEN ARRAY_PUSH(warnungen, NEW Verstoss(ERC_WARNUNG, trf$("Zusammenhängende Busse heißen verschieden: {0} und {1}", [nm, wid]), bi, ort.x, ort.y))
             DIM fe AS STRING
             DIM m AS ARRAY OF STRING : m = busMitglieder(nm, fe)
             IF fe <> "" THEN ARRAY_PUSH(warnungen, NEW Verstoss(ERC_WARNUNG, fe, bi, ort.x, ort.y))
@@ -328,9 +328,9 @@ SUB ercBusBlatt(dok AS Dokument, n AS Netze, bi AS INTEGER, BYREF warnungen AS A
                 NEXT
                 IF passt THEN CONTINUE
                 IF LEN(nn) = 0 THEN
-                    ARRAY_PUSH(warnungen, NEW Verstoss(ERC_WARNUNG, "Abzweig vom Bus " + bname + " ohne Label -- welches Mitglied ist es?", bi, p.x, p.y))
+                    ARRAY_PUSH(warnungen, NEW Verstoss(ERC_WARNUNG, trf$("Abzweig vom Bus {0} ohne Label -- welches Mitglied ist es?", [bname]), bi, p.x, p.y))
                 ELSE
-                    ARRAY_PUSH(warnungen, NEW Verstoss(ERC_WARNUNG, JOIN$(nn, "/") + " gehoert nicht zum Bus " + bname, bi, p.x, p.y))
+                    ARRAY_PUSH(warnungen, NEW Verstoss(ERC_WARNUNG, trf$("{0} gehört nicht zum Bus {1}", [JOIN$(nn, "/"), bname]), bi, p.x, p.y))
                 END IF
             NEXT
         NEXT
@@ -340,7 +340,7 @@ SUB ercBusBlatt(dok AS Dokument, n AS Netze, bi AS INTEGER, BYREF warnungen AS A
             IF b.sym.blattSymbol THEN CONTINUE
             FOR j = 0 TO LEN(b.sym.pins) - 1
                 DIM pp AS Punkt : pp = b.pinPunkt(j)
-                IF busAn(bl, pp.x, pp.y) >= 0 THEN ARRAY_PUSH(warnungen, NEW Verstoss(ERC_WARNUNG, "Pin " + b.referenz + "." + b.sym.pins[j].nummer + " liegt auf einem Bus -- ein Bus verbindet nichts, Draht mit Label nehmen", bi, pp.x, pp.y))
+                IF busAn(bl, pp.x, pp.y) >= 0 THEN ARRAY_PUSH(warnungen, NEW Verstoss(ERC_WARNUNG, trf$("Pin {0}.{1} liegt auf einem Bus -- ein Bus verbindet nichts, Draht mit Label nehmen", [b.referenz, b.sym.pins[j].nummer]), bi, pp.x, pp.y))
             NEXT
         NEXT
 END SUB
@@ -396,8 +396,8 @@ FUNCTION busNachJson(bu AS Bus) AS JSON_HANDLE
 END FUNCTION
 
 FUNCTION busAusJson(j AS JSON_HANDLE, p AS STRING) AS Bus
-    DIM bu AS Bus : bu = NEW Bus(IIF(JSON_HAS(j, p + ".name"), JSON_GET_STRING(j, p + ".name"), ""))
-    IF JSON_HAS(j, p + ".id") THEN bu.id = JSON_GET_STRING(j, p + ".id")
+    DIM bu AS Bus : bu = NEW Bus(JSON_GET_STRING_OR(j, p + ".name", ""))
+    bu.id = JSON_GET_STRING_OR(j, p + ".id", bu.id)
     DIM n AS INTEGER : n = JSON_LEN(j, p + ".pts")
     DIM k AS INTEGER : k = 0
     WHILE k + 1 < n

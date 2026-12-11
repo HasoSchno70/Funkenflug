@@ -199,7 +199,7 @@ FUNCTION bauformFuer(b AS Bauteil, BYREF hinweis AS STRING) AS Bauform
     DIM bf AS Bauform
     IF b.gehaeuse <> "" THEN
         IF bauformLesen(b.gehaeuse, bf) THEN RETURN bf
-        hinweis = "Gehaeuse " + b.gehaeuse + " von " + b.referenz + " kennt die Platine nicht (AX4, RAD2, TO92-CBE, DIP8, SIL3 ...)"
+        hinweis = trf$("Gehäuse {0} von {1} kennt die Platine nicht (AX4, RAD2, TO92-CBE, DIP8, SIL3 ...)", [b.gehaeuse, b.referenz])
     END IF
     ' eigenes Symbol mit eigenen Loechern bzw. eigener Vorgabe
     IF b.sym.loecher <> "" THEN RETURN bauformAusLoechern(b.sym.loecher)
@@ -442,7 +442,7 @@ FUNCTION platinePruefen(dok AS Dokument) AS PlatBericht
     FOR i = 0 TO LEN(pl.bahnen) - 1
         DIM ba AS Bahn : ba = pl.bahnen[i]
         IF NOT aufPlatine(pl, ba.s1, ba.z1) OR NOT aufPlatine(pl, ba.s2, ba.z2) THEN
-            platFehler(r, "Eine " + IIF(ba.art = BA_LOET, "Loetbahn", "Drahtbruecke") + " ragt ueber den Platinenrand", ba.s1, ba.z1, FALSE)
+            platFehler(r, IIF(ba.art = BA_LOET, tr$("Eine Lötbahn ragt über den Platinenrand"), tr$("Eine Drahtbrücke ragt über den Platinenrand")), ba.s1, ba.z1, FALSE)
             CONTINUE
         END IF
         IF ba.art = BA_LOET AND (ba.s1 = ba.s2 OR ba.z1 = ba.z2) THEN
@@ -476,7 +476,7 @@ FUNCTION platinePruefen(dok AS Dokument) AS PlatBericht
             DIM pt AS STRING : pt = b.referenz + "." + b.sym.pins[j].nummer
             DIM ks AS ARRAY OF INTEGER : ks = bauformPinsZu(bf, b, j)
             IF LEN(ks) = 0 THEN
-                platFehler(r, "Bauform " + bf.name + " hat kein Bein fuer " + pt, t.s, t.z, FALSE)
+                platFehler(r, trf$("Bauform {0} hat kein Bein für {1}", [bf.name, pt]), t.s, t.z, FALSE)
                 CONTINUE
             END IF
             ' das Netz des Pins -- fuer alle seine Beine dasselbe
@@ -493,16 +493,16 @@ FUNCTION platinePruefen(dok AS Dokument) AS PlatBericht
             FOR kk = 0 TO LEN(ks) - 1
                 DIM lo AS Punkt : lo = lochVon(t, bf.pins[ks[kk]])
                 IF NOT aufPlatine(pl, lo.x, lo.y) THEN
-                    platFehler(r, pt + " liegt ausserhalb der Platine", t.s, t.z, FALSE)
+                    platFehler(r, trf$("{0} liegt außerhalb der Platine", [pt]), t.s, t.z, FALSE)
                     CONTINUE
                 END IF
                 DIM lk AS STRING : lk = lochKey$(lo.x, lo.y)
                 IF MAPHAS(belegt, lk) THEN
-                    platFehler(r, "Loch " + STR$(lo.x + 1) + "/" + STR$(lo.y + 1) + " doppelt belegt: " + MAPGET(belegt, lk) + " und " + pt, lo.x, lo.y, FALSE)
+                    platFehler(r, trf$("Loch {0}/{1} doppelt belegt: {2} und {3}", [STR$(lo.x + 1), STR$(lo.y + 1), MAPGET(belegt, lk), pt]), lo.x, lo.y, FALSE)
                     CONTINUE
                 END IF
                 MAPPUT(belegt, lk, pt)
-                IF MAPHAS(weg, lk) THEN platFehler(r, pt + " steckt in einer Trennstelle -- dort ist kein Kupfer", lo.x, lo.y, FALSE)
+                IF MAPHAS(weg, lk) THEN platFehler(r, trf$("{0} steckt in einer Trennstelle -- dort ist kein Kupfer", [pt]), lo.x, lo.y, FALSE)
                 DIM pd AS Pad : pd = NEW Pad()
                 pd.s = lo.x
                 pd.z = lo.y
@@ -537,7 +537,7 @@ FUNCTION platinePruefen(dok AS Dokument) AS PlatBericht
             IF NOT MAPHAS(gemeldet, gk) THEN
                 MAPPUT(gemeldet, gk, 1)
                 DIM erster AS Pad : erster = r.pads[MAPGET(inselPad, wk)]
-                platFehler(r, "Kurzschluss: " + r.netzNamen[na] + " und " + r.netzNamen[nb] + " (" + erster.text + " - " + r.pads[i].text + ")", r.pads[i].s, r.pads[i].z, TRUE)
+                platFehler(r, trf$("Kurzschluss: {0} und {1} ({2} - {3})", [r.netzNamen[na], r.netzNamen[nb], erster.text, r.pads[i].text]), r.pads[i].s, r.pads[i].z, TRUE)
                 r.kurzschluesse = r.kurzschluesse + 1
                 IF NOT CONTAINS(MAPGET(r.inselNetze, wk), r.netzNamen[nb]) THEN MAPPUT(r.inselNetze, wk, MAPGET(r.inselNetze, wk) + ", " + r.netzNamen[nb])
             END IF
@@ -1135,10 +1135,10 @@ END FUNCTION
 FUNCTION platineArbeitsliste$(dok AS Dokument) AS STRING
     dok = flach(dok)                  ' Mehrfach-Instanzen ausgerollt
     DIM pl AS Platine : pl = dok.platine
-    DIM t AS STRING : t = "Platine " + STR$(pl.spalten) + " x " + STR$(pl.zeilen) + " Loecher, " + IIF(pl.art = PL_STREIFEN, "Streifenraster", "Lochraster") + " -- Spalte/Zeile ab 1, von oben links auf der Bestueckungsseite" + NL_ZEILE
+    DIM t AS STRING : t = trf$("Platine {0} x {1} Löcher, {2} -- Spalte/Zeile ab 1, von oben links auf der Bestückungsseite", [STR$(pl.spalten), STR$(pl.zeilen), IIF(pl.art = PL_STREIFEN, tr$("Streifenraster"), tr$("Lochraster"))]) + NL_ZEILE
     DIM i AS INTEGER
     IF pl.art = PL_STREIFEN THEN
-        t = t + NL_ZEILE + "Trennstellen (" + STR$(LEN(pl.trenn)) + "):" + lochReihe$(pl.trenn, 8) + NL_ZEILE
+        t = t + NL_ZEILE + trf$("Trennstellen ({0}):", [STR$(LEN(pl.trenn))]) + lochReihe$(pl.trenn, 8) + NL_ZEILE
     END IF
     DIM nb AS INTEGER : nb = 0
     DIM nl AS INTEGER : nl = 0
@@ -1150,16 +1150,16 @@ FUNCTION platineArbeitsliste$(dok AS Dokument) AS STRING
         IF ba.art = BA_BRUECKE THEN
             ' Drahtlaenge in Loechern (gerundet), fuers Ablaengen
             DIM l AS FLOAT : l = SQR((ba.s2 - ba.s1) * (ba.s2 - ba.s1) + (ba.z2 - ba.z1) * (ba.z2 - ba.z1))
-            br = br + zeile + "Laenge " + STR$(ROUND(l * 10) / 10.0) + " Loecher (" + STR$(ROUND(l * 25.4) / 10.0) + " mm)"
+            br = br + zeile + trf$("Länge {0} Löcher ({1} mm)", [STR$(ROUND(l * 10) / 10.0), STR$(ROUND(l * 25.4) / 10.0)])
             nb = nb + 1
         ELSE
             lb = lb + zeile
             nl = nl + 1
         END IF
     NEXT
-    t = t + NL_ZEILE + "Drahtbruecken (" + STR$(nb) + "):" + br + NL_ZEILE
-    IF nl > 0 OR pl.art = PL_LOCH THEN t = t + NL_ZEILE + "Loetbahnen (" + STR$(nl) + "):" + lb + NL_ZEILE
-    t = t + NL_ZEILE + "Bauteile (" + STR$(LEN(pl.teile)) + "):"
+    t = t + NL_ZEILE + trf$("Drahtbrücken ({0}):", [STR$(nb)]) + br + NL_ZEILE
+    IF nl > 0 OR pl.art = PL_LOCH THEN t = t + NL_ZEILE + trf$("Lötbahnen ({0}):", [STR$(nl)]) + lb + NL_ZEILE
+    t = t + NL_ZEILE + trf$("Bauteile ({0}):", [STR$(LEN(pl.teile))])
     DIM hinweis AS STRING
     DIM k AS ARRAY OF STRING : k = []
     FOR i = 0 TO LEN(pl.teile) - 1
@@ -1168,7 +1168,7 @@ FUNCTION platineArbeitsliste$(dok AS Dokument) AS STRING
         DIM bf AS Bauform : bf = bauformFuer(b, hinweis)
         ' Lage = Loch von Pin 1 (bzw. dem ersten Bein), so steckt man es
         DIM lo AS Punkt : lo = lochVon(pl.teile[i], bf.pins[0])
-        ARRAY_PUSH(k, refSchluessel$(b.referenz) + CHR$(1) + NL_ZEILE + "  " + PADR$(b.referenz, 6) + PADR$(b.wert, 10) + PADR$(bf.name, 10) + "Bein " + bf.pins[0].schluessel + " bei " + PADR$(lochText$(lo.x, lo.y), 8) + IIF(pl.teile[i].drehung = 0, "", "gedreht " + STR$(pl.teile[i].drehung) + " Grad"))
+        ARRAY_PUSH(k, refSchluessel$(b.referenz) + CHR$(1) + NL_ZEILE + "  " + PADR$(b.referenz, 6) + PADR$(b.wert, 10) + PADR$(bf.name, 10) + trf$("Bein {0} bei {1}", [bf.pins[0].schluessel, PADR$(lochText$(lo.x, lo.y), 8)]) + IIF(pl.teile[i].drehung = 0, "", trf$("gedreht {0} Grad", [STR$(pl.teile[i].drehung)])))
     NEXT
     SORT(k)
     FOR i = 0 TO LEN(k) - 1
@@ -1215,14 +1215,14 @@ END FUNCTION
 
 FUNCTION platineAusJson(j AS JSON_HANDLE, p AS STRING) AS Platine
     DIM pl AS Platine : pl = NEW Platine()
-    IF JSON_HAS(j, p + ".art") THEN pl.art = JSON_GET_INT(j, p + ".art")
-    IF JSON_HAS(j, p + ".sp") THEN pl.spalten = JSON_GET_INT(j, p + ".sp")
-    IF JSON_HAS(j, p + ".ze") THEN pl.zeilen = JSON_GET_INT(j, p + ".ze")
+    pl.art = JSON_GET_INT_OR(j, p + ".art", pl.art)
+    pl.spalten = JSON_GET_INT_OR(j, p + ".sp", pl.spalten)
+    pl.zeilen = JSON_GET_INT_OR(j, p + ".ze", pl.zeilen)
     DIM i AS INTEGER
     FOR i = 0 TO JSON_LEN(j, p + ".teile") - 1
         DIM tp AS STRING : tp = p + ".teile." + STR$(i)
         DIM t AS PlatTeil : t = NEW PlatTeil(JSON_GET_STRING(j, tp + ".id"), JSON_GET_INT(j, tp + ".s"), JSON_GET_INT(j, tp + ".z"))
-        IF JSON_HAS(j, tp + ".rot") THEN t.drehung = JSON_GET_INT(j, tp + ".rot")
+        t.drehung = JSON_GET_INT_OR(j, tp + ".rot", t.drehung)
         ARRAY_PUSH(pl.teile, t)
     NEXT
     FOR i = 0 TO JSON_LEN(j, p + ".bahnen") - 1
