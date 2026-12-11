@@ -65,6 +65,8 @@ END FUNCTION
 FUNCTION ngspiceSuchen$() AS STRING
     IF gNgGeladen <> "" THEN RETURN gNgGeladen
     DIM env AS STRING : env = GETENV$("FUNKENFLUG_NGSPICE", "")
+    ' "aus": so tun, als gaebe es keins (Pruefungen sehen ueberall dasselbe)
+    IF LOWER$(env) = "aus" THEN RETURN ""
     IF env <> "" AND FILEEXISTS(env) THEN RETURN env
     IF gNgPfad <> "" AND FILEEXISTS(gNgPfad) THEN RETURN gNgPfad
     DIM orte AS ARRAY OF STRING : orte = ngspiceOrte()
