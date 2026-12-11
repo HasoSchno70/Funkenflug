@@ -80,18 +80,18 @@ SUB pdKopf(cr AS INTEGER, b AS FLOAT, titel AS STRING, seite AS INTEGER, gesamt 
     cairo_rectangle(cr, 0, 0, b, plSeiteH() + 1000)
     cairo_fill(cr)
     DIM name AS STRING : name = exportTitel$()
-    IF gDok.revision <> "" THEN name = name + "  Rev. " + gDok.revision
+    IF gDok.revision <> "" THEN name = name + "  " + trf$("Rev. {0}", [gDok.revision])
     IF gDok.autor <> "" THEN name = name + "  (" + gDok.autor + ")"
     pdText(cr, PD_RAND, PD_RAND + 4, name + " -- " + titel, "Sans Bold 10", &H1F1F1F, 0)
-    DIM mtext AS STRING : mtext = "Maßstab 1:1"
-    IF m < 0.999 THEN mtext = "VERKLEINERT auf " + STR$(ROUND(m * 100)) + " % -- nicht 1:1!"
-    pdText(cr, b - PD_RAND, PD_RAND + 4, "Seite " + STR$(seite + 1) + " von " + STR$(gesamt) + "   " + mtext, "Sans 8", IIF(m < 0.999, &HC02020, &H555555), 2)
+    DIM mtext AS STRING : mtext = tr$("Maßstab 1:1")
+    IF m < 0.999 THEN mtext = trf$("VERKLEINERT auf {0} % -- nicht 1:1!", [STR$(ROUND(m * 100))])
+    pdText(cr, b - PD_RAND, PD_RAND + 4, trf$("Seite {0} von {1}", [STR$(seite + 1), STR$(gesamt)]) + "   " + mtext, "Sans 8", IIF(m < 0.999, &HC02020, &H555555), 2)
     DIM r AS kern.PlatBericht : r = platineBericht()
     DIM stand AS STRING
     IF LEN(r.luft) = 0 AND r.kurzschluesse = 0 AND LEN(r.unplatziert) = 0 THEN
-        stand = "Prüfung: stimmt mit dem Schaltplan überein"
+        stand = tr$("Prüfung: stimmt mit dem Schaltplan überein")
     ELSE
-        stand = "Prüfung: " + STR$(LEN(r.luft)) + " offene Verbindungen, " + STR$(r.kurzschluesse) + " Kurzschlüsse, " + STR$(LEN(r.unplatziert)) + " Bauteile fehlen"
+        stand = trf$("Prüfung: {0} offene Verbindungen, {1} Kurzschlüsse, {2} Bauteile fehlen", [STR$(LEN(r.luft)), STR$(r.kurzschluesse), STR$(LEN(r.unplatziert))])
     END IF
     pdText(cr, PD_RAND, PD_RAND + 20, stand + "   (" + DATE$() + ")", "Sans 8", IIF(LEN(r.luft) + r.kurzschluesse > 0, &HC02020, &H555555), 0)
     ' 10-mm-Balken (immer echte 10 mm, auch wenn die Platine verkleinert ist)
@@ -246,7 +246,7 @@ SUB pdPlatine(cr AS INTEGER, b AS FLOAT, h AS FLOAT, loet AS BOOLEAN)
         NEXT
     NEXT
     ' Hinweis zur Blickrichtung
-    pdText(cr, ox, oy + bh + 10, IIF(loet, "von unten gesehen -- links und rechts vertauscht; rote Kreuze = Streifen trennen, Punkte = Brücken-Enden", "von oben gesehen -- blau = Drahtbruecken, Quadrat = Pin 1"), "Sans 6", &H555555, 0)
+    pdText(cr, ox, oy + bh + 10, IIF(loet, tr$("von unten gesehen -- links und rechts vertauscht; rote Kreuze = Streifen trennen, Punkte = Brücken-Enden"), tr$("von oben gesehen -- blau = Drahtbrücken, Quadrat = Pin 1")), "Sans 6", &H555555, 0)
 END SUB
 
 ' Eine Seite des Platinen-Ausdrucks (0 Bestueckung, 1 Loetseite, ab 2 Liste).
@@ -255,13 +255,13 @@ SUB platineSeite(cr AS INTEGER, seite AS INTEGER, b AS FLOAT, h AS FLOAT)
     DIM gesamt AS INTEGER : gesamt = plSeitenGesamt(h)
     DIM m AS FLOAT : m = plMassstab(b, h)
     IF seite = 0 THEN
-        pdKopf(cr, b, "Bestückungsseite", seite, gesamt, m)
+        pdKopf(cr, b, tr$("Bestückungsseite"), seite, gesamt, m)
         pdPlatine(cr, b, h, FALSE)
     ELSEIF seite = 1 THEN
-        pdKopf(cr, b, "Lötseite", seite, gesamt, m)
+        pdKopf(cr, b, tr$("Lötseite"), seite, gesamt, m)
         pdPlatine(cr, b, h, TRUE)
     ELSE
-        pdKopf(cr, b, "Arbeitsliste", seite, gesamt, 1.0)
+        pdKopf(cr, b, tr$("Arbeitsliste"), seite, gesamt, 1.0)
         DIM z AS ARRAY OF STRING : z = plListenZeilen()
         DIM je AS INTEGER : je = plZeilenJeSeite(h)
         DIM i AS INTEGER
@@ -313,7 +313,7 @@ END SUB
 FUNCTION platineDrucken$(pdfPfad AS STRING) AS STRING
     DIM op AS INTEGER : op = gtk_print_operation_new()
     gtk_print_operation_set_n_pages(op, plSeitenGesamt(plSeiteH()))
-    gtk_print_operation_set_job_name(op, exportTitel$() + " -- Platine")
+    gtk_print_operation_set_job_name(op, trf$("{0} -- Platine", [exportTitel$()]))
     gtk_print_operation_set_unit(op, GTK_EINHEIT_PUNKT)
     DIM seite AS INTEGER : seite = gtk_page_setup_new()
     gtk_page_setup_set_orientation(seite, IIF(plDruckQuer(), GTK_SEITE_QUER, GTK_SEITE_HOCH))
@@ -333,10 +333,10 @@ FUNCTION platineDrucken$(pdfPfad AS STRING) AS STRING
 END FUNCTION
 
 SUB aufMenuePlatinePdf(eintrag AS INTEGER, daten AS INTEGER)
-    DIM pfad AS STRING : pfad = dateiExportWahl("Platine als PDF", "platine.pdf", ["PDF (*.pdf)"], ["*.pdf"])
+    DIM pfad AS STRING : pfad = dateiExportWahl(tr$("Platine als PDF"), "platine.pdf", [tr$("PDF (*.pdf)")], ["*.pdf"])
     IF pfad = "" THEN RETURN
     IF NOT ENDSWITH(LOWER$(pfad), ".pdf") THEN pfad = pfad + ".pdf"
-    IF NOT platinePdf(pfad) THEN meldung("Die Platine ließ sich nicht nach " + pfad + " schreiben.")
+    IF NOT platinePdf(pfad) THEN meldung(trf$("Die Platine ließ sich nicht nach {0} schreiben.", [pfad]))
 END SUB
 
 ' Gerber-Datensatz als ZIP; liefert die Meldung fuer den Nutzer ("" = Fehler)
@@ -349,26 +349,26 @@ FUNCTION gerberExport$(pfad AS STRING) AS STRING
     CATCH e
         RETURN ""
     END TRY
-    DIM t AS STRING : t = "Gerber-Datensatz geschrieben: " + BASENAME(pfad) + CHR$(10) + CHR$(10)
-    t = t + FORMAT$(gs.breite, "%.1f") + " x " + FORMAT$(gs.hoehe, "%.1f") + " mm, " + STR$(gs.bohrungen) + " Bohrungen, " + STR$(LEN(gs.namen) - 1) + " Dateien (Kupfer, Lötstopp, Bestückungsdruck, Umriss, Bohrungen)."
-    IF LEN(gs.hinweise) > 0 THEN t = t + CHR$(10) + CHR$(10) + "Achtung:" + CHR$(10) + "- " + JOIN$(gs.hinweise, CHR$(10) + "- ")
+    DIM t AS STRING : t = trf$("Gerber-Datensatz geschrieben: {0}", [BASENAME(pfad)]) + CHR$(10) + CHR$(10)
+    t = t + trf$("{0} x {1} mm, {2} Bohrungen, {3} Dateien (Kupfer, Lötstopp, Bestückungsdruck, Umriss, Bohrungen).", [FORMAT$(gs.breite, "%.1f"), FORMAT$(gs.hoehe, "%.1f"), STR$(gs.bohrungen), STR$(LEN(gs.namen) - 1)])
+    IF LEN(gs.hinweise) > 0 THEN t = t + CHR$(10) + CHR$(10) + tr$("Achtung:") + CHR$(10) + "- " + JOIN$(gs.hinweise, CHR$(10) + "- ")
     RETURN t
 END FUNCTION
 
 SUB aufMenueGerber(eintrag AS INTEGER, daten AS INTEGER)
     IF LEN(gDok.platine.teile) = 0 THEN
-        meldung("Auf der Platine steckt noch nichts -- erst in der Platinen-Ansicht einsetzen.")
+        meldung(tr$("Auf der Platine steckt noch nichts -- erst in der Platinen-Ansicht einsetzen."))
         RETURN
     END IF
-    DIM pfad AS STRING : pfad = dateiExportWahl("Platine als Gerber (ZIP)", "platine-gerber.zip", ["Gerber-ZIP (*.zip)"], ["*.zip"])
+    DIM pfad AS STRING : pfad = dateiExportWahl(tr$("Platine als Gerber (ZIP)"), "platine-gerber.zip", [tr$("Gerber-ZIP (*.zip)")], ["*.zip"])
     IF pfad = "" THEN RETURN
     IF NOT ENDSWITH(LOWER$(pfad), ".zip") THEN pfad = pfad + ".zip"
     DIM t AS STRING : t = gerberExport$(pfad)
-    IF t = "" THEN t = "Der Gerber-Datensatz ließ sich nicht nach " + pfad + " schreiben."
+    IF t = "" THEN t = trf$("Der Gerber-Datensatz ließ sich nicht nach {0} schreiben.", [pfad])
     meldung(t)
 END SUB
 
 SUB aufMenuePlatineDrucken(eintrag AS INTEGER, daten AS INTEGER)
     DIM f AS STRING : f = platineDrucken$("")
-    IF f <> "" THEN meldung("Fehler beim Drucken:" + CHR$(10) + f)
+    IF f <> "" THEN meldung(tr$("Fehler beim Drucken:") + CHR$(10) + f)
 END SUB

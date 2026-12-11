@@ -54,12 +54,12 @@ FUNCTION ercPruefenDok(dok AS Dokument) AS ARRAY OF Verstoss
         bl = dok.blaetter[bi]
         FOR i = 0 TO LEN(bl.bauteile) - 1
             DIM b AS Bauteil : b = bl.bauteile[i]
-            IF b.sym.fehlt AND NOT istBlattVerweis(b.symbolRef) THEN ARRAY_PUSH(fehler, NEW Verstoss(ERC_FEHLER, "Symbol " + b.symbolRef + " fehlt (" + IIF(b.referenz = "", "ohne Referenz", b.referenz) + ")", bi, b.lage.pos.x, b.lage.pos.y))
+            IF b.sym.fehlt AND NOT istBlattVerweis(b.symbolRef) THEN ARRAY_PUSH(fehler, NEW Verstoss(ERC_FEHLER, trf$("Symbol {0} fehlt ({1})", [b.symbolRef, IIF(b.referenz = "", tr$("ohne Referenz"), b.referenz)]), bi, b.lage.pos.x, b.lage.pos.y))
             IF b.sym.einheitLeistung OR b.sym.blattSymbol OR istBlattVerweis(b.symbolRef) THEN CONTINUE
             IF b.referenz = "" THEN
-                ARRAY_PUSH(warnungen, NEW Verstoss(ERC_WARNUNG, b.sym.name + " ohne Referenz", bi, b.lage.pos.x, b.lage.pos.y))
+                ARRAY_PUSH(warnungen, NEW Verstoss(ERC_WARNUNG, trf$("{0} ohne Referenz", [b.sym.name]), bi, b.lage.pos.x, b.lage.pos.y))
             ELSEIF MAPHAS(gesehen, b.referenz) THEN
-                ARRAY_PUSH(fehler, NEW Verstoss(ERC_FEHLER, "Referenz " + b.referenz + " ist doppelt vergeben", bi, b.lage.pos.x, b.lage.pos.y))
+                ARRAY_PUSH(fehler, NEW Verstoss(ERC_FEHLER, trf$("Referenz {0} ist doppelt vergeben", [b.referenz]), bi, b.lage.pos.x, b.lage.pos.y))
             ELSE
                 MAPPUT(gesehen, b.referenz, i)
             END IF
@@ -76,11 +76,11 @@ FUNCTION ercPruefenDok(dok AS Dokument) AS ARRAY OF Verstoss
 
         ' Kurzschluss zwischen Versorgungen
         IF LEN(nz.versorgungen) > 1 THEN
-            ARRAY_PUSH(fehler, NEW Verstoss(ERC_FEHLER, "Kurzschluss: " + JOIN$(nz.versorgungen, " und ") + " liegen im selben Netz", ob, ox, oy))
+            ARRAY_PUSH(fehler, NEW Verstoss(ERC_FEHLER, trf$("Kurzschluss: {0} liegen im selben Netz", [JOIN$(nz.versorgungen, tr$(" und "))]), ob, ox, oy))
         END IF
         ' Namen, die nicht zusammenpassen
         IF LEN(nz.labelNamen) > 1 THEN
-            ARRAY_PUSH(warnungen, NEW Verstoss(ERC_WARNUNG, "Netz hat mehrere Labels: " + JOIN$(nz.labelNamen, ", "), ob, ox, oy))
+            ARRAY_PUSH(warnungen, NEW Verstoss(ERC_WARNUNG, trf$("Netz hat mehrere Labels: {0}", [JOIN$(nz.labelNamen, ", ")]), ob, ox, oy))
         END IF
         IF LEN(nz.versorgungen) > 0 THEN
             FOR j = 0 TO LEN(nz.labelNamen) - 1
@@ -88,7 +88,7 @@ FUNCTION ercPruefenDok(dok AS Dokument) AS ARRAY OF Verstoss
                 FOR k = 0 TO LEN(nz.versorgungen) - 1
                     IF nz.versorgungen[k] = nz.labelNamen[j] THEN passt = TRUE
                 NEXT
-                IF NOT passt THEN ARRAY_PUSH(warnungen, NEW Verstoss(ERC_WARNUNG, "Label " + nz.labelNamen[j] + " liegt auf der Versorgung " + nz.versorgungen[0], ob, ox, oy))
+                IF NOT passt THEN ARRAY_PUSH(warnungen, NEW Verstoss(ERC_WARNUNG, trf$("Label {0} liegt auf der Versorgung {1}", [nz.labelNamen[j], nz.versorgungen[0]]), ob, ox, oy))
             NEXT
         END IF
 
@@ -96,9 +96,9 @@ FUNCTION ercPruefenDok(dok AS Dokument) AS ARRAY OF Verstoss
         IF LEN(nz.pins) = 1 THEN
             DIM p AS NetzPin : p = nz.pins[0]
             IF p.versorgung THEN
-                ARRAY_PUSH(warnungen, NEW Verstoss(ERC_WARNUNG, "Versorgungssymbol " + nz.name + " ist nirgends angeschlossen", p.blatt, p.x, p.y))
+                ARRAY_PUSH(warnungen, NEW Verstoss(ERC_WARNUNG, trf$("Versorgungssymbol {0} ist nirgends angeschlossen", [nz.name]), p.blatt, p.x, p.y))
             ELSEIF p.typ <> PIN_FREI THEN
-                ARRAY_PUSH(warnungen, NEW Verstoss(ERC_WARNUNG, "Pin " + pinText$(p) + " ist nicht verbunden", p.blatt, p.x, p.y))
+                ARRAY_PUSH(warnungen, NEW Verstoss(ERC_WARNUNG, trf$("Pin {0} ist nicht verbunden", [pinText$(p)]), p.blatt, p.x, p.y))
             END IF
         END IF
 
@@ -118,15 +118,15 @@ FUNCTION ercPruefenDok(dok AS Dokument) AS ARRAY OF Verstoss
                     CASE PIN_LEISTUNG_EIN : lEin = lEin + 1
                     CASE PIN_PASSIV : passiv = passiv + 1
                     CASE PIN_FREI
-                        IF LEN(nz.pins) > 1 THEN ARRAY_PUSH(warnungen, NEW Verstoss(ERC_WARNUNG, "Pin " + pinText$(q) + " ist als nicht anzuschließen markiert, aber verbunden", q.blatt, q.x, q.y))
+                        IF LEN(nz.pins) > 1 THEN ARRAY_PUSH(warnungen, NEW Verstoss(ERC_WARNUNG, trf$("Pin {0} ist als nicht anzuschließen markiert, aber verbunden", [pinText$(q)]), q.blatt, q.x, q.y))
                 END SELECT
             END IF
         NEXT
-        IF aus >= 2 THEN ARRAY_PUSH(fehler, NEW Verstoss(ERC_FEHLER, "Netz " + nz.name + ": " + STR$(aus) + " Ausgänge treiben gegeneinander", ob, ox, oy))
-        IF aus >= 1 AND (lAus + quelle) >= 1 THEN ARRAY_PUSH(fehler, NEW Verstoss(ERC_FEHLER, "Netz " + nz.name + ": Ausgang treibt gegen eine Versorgung", ob, ox, oy))
-        IF lAus >= 2 THEN ARRAY_PUSH(fehler, NEW Verstoss(ERC_FEHLER, "Netz " + nz.name + ": mehrere Versorgungsausgänge", ob, ox, oy))
-        IF ein >= 1 AND aus + lAus + bidir + passiv + quelle = 0 THEN ARRAY_PUSH(fehler, NEW Verstoss(ERC_FEHLER, "Netz " + nz.name + ": Eingang ohne Treiber", ob, ox, oy))
-        IF lEin >= 1 AND lAus + quelle = 0 THEN ARRAY_PUSH(warnungen, NEW Verstoss(ERC_WARNUNG, "Netz " + nz.name + ": Versorgungseingang ohne Versorgung", ob, ox, oy))
+        IF aus >= 2 THEN ARRAY_PUSH(fehler, NEW Verstoss(ERC_FEHLER, trf$("Netz {0}: {1} Ausgänge treiben gegeneinander", [nz.name, STR$(aus)]), ob, ox, oy))
+        IF aus >= 1 AND (lAus + quelle) >= 1 THEN ARRAY_PUSH(fehler, NEW Verstoss(ERC_FEHLER, trf$("Netz {0}: Ausgang treibt gegen eine Versorgung", [nz.name]), ob, ox, oy))
+        IF lAus >= 2 THEN ARRAY_PUSH(fehler, NEW Verstoss(ERC_FEHLER, trf$("Netz {0}: mehrere Versorgungsausgänge", [nz.name]), ob, ox, oy))
+        IF ein >= 1 AND aus + lAus + bidir + passiv + quelle = 0 THEN ARRAY_PUSH(fehler, NEW Verstoss(ERC_FEHLER, trf$("Netz {0}: Eingang ohne Treiber", [nz.name]), ob, ox, oy))
+        IF lEin >= 1 AND lAus + quelle = 0 THEN ARRAY_PUSH(warnungen, NEW Verstoss(ERC_WARNUNG, trf$("Netz {0}: Versorgungseingang ohne Versorgung", [nz.name]), ob, ox, oy))
     NEXT
 
     ' (Hierarchie: am gezeichneten Original, gilt fuer jede Instanz -- unten)
@@ -155,7 +155,7 @@ FUNCTION ercPruefenDok(dok AS Dokument) AS ARRAY OF Verstoss
         FOR i = 0 TO LEN(dok.blaetter[bi].labels) - 1
             DIM g2 AS Label : g2 = dok.blaetter[bi].labels[i]
             IF g2.art = LA_GLOBAL AND MAPGETOR(globAnzahl, g2.text, 0) = 1 THEN
-                ARRAY_PUSH(warnungen, NEW Verstoss(ERC_WARNUNG, "Globales Label " + g2.text + " gibt es nur einmal -- es verbindet nichts", bi, g2.anker.x, g2.anker.y))
+                ARRAY_PUSH(warnungen, NEW Verstoss(ERC_WARNUNG, trf$("Globales Label {0} gibt es nur einmal -- es verbindet nichts", [g2.text]), bi, g2.anker.x, g2.anker.y))
             END IF
         NEXT
     NEXT
@@ -174,7 +174,7 @@ FUNCTION ercPruefenDok(dok AS Dokument) AS ARRAY OF Verstoss
                 DIM nk AS STRING : nk = STR$(n.netzAn(pp.x, pp.y))
                 IF MAPHAS(nachNetz, nk) THEN
                     DIM erster AS INTEGER : erster = MAPGET(nachNetz, nk)
-                    ARRAY_PUSH(warnungen, NEW Verstoss(ERC_WARNUNG, bt.referenz + ": Pin " + bt.sym.pins[erster].nummer + " und " + bt.sym.pins[j].nummer + " sind kurzgeschlossen", bi, bt.lage.pos.x, bt.lage.pos.y))
+                    ARRAY_PUSH(warnungen, NEW Verstoss(ERC_WARNUNG, trf$("{0}: Pin {1} und {2} sind kurzgeschlossen", [bt.referenz, bt.sym.pins[erster].nummer, bt.sym.pins[j].nummer]), bi, bt.lage.pos.x, bt.lage.pos.y))
                 ELSE
                     MAPPUT(nachNetz, nk, j)
                 END IF
@@ -205,7 +205,7 @@ FUNCTION ercPruefenDok(dok AS Dokument) AS ARRAY OF Verstoss
                 IF busAn(bl, e.x, e.y) >= 0 THEN CONTINUE          ' Abzweig: endet am Bus
                 IF endenAn(bl, e.x, e.y) >= 2 THEN CONTINUE
                 IF istTPunkt(bl, e.x, e.y) THEN CONTINUE
-                ARRAY_PUSH(warnungen, NEW Verstoss(ERC_WARNUNG, "Offenes Drahtende", bi, e.x, e.y))
+                ARRAY_PUSH(warnungen, NEW Verstoss(ERC_WARNUNG, tr$("Offenes Drahtende"), bi, e.x, e.y))
             NEXT
         NEXT
     NEXT

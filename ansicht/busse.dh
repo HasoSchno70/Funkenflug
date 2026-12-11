@@ -54,7 +54,7 @@ SUB busseZeichnen(cr AS INTEGER)
             END IF
         ELSEIF NOT gDruck THEN
             DIM wid AS STRING
-            IF kern.busGruppenName$(gBlatt, g, g[i], wid) = "" THEN lwTextAus(cr, sx(bu.punkte[0].x) + 8, sy(bu.punkte[0].y) - 12, "Bus ohne Namen", C_ERC_WARNUNG, 0, gSchrift)
+            IF kern.busGruppenName$(gBlatt, g, g[i], wid) = "" THEN lwTextAus(cr, sx(bu.punkte[0].x) + 8, sy(bu.punkte[0].y) - 12, tr$("Bus ohne Namen"), C_ERC_WARNUNG, 0, gSchrift)
         END IF
     NEXT
     ' Abzweige: ein Punkt, breiter als der Bus, wo ein Draht auf ihm endet
@@ -76,7 +76,7 @@ END SUB
 
 ' Name abfragen und pruefen; FALSE = abgebrochen
 FUNCTION busNameAbfragen(BYREF name AS STRING, titel AS STRING) AS BOOLEAN
-    DIM t AS STRING : t = textAbfrage$(titel, "Name (z. B. D[0..7], A[15:0], I2C{SDA SCL}):", name)
+    DIM t AS STRING : t = textAbfrage$(titel, tr$("Name (z. B. D[0..7], A[15:0], I2C{SDA SCL}):"), name)
     IF t = "" THEN RETURN FALSE
     DIM fe AS STRING
     DIM m AS ARRAY OF STRING : m = kern.busMitglieder(t, fe)
@@ -85,7 +85,7 @@ FUNCTION busNameAbfragen(BYREF name AS STRING, titel AS STRING) AS BOOLEAN
         RETURN FALSE
     END IF
     name = TRIM$(t)
-    gSpMeldung = "Bus " + name + ": " + STR$(LEN(m)) + " Mitglieder (" + m[0] + IIF(LEN(m) > 1, " .. " + m[LEN(m) - 1], "") + ")"
+    gSpMeldung = trf$("Bus {0}: {1} Mitglieder ({2})", [name, STR$(LEN(m)), m[0] + IIF(LEN(m) > 1, " .. " + m[LEN(m) - 1], "")])
     RETURN TRUE
 END FUNCTION
 
@@ -114,16 +114,16 @@ SUB busEnde()
     DIM schon AS STRING : schon = kern.busGruppenName$(gBlatt, g, g[LEN(gBlatt.busse) - 1], wid)
     IF schon = "" THEN
         DIM nm AS STRING : nm = "D[0..7]"
-        IF busNameAbfragen(nm, "Neuer Bus") THEN bu.name = nm
+        IF busNameAbfragen(nm, tr$("Neuer Bus")) THEN bu.name = nm
     ELSE
-        gSpMeldung = "Bus hängt an " + schon
+        gSpMeldung = trf$("Bus hängt an {0}", [schon])
     END IF
     geaendert()
 END SUB
 
 SUB busUmbenennen(bu AS kern.Bus)
     DIM nm AS STRING : nm = IIF(bu.name = "", "D[0..7]", bu.name)
-    IF NOT busNameAbfragen(nm, "Bus umbenennen") THEN RETURN
+    IF NOT busNameAbfragen(nm, tr$("Bus umbenennen")) THEN RETURN
     IF nm = bu.name THEN RETURN
     verlaufMerken()
     bu.name = nm
@@ -155,7 +155,7 @@ SUB abzweigFragen(w AS kern.Draht)
         DIM wid AS STRING
         DIM bname AS STRING : bname = kern.busGruppenName$(gBlatt, g, g[bx], wid)
         IF bname = "" THEN RETURN
-        DIM mitglied AS STRING : mitglied = textAbfrage$("Abzweig vom Bus " + bname, "Mitglied:", kern.busFreiesMitglied$(gBlatt, bx))
+        DIM mitglied AS STRING : mitglied = textAbfrage$(trf$("Abzweig vom Bus {0}", [bname]), tr$("Mitglied:"), kern.busFreiesMitglied$(gBlatt, bx))
         IF TRIM$(mitglied) = "" THEN RETURN
         ' am fernen Ende (meist der Pin): dort bleibt es auf dem Draht, auch
         ' wenn der Bus verschoben wird; Text laeuft am Draht entlang zum Bus

@@ -176,12 +176,12 @@ FUNCTION kicadBibIndex(pfad AS STRING) AS KicadBib
     b.name = kimDateiName$(pfad)
     IF ENDSWITH(LOWER$(b.name), ".kicad_sym") THEN b.name = LEFT$(b.name, LEN(b.name) - 10)
     IF NOT FILEEXISTS(pfad) THEN
-        b.fehler = "Datei nicht gefunden: " + pfad
+        b.fehler = trf$("Datei nicht gefunden: {0}", [pfad])
         RETURN b
     END IF
     DIM text AS STRING : text = READALL$(pfad)
     IF NOT CONTAINS(LEFT$(text, 200), "(kicad_symbol_lib") THEN
-        b.fehler = "keine KiCad-Symbolbibliothek (kicad_symbol_lib fehlt)"
+        b.fehler = tr$("keine KiCad-Symbolbibliothek (kicad_symbol_lib fehlt)")
         RETURN b
     END IF
     b.zeilen = SPLIT$(text, CHR$(10))

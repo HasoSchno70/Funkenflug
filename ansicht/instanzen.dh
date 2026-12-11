@@ -73,9 +73,9 @@ FUNCTION instanzText$() AS STRING
     DIM p AS STRING : p = aktuellerPfad$()
     DIM i AS INTEGER
     FOR i = 0 TO LEN(l) - 1
-        IF l[i] = p THEN RETURN "  Instanz " + STR$(i + 1) + "/" + STR$(LEN(l))
+        IF l[i] = p THEN RETURN "  " + trf$("Instanz {0}/{1}", [STR$(i + 1), STR$(LEN(l))])
     NEXT
-    RETURN "  Instanz 1/" + STR$(LEN(l))
+    RETURN "  " + trf$("Instanz {0}/{1}", ["1", STR$(LEN(l))])
 END FUNCTION
 
 ' "Haupt > Kanal (2)": der Weg zur gezeigten Instanz ueber die Namen ihrer
@@ -157,7 +157,7 @@ END SUB
 SUB instanzWechseln()
     DIM l AS ARRAY OF STRING : l = aktuelleInstanzen()
     IF LEN(l) < 2 THEN
-        gSpMeldung = "Dieses Blatt steckt nur einmal im Schaltplan"
+        gSpMeldung = tr$("Dieses Blatt steckt nur einmal im Schaltplan")
         statusAktualisieren()
         RETURN
     END IF
@@ -184,19 +184,19 @@ SUB blattErneutEinsetzen()
             BREAK
         END IF
     NEXT
-    DIM name AS STRING : name = TRIM$(textAbfrage$("Vorhandenes Blatt einsetzen", "Welches Blatt (noch eine Instanz):", vorschlag))
+    DIM name AS STRING : name = TRIM$(textAbfrage$(tr$("Vorhandenes Blatt einsetzen"), tr$("Welches Blatt (noch eine Instanz):"), vorschlag))
     IF name = "" THEN RETURN
     DIM ki AS INTEGER : ki = -1
     FOR i = 0 TO LEN(gDok.blaetter) - 1
         IF gDok.blaetter[i].name = name THEN ki = i
     NEXT
     IF ki < 0 THEN
-        meldung("Ein Blatt namens " + name + " gibt es nicht.")
+        meldung(trf$("Ein Blatt namens {0} gibt es nicht.", [name]))
         RETURN
     END IF
     ' kein Kreis: das Ziel darf das aktuelle Blatt nicht (ueber Ecken) enthalten
     IF ki = aktuellerBlattIndex() OR kern.blattEnthaelt(gDok, ki, aktuellerBlattIndex()) THEN
-        meldung("Das Blatt " + name + " enthält das aktuelle -- eingesetzt ergäbe es einen Kreis.")
+        meldung(trf$("Das Blatt {0} enthält das aktuelle -- eingesetzt ergäbe es einen Kreis.", [name]))
         RETURN
     END IF
     verlaufMerken()
@@ -207,7 +207,7 @@ SUB blattErneutEinsetzen()
     kern.blattSymboleAktualisieren(gDok)
     reiterAktualisieren()
     waehleB(bs)
-    gSpMeldung = bs.referenz + " eingesetzt -- Referenzen der neuen Instanz vergibt Bearbeiten > Fehlende Referenzen"
+    gSpMeldung = trf$("{0} eingesetzt -- Referenzen der neuen Instanz vergibt Bearbeiten > Fehlende Referenzen", [bs.referenz])
     geaendert()
 END SUB
 

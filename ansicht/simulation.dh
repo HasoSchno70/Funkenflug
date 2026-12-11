@@ -75,8 +75,8 @@ END SUB
 ' Ist ngspice da? Sonst fragen, wo die Bibliothek liegt (und es merken).
 FUNCTION ngspiceSicherstellen() AS BOOLEAN
     IF kern.ngspiceSuchen$() <> "" THEN RETURN TRUE
-    IF NOT bestaetigen("ngspice fehlt", "Für die Simulation braucht Funkenflug die ngspice-Bibliothek" + CHR$(10) + "(Windows: ngspice.dll aus dem Paket 'ngspice-NN_dll_64'," + CHR$(10) + "Linux: Paket libngspice0, macOS: brew install libngspice)." + CHR$(10) + CHR$(10) + "Liegt sie schon irgendwo? Dann jetzt auswählen.", "Bibliothek wählen ...") THEN RETURN FALSE
-    DIM d AS INTEGER : d = gtk_file_chooser_dialog_new("ngspice-Bibliothek wählen", gFenster, GTK_DATEI_OEFFNEN, "Abbrechen", GTK_ANTWORT_ABBRECHEN, "Wählen", GTK_ANTWORT_ANNEHMEN, NIL)
+    IF NOT bestaetigen(tr$("ngspice fehlt"), tr$("Für die Simulation braucht Funkenflug die ngspice-Bibliothek") + CHR$(10) + tr$("(Windows: ngspice.dll aus dem Paket 'ngspice-NN_dll_64',") + CHR$(10) + tr$("Linux: Paket libngspice0, macOS: brew install libngspice).") + CHR$(10) + CHR$(10) + tr$("Liegt sie schon irgendwo? Dann jetzt auswählen."), tr$("Bibliothek wählen ...")) THEN RETURN FALSE
+    DIM d AS INTEGER : d = gtk_file_chooser_dialog_new(tr$("ngspice-Bibliothek wählen"), gFenster, GTK_DATEI_OEFFNEN, tr$("Abbrechen"), GTK_ANTWORT_ABBRECHEN, tr$("Wählen"), GTK_ANTWORT_ANNEHMEN, NIL)
     DIM filter AS INTEGER : filter = gtk_file_filter_new()
     gtk_file_filter_set_name(filter, "ngspice (ngspice.dll, libngspice.so, libngspice.dylib)")
     gtk_file_filter_add_pattern(filter, "*ngspice*.dll")
@@ -124,12 +124,12 @@ END SUB
 SUB simMenueBauen()
     simVorgaben()
     gSimMenue = gtk_menu_new()
-    signal(menueEintrag(gSimMenue, "Arbeitspunkt (Spannungen im Schaltplan)"), "activate", aufSimOp, 0, 0, 0)
-    signal(menueEintrag(gSimMenue, "Zeitverlauf ..."), "activate", aufSimTran, 0, 0, 0)
-    signal(menueEintrag(gSimMenue, "Frequenzgang ..."), "activate", aufSimAc, 0, 0, 0)
+    signal(menueEintrag(gSimMenue, tr$("Arbeitspunkt (Spannungen im Schaltplan)")), "activate", aufSimOp, 0, 0, 0)
+    signal(menueEintrag(gSimMenue, tr$("Zeitverlauf ...")), "activate", aufSimTran, 0, 0, 0)
+    signal(menueEintrag(gSimMenue, tr$("Frequenzgang ...")), "activate", aufSimAc, 0, 0, 0)
     gtk_menu_shell_append(gSimMenue, gtk_separator_menu_item_new())
-    signal(menueEintrag(gSimMenue, "Spannungen ausblenden"), "activate", aufSimAus, 0, 0, 0)
-    signal(menueEintrag(gSimMenue, "SPICE-Deck anzeigen ..."), "activate", aufSimDeck, 0, 0, 0)
+    signal(menueEintrag(gSimMenue, tr$("Spannungen ausblenden")), "activate", aufSimAus, 0, 0, 0)
+    signal(menueEintrag(gSimMenue, tr$("SPICE-Deck anzeigen ...")), "activate", aufSimDeck, 0, 0, 0)
     gtk_widget_show_all(gSimMenue)
 END SUB
 
@@ -154,20 +154,20 @@ END FUNCTION
 ' Rechnen mit Rueckmeldung; FALSE bei einem Fehler (schon gemeldet).
 FUNCTION simAusfuehren(e AS kern.SimEinstellung, BYREF r AS kern.SimErgebnis) AS BOOLEAN
     IF NOT ngspiceSicherstellen() THEN RETURN FALSE
-    gSpMeldung = "Simulation läuft ..."
+    gSpMeldung = tr$("Simulation läuft ...")
     statusAktualisieren()
     TRY
         r = kern.simRechnen(gDok, e)
     CATCH fe
         gSpMeldung = ""
         statusAktualisieren()
-        meldung("Die Simulation ist abgebrochen: " + fe)
+        meldung(trf$("Die Simulation ist abgebrochen: {0}", [fe]))
         RETURN FALSE
     END TRY
     IF NOT r.ok THEN
         gSpMeldung = ""
         statusAktualisieren()
-        meldung("Die Simulation hat nicht geklappt." + CHR$(10) + CHR$(10) + r.fehler + CHR$(10) + CHR$(10) + "(Simulation ▾ > SPICE-Deck anzeigen zeigt, was ngspice bekam.)")
+        meldung(tr$("Die Simulation hat nicht geklappt.") + CHR$(10) + CHR$(10) + r.fehler + CHR$(10) + CHR$(10) + tr$("(Simulation ▾ > SPICE-Deck anzeigen zeigt, was ngspice bekam.)"))
         RETURN FALSE
     END IF
     RETURN TRUE
@@ -180,10 +180,10 @@ SUB simArbeitspunkt()
     gSimOpDa = TRUE
     simMarkenBauen(r)
     ' Statuszeile: was die Versorgungen liefern
-    DIM t AS STRING : t = "Arbeitspunkt: " + STR$(LEN(r.netze)) + " Netze"
+    DIM t AS STRING : t = trf$("Arbeitspunkt: {0} Netze", [STR$(LEN(r.netze))])
     DIM i AS INTEGER
     FOR i = 0 TO LEN(r.stroeme) - 1
-        IF LEN(r.stroeme[i].re) > 0 THEN t = t + IIF(i = 0, " -- ", ", ") + r.stroeme[i].name + " liefert " + kern.siText$(r.stroeme[i].re[0], "A")
+        IF LEN(r.stroeme[i].re) > 0 THEN t = t + IIF(i = 0, " -- ", ", ") + trf$("{0} liefert {1}", [r.stroeme[i].name, kern.siText$(r.stroeme[i].re[0], "A")])
     NEXT
     gSpMeldung = t
     statusAktualisieren()
@@ -232,11 +232,11 @@ FUNCTION simFelderOk(namen AS ARRAY OF STRING, werte AS ARRAY OF STRING, letzteB
     DIM v AS FLOAT
     FOR i = 0 TO LEN(werte) - 1
         IF NOT kern.siZahl(werte[i], v) THEN
-            meldung(namen[i] + " '" + werte[i] + "' ist keine Zahl (Beispiele: 10m, 4k7, 1M, 2.2u).")
+            meldung(trf$("{0} '{1}' ist keine Zahl (Beispiele: 10m, 4k7, 1M, 2.2u).", [namen[i], werte[i]]))
             RETURN FALSE
         END IF
         IF v <= 0 AND NOT (letzteBeliebig AND i = LEN(werte) - 1) THEN
-            meldung(namen[i] + " muss größer als null sein.")
+            meldung(trf$("{0} muss größer als null sein.", [namen[i]]))
             RETURN FALSE
         END IF
     NEXT
@@ -245,14 +245,14 @@ END FUNCTION
 
 SUB simZeitverlauf()
     simVorgaben()
-    DIM namen AS ARRAY OF STRING : namen = ["Dauer (s):", "Schritt (s):", "VCC/VDD (V):"]
+    DIM namen AS ARRAY OF STRING : namen = [tr$("Dauer (s):"), tr$("Schritt (s):"), tr$("VCC/VDD (V):")]
     DIM werte AS ARRAY OF STRING : werte = [gSimDauer, gSimSchritt, gSimVcc]
-    IF NOT simDialog("Zeitverlauf", namen, werte, "Mit Vorsatz: 10m = 10 ms, 10u = 10 µs. VCC gilt für Versorgungen ohne Zahl im Namen; +5V oder 3V3 rechnen mit ihrer Spannung.") THEN RETURN
+    IF NOT simDialog(tr$("Zeitverlauf"), namen, werte, tr$("Mit Vorsatz: 10m = 10 ms, 10u = 10 µs. VCC gilt für Versorgungen ohne Zahl im Namen; +5V oder 3V3 rechnen mit ihrer Spannung.")) THEN RETURN
     IF NOT simFelderOk(namen, werte, TRUE) THEN RETURN
     DIM d AS FLOAT, s AS FLOAT
     DIM ok AS BOOLEAN : ok = kern.siZahl(werte[0], d) AND kern.siZahl(werte[1], s)
     IF d / s > 1000000 THEN
-        meldung("Dauer/Schritt ergibt mehr als eine Million Punkte -- den Schritt größer wählen.")
+        meldung(tr$("Dauer/Schritt ergibt mehr als eine Million Punkte -- den Schritt größer wählen."))
         RETURN
     END IF
     gSimDauer = werte[0]
@@ -260,21 +260,21 @@ SUB simZeitverlauf()
     gSimVcc = werte[2]
     DIM r AS kern.SimErgebnis
     IF NOT simAusfuehren(simEinstellung(kern.SIM_TRAN), r) THEN RETURN
-    gSpMeldung = "Zeitverlauf: " + STR$(LEN(r.x)) + " Zeitpunkte bis " + kern.siText$(d, "s")
+    gSpMeldung = trf$("Zeitverlauf: {0} Zeitpunkte bis {1}", [STR$(LEN(r.x)), kern.siText$(d, "s")])
     statusAktualisieren()
     simFensterZeigen(r)
 END SUB
 
 SUB simFrequenzgang()
     simVorgaben()
-    DIM namen AS ARRAY OF STRING : namen = ["von (Hz):", "bis (Hz):", "Punkte je Dekade:", "VCC/VDD (V):"]
+    DIM namen AS ARRAY OF STRING : namen = [tr$("von (Hz):"), tr$("bis (Hz):"), tr$("Punkte je Dekade:"), tr$("VCC/VDD (V):")]
     DIM werte AS ARRAY OF STRING : werte = [gSimFStart, gSimFEnde, gSimPunkte, gSimVcc]
-    IF NOT simDialog("Frequenzgang", namen, werte, "Angeregt wird mit dem AC-Anteil der Quellen (Wert z. B. 'AC 1' oder 'SIN(0 1 1k) AC 1'). 1M = 1 MHz.") THEN RETURN
+    IF NOT simDialog(tr$("Frequenzgang"), namen, werte, tr$("Angeregt wird mit dem AC-Anteil der Quellen (Wert z. B. 'AC 1' oder 'SIN(0 1 1k) AC 1'). 1M = 1 MHz.")) THEN RETURN
     IF NOT simFelderOk(namen, werte, TRUE) THEN RETURN
     DIM a AS FLOAT, b AS FLOAT
     DIM ok AS BOOLEAN : ok = kern.siZahl(werte[0], a) AND kern.siZahl(werte[1], b)
     IF b <= a THEN
-        meldung("'bis' muss über 'von' liegen.")
+        meldung(tr$("'bis' muss über 'von' liegen."))
         RETURN
     END IF
     gSimFStart = werte[0]
@@ -283,7 +283,7 @@ SUB simFrequenzgang()
     gSimVcc = werte[3]
     DIM r AS kern.SimErgebnis
     IF NOT simAusfuehren(simEinstellung(kern.SIM_AC), r) THEN RETURN
-    gSpMeldung = "Frequenzgang: " + kern.siText$(a, "Hz") + " bis " + kern.siText$(b, "Hz")
+    gSpMeldung = trf$("Frequenzgang: {0} bis {1}", [kern.siText$(a, "Hz"), kern.siText$(b, "Hz")])
     statusAktualisieren()
     simFensterZeigen(r)
 END SUB
@@ -292,10 +292,10 @@ SUB simDeckZeigen()
     DIM r AS kern.SimErgebnis : r = NEW kern.SimErgebnis(kern.SIM_OP)
     DIM z AS ARRAY OF STRING : z = kern.simDeck(gDok, simEinstellung(kern.SIM_OP), r)
     DIM t AS STRING : t = JOIN$(z, CHR$(10))
-    IF LEN(r.hinweise) > 0 THEN t = t + CHR$(10) + CHR$(10) + "* Hinweise:" + CHR$(10) + "* " + JOIN$(r.hinweise, CHR$(10) + "* ")
+    IF LEN(r.hinweise) > 0 THEN t = t + CHR$(10) + CHR$(10) + tr$("* Hinweise:") + CHR$(10) + "* " + JOIN$(r.hinweise, CHR$(10) + "* ")
     DIM ng AS STRING : ng = kern.ngspiceSuchen$()
-    t = t + CHR$(10) + CHR$(10) + "* ngspice: " + IIF(ng = "", "nicht gefunden", ng)
-    DIM d AS INTEGER : d = gtk_dialog_new_with_buttons("SPICE-Deck (Arbeitspunkt)", gFenster, 0, "Schließen", GTK_ANTWORT_OK, NIL)
+    t = t + CHR$(10) + CHR$(10) + "* ngspice: " + IIF(ng = "", tr$("nicht gefunden"), ng)
+    DIM d AS INTEGER : d = gtk_dialog_new_with_buttons(tr$("SPICE-Deck (Arbeitspunkt)"), gFenster, 0, tr$("Schließen"), GTK_ANTWORT_OK, NIL)
     DIM sw AS INTEGER : sw = gtk_scrolled_window_new(0, 0)
     gtk_widget_set_size_request(sw, 640, 420)
     DIM tv AS INTEGER : tv = gtk_text_view_new()
@@ -380,8 +380,8 @@ END SUB
 
 SUB simVeraltet()
     ' ein offenes Ergebnisfenster zeigt den alten Stand -- das sagt es dann
-    IF gSimDlg <> 0 AND gSimInfo <> 0 AND NOT CONTAINS(gSimHinweisText, "VERALTET") THEN
-        gSimHinweisText = "VERALTET: der Schaltplan wurde geändert -- neu rechnen. " + gSimHinweisText
+    IF gSimDlg <> 0 AND gSimInfo <> 0 AND NOT CONTAINS(gSimHinweisText, tr$("VERALTET")) THEN
+        gSimHinweisText = tr$("VERALTET: der Schaltplan wurde geändert -- neu rechnen.") + " " + gSimHinweisText
         simInfoSetzen("")
     END IF
     IF NOT gSimOpDa AND LEN(gSimMarken) = 0 THEN RETURN
@@ -500,11 +500,11 @@ SUB simFensterZeigen(r AS kern.SimErgebnis)
     gSimSichtbar = simVorauswahl(r)
     gSimMausDrin = FALSE
     gSimHinweisText = ""
-    IF LEN(r.hinweise) > 0 THEN gSimHinweisText = "Hinweise: " + JOIN$(r.hinweise, " -- ")
-    DIM titel AS STRING : titel = "Simulation: Arbeitspunkt"
-    IF r.analyse = kern.SIM_TRAN THEN titel = "Simulation: Zeitverlauf"
-    IF r.analyse = kern.SIM_AC THEN titel = "Simulation: Frequenzgang"
-    gSimDlg = gtk_dialog_new_with_buttons(titel, gFenster, 0, "Schließen", GTK_ANTWORT_OK, NIL)
+    IF LEN(r.hinweise) > 0 THEN gSimHinweisText = trf$("Hinweise: {0}", [JOIN$(r.hinweise, " -- ")])
+    DIM titel AS STRING : titel = tr$("Simulation: Arbeitspunkt")
+    IF r.analyse = kern.SIM_TRAN THEN titel = tr$("Simulation: Zeitverlauf")
+    IF r.analyse = kern.SIM_AC THEN titel = tr$("Simulation: Frequenzgang")
+    gSimDlg = gtk_dialog_new_with_buttons(titel, gFenster, 0, tr$("Schließen"), GTK_ANTWORT_OK, NIL)
     gtk_window_set_default_size(gSimDlg, 900, 540)
     DIM vb AS INTEGER : vb = gtk_box_new(GTK_SENKRECHT, 6)
     gtk_container_set_border_width(vb, 8)
@@ -521,7 +521,7 @@ SUB simFensterZeigen(r AS kern.SimErgebnis)
     IF r.analyse <> kern.SIM_OP THEN
         ' Haken je Netz
         DIM rechts AS INTEGER : rechts = gtk_box_new(GTK_SENKRECHT, 2)
-        gtk_box_pack_start(rechts, etikettNeu("Netze"), FALSE, FALSE, 0)
+        gtk_box_pack_start(rechts, etikettNeu(tr$("Netze")), FALSE, FALSE, 0)
         DIM sw AS INTEGER : sw = gtk_scrolled_window_new(0, 0)
         gtk_widget_set_size_request(sw, 170, 200)
         gtk_widget_set_vexpand(sw, TRUE)
@@ -544,7 +544,7 @@ SUB simFensterZeigen(r AS kern.SimErgebnis)
     gtk_box_pack_start(gtk_dialog_get_content_area(gSimDlg), vb, TRUE, TRUE, 0)
     signalAntwort(gSimDlg, "response", simZu, 0, 0, 0)
     gtk_widget_show_all(gSimDlg)
-    simInfoSetzen(IIF(r.analyse = kern.SIM_OP, "", "Maus über die Kurven: Werte ablesen."))
+    simInfoSetzen(IIF(r.analyse = kern.SIM_OP, "", tr$("Maus über die Kurven: Werte ablesen.")))
 END SUB
 
 FUNCTION simZeichnen(w AS INTEGER, cr AS INTEGER, daten AS INTEGER) AS BOOLEAN
@@ -563,8 +563,8 @@ END FUNCTION
 SUB simTabelleZeichnen(cr AS INTEGER, b AS FLOAT, h AS FLOAT)
     DIM y AS FLOAT : y = 22
     DIM i AS INTEGER
-    lwTextAus(cr, 16, y, "Netz", C_TEXT, 0, gSchrift)
-    lwTextAus(cr, 260, y, "Spannung", C_TEXT, 2, gSchrift)
+    lwTextAus(cr, 16, y, tr$("Netz"), C_TEXT, 0, gSchrift)
+    lwTextAus(cr, 260, y, tr$("Spannung"), C_TEXT, 2, gSchrift)
     y = y + 22
     FOR i = 0 TO LEN(gSimErg.netze) - 1
         IF y > h - 10 THEN BREAK
@@ -573,8 +573,8 @@ SUB simTabelleZeichnen(cr AS INTEGER, b AS FLOAT, h AS FLOAT)
         y = y + 18
     NEXT
     y = 22
-    lwTextAus(cr, 320, y, "Quelle", C_TEXT, 0, gSchrift)
-    lwTextAus(cr, 560, y, "liefert", C_TEXT, 2, gSchrift)
+    lwTextAus(cr, 320, y, tr$("Quelle"), C_TEXT, 0, gSchrift)
+    lwTextAus(cr, 560, y, tr$("liefert"), C_TEXT, 2, gSchrift)
     y = y + 22
     FOR i = 0 TO LEN(gSimErg.stroeme) - 1
         IF y > h - 10 THEN BREAK
@@ -636,7 +636,7 @@ SUB simPlotZeichnen(cr AS INTEGER, b AS FLOAT, h AS FLOAT)
         NEXT
     NEXT
     IF gezeigt = 0 THEN
-        lwTextAus(cr, b / 2, h / 2, "Rechts ein Netz anhaken.", C_TEXT, 1, gSchrift)
+        lwTextAus(cr, b / 2, h / 2, tr$("Rechts ein Netz anhaken."), C_TEXT, 1, gSchrift)
         RETURN
     END IF
     IF y1 - y0 < 0.000001 THEN

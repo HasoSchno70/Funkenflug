@@ -85,7 +85,7 @@ SUB aufZuletzt(eintrag AS INTEGER, nr AS INTEGER)
     DIM z AS ARRAY OF STRING : z = zuletztLesen()
     IF nr < 0 OR nr >= LEN(z) THEN RETURN
     IF NOT FILEEXISTS(z[nr]) THEN
-        meldung("Die Datei " + z[nr] + " gibt es nicht mehr.")
+        meldung(trf$("Die Datei {0} gibt es nicht mehr.", [z[nr]]))
         RETURN
     END IF
     dateiLaden(z[nr])
@@ -98,7 +98,7 @@ END SUB
 SUB dateiMenueBauen()
     IF gDateiMenue <> 0 THEN gtk_widget_destroy(gDateiMenue)
     gDateiMenue = gtk_menu_new()
-    signal(menueEintrag(gDateiMenue, "Speichern unter ..."), "activate", aufSpeichernUnter, 0, 0, 0)
+    signal(menueEintrag(gDateiMenue, tr$("Speichern unter ...")), "activate", aufSpeichernUnter, 0, 0, 0)
     DIM z AS ARRAY OF STRING : z = zuletztLesen()
     IF LEN(z) > 0 THEN gtk_menu_shell_append(gDateiMenue, gtk_separator_menu_item_new())
     DIM i AS INTEGER
@@ -107,7 +107,15 @@ SUB dateiMenueBauen()
         gtk_widget_set_tooltip_text(e, z[i])
         signal(e, "activate", aufZuletzt, i, 0, 0)
     NEXT
+    gtk_menu_shell_append(gDateiMenue, gtk_separator_menu_item_new())
+    signal(menueEintrag(gDateiMenue, IIF(kern.spracheJetzt$() = "en", tr$("Oberfläche auf Deutsch"), tr$("Oberfläche auf Englisch"))), "activate", aufSpracheWechseln, 0, 0, 0)
     gtk_widget_show_all(gDateiMenue)
+END SUB
+
+' Die andere Sprache merken; sie gilt ab dem naechsten Start
+SUB aufSpracheWechseln(eintrag AS INTEGER, daten AS INTEGER)
+    spracheMerken(IIF(kern.spracheJetzt$() = "en", "de", "en"))
+    meldung(tr$("Die Sprache wechselt beim nächsten Start von Funkenflug."))
 END SUB
 
 SUB aufDateiKnopf(knopf AS INTEGER, daten AS INTEGER)
@@ -165,10 +173,10 @@ SUB dateiSchreiben(pfad AS STRING)
         gGesichertBei = gAenderungen
         titelNachziehen()
         zuletztMerken(pfad)
-        gSpMeldung = "Gespeichert: " + BASENAME(pfad)
+        gSpMeldung = trf$("Gespeichert: {0}", [BASENAME(pfad)])
         statusAktualisieren()
     ELSE
-        meldung("Speichern nach " + pfad + " ist fehlgeschlagen.")
+        meldung(trf$("Speichern nach {0} ist fehlgeschlagen.", [pfad]))
     END IF
 END SUB
 
@@ -191,7 +199,7 @@ SUB dateiLaden(pfad AS STRING)
     DIM aus AS BOOLEAN : aus = FALSE
     IF FILEEXISTS(sich) THEN
         IF FILETIME(sich) >= FILETIME(pfad) THEN
-            IF bestaetigen("Sicherung gefunden", "Zu " + BASENAME(pfad) + " gibt es eine automatische Sicherung" + CHR$(10) + "mit Änderungen, die nicht gespeichert wurden." + CHR$(10) + CHR$(10) + "Die Sicherung laden? (Die Datei selbst bleibt unverändert.)", "Sicherung laden") THEN
+            IF bestaetigen(tr$("Sicherung gefunden"), trf$("Zu {0} gibt es eine automatische Sicherung", [BASENAME(pfad)]) + CHR$(10) + tr$("mit Änderungen, die nicht gespeichert wurden.") + CHR$(10) + CHR$(10) + tr$("Die Sicherung laden? (Die Datei selbst bleibt unverändert.)"), tr$("Sicherung laden")) THEN
                 quelle = sich
                 aus = TRUE
             END IF
@@ -201,7 +209,7 @@ SUB dateiLaden(pfad AS STRING)
     TRY
         d = kern.dokumentLaden(quelle)
     CATCH e
-        meldung("Die Datei " + BASENAME(quelle) + " ließ sich nicht lesen.")
+        meldung(trf$("Die Datei {0} ließ sich nicht lesen.", [BASENAME(quelle)]))
         RETURN
     END TRY
     gPfad = pfad
@@ -215,7 +223,7 @@ SUB dateiLaden(pfad AS STRING)
     IF aus THEN gAenderungen = 1
     titelNachziehen()
     zuletztMerken(pfad)
-    gSpMeldung = IIF(aus, "Sicherung geladen -- Speichern übernimmt sie in die Datei", "")
+    gSpMeldung = IIF(aus, tr$("Sicherung geladen -- Speichern übernimmt sie in die Datei"), "")
     statusAktualisieren()
 END SUB
 
@@ -224,7 +232,7 @@ SUB kicadLaden(pfad AS STRING)
     TRY
         e = kern.kicadImportieren(pfad)
     CATCH fe
-        meldung("Die Datei " + BASENAME(pfad) + " ließ sich nicht lesen.")
+        meldung(trf$("Die Datei {0} ließ sich nicht lesen.", [BASENAME(pfad)]))
         RETURN
     END TRY
     IF NOT e.ok THEN
@@ -247,21 +255,21 @@ SUB kicadLaden(pfad AS STRING)
     FOR bi = 0 TO LEN(e.dok.blaetter) - 1
         teile = teile + LEN(e.dok.blaetter[bi].bauteile)
     NEXT
-    gSpMeldung = "KiCad importiert: " + STR$(LEN(e.dok.blaetter)) + " Blatt/Blätter, " + STR$(teile) + " Bauteile -- Speichern legt eine .fkn an"
+    gSpMeldung = trf$("KiCad importiert: {0} Blatt/Blätter, {1} Bauteile -- Speichern legt eine .fkn an", [STR$(LEN(e.dok.blaetter)), STR$(teile)])
     statusAktualisieren()
-    IF LEN(e.hinweise) > 0 THEN meldung("KiCad-Import von " + BASENAME(pfad) + ":" + CHR$(10) + CHR$(10) + "- " + JOIN$(e.hinweise, CHR$(10) + "- "))
+    IF LEN(e.hinweise) > 0 THEN meldung(trf$("KiCad-Import von {0}:", [BASENAME(pfad)]) + CHR$(10) + CHR$(10) + "- " + JOIN$(e.hinweise, CHR$(10) + "- "))
 END SUB
 
 ' Beim Start ohne Datei: eine Sicherung des unbenannten Schaltplans anbieten.
 FUNCTION startSicherungAnbieten(daten AS INTEGER) AS BOOLEAN
     DIM sich AS STRING : sich = PATHJOIN(konfigOrdner$(), "unbenannt.sicherung.fkn")
     IF gPfad <> "" OR NOT FILEEXISTS(sich) THEN RETURN FALSE
-    IF bestaetigen("Sicherung gefunden", "Es gibt eine automatische Sicherung eines Schaltplans," + CHR$(10) + "der nie gespeichert wurde. Laden?", "Laden") THEN
+    IF bestaetigen(tr$("Sicherung gefunden"), tr$("Es gibt eine automatische Sicherung eines Schaltplans,") + CHR$(10) + tr$("der nie gespeichert wurde. Laden?"), tr$("Laden")) THEN
         DIM d AS kern.Dokument
         TRY
             d = kern.dokumentLaden(sich)
         CATCH e
-            meldung("Die Sicherung ließ sich nicht lesen.")
+            meldung(tr$("Die Sicherung ließ sich nicht lesen."))
             RETURN FALSE
         END TRY
         leinwandDokument(d)
@@ -288,12 +296,12 @@ SUB annotierenUI(alle AS BOOLEAN)
         verlaufMerkenStand(stand, idx)
         geaendert()
     END IF
-    gSpMeldung = IIF(n = 0, "Referenzen: nichts zu tun", STR$(n) + " Referenz(en) " + IIF(alle, "neu vergeben", "ergänzt"))
+    gSpMeldung = IIF(n = 0, tr$("Referenzen: nichts zu tun"), IIF(alle, trf$("{0} Referenz(en) neu vergeben", [STR$(n)]), trf$("{0} Referenz(en) ergänzt", [STR$(n)])))
     statusAktualisieren()
 END SUB
 
 SUB aufMenueAnnotieren(e AS INTEGER, d AS INTEGER)
-    IF bestaetigen("Neu annotieren", "Alle Referenzen neu vergeben -- Blatt für Blatt, zeilenweise von oben links?" + CHR$(10) + "Was schon auf einer Platine oder Liste steht, passt danach nicht mehr." + CHR$(10) + "(Lässt sich mit Rückgängig zurücknehmen.)", "Neu vergeben") THEN annotierenUI(TRUE)
+    IF bestaetigen(tr$("Neu annotieren"), tr$("Alle Referenzen neu vergeben -- Blatt für Blatt, zeilenweise von oben links?") + CHR$(10) + tr$("Was schon auf einer Platine oder Liste steht, passt danach nicht mehr.") + CHR$(10) + tr$("(Lässt sich mit Rückgängig zurücknehmen.)"), tr$("Neu vergeben")) THEN annotierenUI(TRUE)
 END SUB
 
 SUB aufMenueFehlende(e AS INTEGER, d AS INTEGER)
@@ -316,15 +324,15 @@ END SUB
 
 SUB bearbeitenMenueBauen()
     gBearbMenue = gtk_menu_new()
-    gMenueFehlende = menueEintrag(gBearbMenue, "Fehlende Referenzen vergeben")
+    gMenueFehlende = menueEintrag(gBearbMenue, tr$("Fehlende Referenzen vergeben"))
     signal(gMenueFehlende, "activate", aufMenueFehlende, 0, 0, 0)
-    gMenueAnnotieren = menueEintrag(gBearbMenue, "Alle neu annotieren ...")
+    gMenueAnnotieren = menueEintrag(gBearbMenue, tr$("Alle neu annotieren ..."))
     signal(gMenueAnnotieren, "activate", aufMenueAnnotieren, 0, 0, 0)
     gtk_menu_shell_append(gBearbMenue, gtk_separator_menu_item_new())
-    gMenueSuchen = menueEintrag(gBearbMenue, "Suchen & Ersetzen ... (Strg+F)")
+    gMenueSuchen = menueEintrag(gBearbMenue, tr$("Suchen & Ersetzen ... (Strg+F)"))
     signal(gMenueSuchen, "activate", aufMenueSuchen, 0, 0, 0)
     gtk_menu_shell_append(gBearbMenue, gtk_separator_menu_item_new())
-    DIM namen AS ARRAY OF STRING : namen = ["Links ausrichten", "Rechts ausrichten", "Oben ausrichten", "Unten ausrichten", "Waagrecht verteilen", "Senkrecht verteilen"]
+    DIM namen AS ARRAY OF STRING : namen = [tr$("Links ausrichten"), tr$("Rechts ausrichten"), tr$("Oben ausrichten"), tr$("Unten ausrichten"), tr$("Waagrecht verteilen"), tr$("Senkrecht verteilen")]
     DIM i AS INTEGER
     gMenueAusrichten = []
     FOR i = 0 TO LEN(namen) - 1
@@ -333,7 +341,7 @@ SUB bearbeitenMenueBauen()
         signal(e, "activate", aufMenueAusrichten, i + 1, 0, 0)
     NEXT
     gtk_menu_shell_append(gBearbMenue, gtk_separator_menu_item_new())
-    gMenueEigenschaften = menueEintrag(gBearbMenue, "Dokument-Eigenschaften ...")
+    gMenueEigenschaften = menueEintrag(gBearbMenue, tr$("Dokument-Eigenschaften ..."))
     signal(gMenueEigenschaften, "activate", aufMenueEigenschaften, 0, 0, 0)
     gtk_widget_show_all(gBearbMenue)
 END SUB
@@ -344,7 +352,7 @@ END SUB
 
 ' Titel, Autor, Revision, Firma -- fuers Schriftfeld (ein Rueckgaengig-Schritt).
 SUB dokumentEigenschaften()
-    DIM d AS INTEGER : d = dialogNeu("Dokument-Eigenschaften")
+    DIM d AS INTEGER : d = dialogNeu(tr$("Dokument-Eigenschaften"))
     DIM g AS INTEGER : g = gtk_grid_new()
     gtk_grid_set_row_spacing(g, 6)
     gtk_grid_set_column_spacing(g, 10)
@@ -353,14 +361,14 @@ SUB dokumentEigenschaften()
     DIM fA AS INTEGER : fA = feldNeu(gDok.autor)
     DIM fR AS INTEGER : fR = feldNeu(gDok.revision)
     DIM fF AS INTEGER : fF = feldNeu(gDok.firma)
-    gtk_entry_set_placeholder_text(fT, "sonst der Dateiname")
-    gtk_grid_attach(g, etikettNeu("Titel:"), 0, 0, 1, 1)
+    gtk_entry_set_placeholder_text(fT, tr$("sonst der Dateiname"))
+    gtk_grid_attach(g, etikettNeu(tr$("Titel:")), 0, 0, 1, 1)
     gtk_grid_attach(g, fT, 1, 0, 1, 1)
-    gtk_grid_attach(g, etikettNeu("Autor:"), 0, 1, 1, 1)
+    gtk_grid_attach(g, etikettNeu(tr$("Autor:")), 0, 1, 1, 1)
     gtk_grid_attach(g, fA, 1, 1, 1, 1)
-    gtk_grid_attach(g, etikettNeu("Revision:"), 0, 2, 1, 1)
+    gtk_grid_attach(g, etikettNeu(tr$("Revision:")), 0, 2, 1, 1)
     gtk_grid_attach(g, fR, 1, 2, 1, 1)
-    gtk_grid_attach(g, etikettNeu("Firma/Projekt:"), 0, 3, 1, 1)
+    gtk_grid_attach(g, etikettNeu(tr$("Firma/Projekt:")), 0, 3, 1, 1)
     gtk_grid_attach(g, fF, 1, 3, 1, 1)
     gtk_box_pack_start(gtk_dialog_get_content_area(d), g, TRUE, TRUE, 0)
     gtk_widget_show_all(d)
@@ -414,7 +422,7 @@ SUB suchenAktualisieren()
     gtk_list_box_set_selection_mode(gSuListe, GTK_AUSWAHL_EINE)
     DIM muster AS STRING : muster = gtk_entry_get_text(gSuFeld)
     gSuTreffer = kern.suchen(gDok, muster, suHaken(gSuRef), suHaken(gSuWert), suHaken(gSuLabel), suHaken(gSuGross))
-    DIM arten AS ARRAY OF STRING : arten = ["Referenz", "Wert", "Label"]
+    DIM arten AS ARRAY OF STRING : arten = [tr$("Referenz"), tr$("Wert"), tr$("Label")]
     DIM i AS INTEGER
     FOR i = 0 TO LEN(gSuTreffer) - 1
         DIM t AS kern.Treffer : t = gSuTreffer[i]
@@ -427,7 +435,7 @@ SUB suchenAktualisieren()
     gtk_container_add(gSuKasten, gSuListe)
     signalZeile(gSuListe, "row-selected", suchenZeile, 0, 0, 0)
     gtk_widget_show_all(gSuListe)
-    gtk_label_set_text(gSuInfo, IIF(muster = "", "Suchbegriff eingeben", STR$(LEN(gSuTreffer)) + " Treffer -- eine Zeile anklicken springt hin"))
+    gtk_label_set_text(gSuInfo, IIF(muster = "", tr$("Suchbegriff eingeben"), trf$("{0} Treffer -- eine Zeile anklicken springt hin", [STR$(LEN(gSuTreffer))])))
 END SUB
 
 SUB suchenGeaendert(objekt AS INTEGER, daten AS INTEGER)
@@ -471,7 +479,7 @@ SUB suchenErsetzen()
         auswahlAufheben()
         geaendert()
     END IF
-    gSpMeldung = STR$(n) + " Feld(er) ersetzt" + IIF(n > 0 AND suHaken(gSuRef), " -- doppelte Referenzen zeigt der ERC", "")
+    gSpMeldung = trf$("{0} Feld(er) ersetzt", [STR$(n)]) + IIF(n > 0 AND suHaken(gSuRef), " -- " + tr$("doppelte Referenzen zeigt der ERC"), "")
     statusAktualisieren()
     suchenAktualisieren()
 END SUB
@@ -481,7 +489,7 @@ SUB suchenZeigen()
         gtk_window_present(gSuDlg)
         RETURN
     END IF
-    gSuDlg = gtk_dialog_new_with_buttons("Suchen & Ersetzen", gFenster, 0, "Alle ersetzen", SU_ERSETZEN, "Schließen", GTK_ANTWORT_OK, NIL)
+    gSuDlg = gtk_dialog_new_with_buttons(tr$("Suchen & Ersetzen"), gFenster, 0, tr$("Alle ersetzen"), SU_ERSETZEN, tr$("Schließen"), GTK_ANTWORT_OK, NIL)
     DIM vb AS INTEGER : vb = gtk_box_new(GTK_SENKRECHT, 8)
     gtk_container_set_border_width(vb, 12)
     DIM g AS INTEGER : g = gtk_grid_new()
@@ -490,16 +498,16 @@ SUB suchenZeigen()
     gSuFeld = feldNeu("")
     gSuErsatz = feldNeu("")
     gtk_entry_set_activates_default(gSuFeld, FALSE)
-    gtk_grid_attach(g, etikettNeu("Suchen:"), 0, 0, 1, 1)
+    gtk_grid_attach(g, etikettNeu(tr$("Suchen:")), 0, 0, 1, 1)
     gtk_grid_attach(g, gSuFeld, 1, 0, 1, 1)
-    gtk_grid_attach(g, etikettNeu("Ersetzen durch:"), 0, 1, 1, 1)
+    gtk_grid_attach(g, etikettNeu(tr$("Ersetzen durch:")), 0, 1, 1, 1)
     gtk_grid_attach(g, gSuErsatz, 1, 1, 1, 1)
     gtk_box_pack_start(vb, g, FALSE, FALSE, 0)
     DIM hk AS INTEGER : hk = gtk_box_new(GTK_WAAGERECHT, 10)
-    gSuRef = gtk_check_button_new_with_label("Referenzen")
-    gSuWert = gtk_check_button_new_with_label("Werte")
-    gSuLabel = gtk_check_button_new_with_label("Labels")
-    gSuGross = gtk_check_button_new_with_label("Groß/klein beachten")
+    gSuRef = gtk_check_button_new_with_label(tr$("Referenzen"))
+    gSuWert = gtk_check_button_new_with_label(tr$("Werte"))
+    gSuLabel = gtk_check_button_new_with_label(tr$("Labels"))
+    gSuGross = gtk_check_button_new_with_label(tr$("Groß/klein beachten"))
     gtk_toggle_button_set_active(gSuRef, TRUE)
     gtk_toggle_button_set_active(gSuWert, TRUE)
     gtk_toggle_button_set_active(gSuLabel, TRUE)
@@ -508,7 +516,7 @@ SUB suchenZeigen()
     gtk_box_pack_start(hk, gSuLabel, FALSE, FALSE, 0)
     gtk_box_pack_start(hk, gSuGross, FALSE, FALSE, 0)
     gtk_box_pack_start(vb, hk, FALSE, FALSE, 0)
-    gSuInfo = etikettNeu("Suchbegriff eingeben")
+    gSuInfo = etikettNeu(tr$("Suchbegriff eingeben"))
     gtk_box_pack_start(vb, gSuInfo, FALSE, FALSE, 0)
     gSuKasten = gtk_scrolled_window_new(0, 0)
     gtk_scrolled_window_set_policy(gSuKasten, GTK_POLITIK_NIE, GTK_POLITIK_AUTO)

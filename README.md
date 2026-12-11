@@ -33,6 +33,16 @@ GTK 3 muss vorhanden sein: unter Linux fast immer (`libgtk-3-0`), unter macOS
 einem Programm, das es mitbringt (**Inkscape**, GIMP). Die Bibliotheks-Namen in
 `gtk/gtk.dh` nennen diese Fundorte durch `|` getrennt.
 
+**Sprache:** Die Oberfläche spricht Deutsch oder Englisch, nach der Sprache
+des Systems. Umschalten über *Datei ▾ → Oberfläche auf Englisch* bzw.
+*Interface in German* (gilt ab dem nächsten Start) oder für einen Lauf mit
+`FUNKENFLUG_SPRACHE=en` bzw. `de`. Jeder Anzeigetext geht durch `tr$("…")`
+bzw. `trf$("… {0} …", [wert])`; die englischen Texte stehen in
+`daten/sprache/en.txt` (Deutsch, Tabulator, Englisch).
+`tests/pruef/funkenflug/sprache.dhtest` findet jeden Text, der dort fehlt, der
+Selbsttest auf Englisch auch die aus Variablen. Gespeicherte Dateien und
+Exporte (Stückliste als CSV, Netzliste, KiCad, Gerber) bleiben deutsch.
+
 ## Bedienung
 
 | Werkzeug | |
@@ -739,7 +749,9 @@ RC-Tiefpass (−3 dB, −45°) und ein kaputtes Deck nach. Mit
 (Lochraster, Streifenraster) samt erwarteten Netzen für `gerber_pruefen.dh`. `pruef_kern.dh` prüft u. a. die
 Gruppen-Lage in allen 8 Orientierungen × 3 Arten (72 Pin-Prüfungen). Der Selbsttest
 lässt die Zwischenablage des Systems in Ruhe und schreibt seine Bibliothek in
-eine Wegwerf-Datei neben dem Bild. `--nur-foto bild.png` macht nur das Bild.
+eine Wegwerf-Datei neben dem Bild und läuft auf Deutsch, außer
+`FUNKENFLUG_SPRACHE` sagt etwas anderes (`oberflaeche.dhtest` fährt ihn in
+beiden Sprachen). `--nur-foto bild.png` macht nur das Bild.
 
 ## Was gegenüber SparkNode bewusst anders ist
 

@@ -168,7 +168,7 @@ SUB ansichtWechseln(a AS INTEGER)
         IF verwaist > 0 THEN
             verlaufMerken()
             DIM weg AS INTEGER : weg = kern.platineAbgleichen(gDok)
-            gPlMeldung = STR$(weg) + " Teil(e) entfernt, die es im Schaltplan nicht mehr gibt"
+            gPlMeldung = trf$("{0} Teil(e) entfernt, die es im Schaltplan nicht mehr gibt", [STR$(weg)])
             gGeaendert = TRUE
             titelNachziehen()
         END IF
@@ -197,7 +197,7 @@ SUB auswahlMitnehmen(ids AS ARRAY OF STRING)
             IF k >= 0 THEN ARRAY_PUSH(m, k)
         NEXT
         plMengeSetzen(m)
-        IF LEN(m) = 0 THEN gPlMeldung = "Das gewählte Bauteil steckt noch nicht auf der Platine (Einsetzen)"
+        IF LEN(m) = 0 THEN gPlMeldung = tr$("Das gewählte Bauteil steckt noch nicht auf der Platine (Einsetzen)")
         RETURN
     END IF
     DIM erstesBlatt AS INTEGER : erstesBlatt = -1
@@ -489,19 +489,19 @@ SUB plBahnLegen(s1 AS INTEGER, z1 AS INTEGER, s2 AS INTEGER, z2 AS INTEGER, brue
     IF gDok.platine.art = kern.PL_LOCH AND NOT bruecke AND (s1 = s2 OR z1 = z2) THEN art = kern.BA_LOET
     verlaufMerken()
     ARRAY_PUSH(gDok.platine.bahnen, NEW kern.Bahn(s1, z1, s2, z2, art))
-    gPlMeldung = IIF(art = kern.BA_LOET, "Lötbahn", "Drahtbrücke") + " gelegt"
+    gPlMeldung = trf$("{0} gelegt", [IIF(art = kern.BA_LOET, tr$("Lötbahn"), tr$("Drahtbrücke"))])
     geaendert()
 END SUB
 
 SUB plTrennen(s AS INTEGER, z AS INTEGER)
     IF gDok.platine.art <> kern.PL_STREIFEN THEN
-        gPlMeldung = "Trennstellen gibt es nur auf Streifenraster"
+        gPlMeldung = tr$("Trennstellen gibt es nur auf Streifenraster")
         RETURN
     END IF
     IF NOT kern.aufPlatine(gDok.platine, s, z) THEN RETURN
     verlaufMerken()
     DIM jetzt AS BOOLEAN : jetzt = kern.trennUmschalten(gDok.platine, s, z)
-    gPlMeldung = IIF(jetzt, "Streifen getrennt", "Trennstelle geschlossen") + " bei " + STR$(s + 1) + "/" + STR$(z + 1)
+    gPlMeldung = trf$("{0} bei {1}/{2}", [IIF(jetzt, tr$("Streifen getrennt"), tr$("Trennstelle geschlossen")), STR$(s + 1), STR$(z + 1)])
     geaendert()
 END SUB
 
@@ -636,7 +636,7 @@ SUB plLoeschen()
             IF plIstGewaehlt(i) THEN ARRAY_REMOVE_AT(gDok.platine.teile, i)
         NEXT
         plMengeSetzen([])
-        gPlMeldung = STR$(LEN(m)) + " Teil(e) von der Platine genommen (Einsetzen setzt sie wieder)"
+        gPlMeldung = trf$("{0} Teil(e) von der Platine genommen (Einsetzen setzt sie wieder)", [STR$(LEN(m))])
         geaendert()
     ELSEIF gPlBahnSel >= 0 AND gPlBahnSel < LEN(gDok.platine.bahnen) THEN
         verlaufMerken()
@@ -687,13 +687,13 @@ END FUNCTION
 SUB plEinsetzen()
     DIM r AS kern.PlatBericht : r = platineBericht()
     IF LEN(r.unplatziert) = 0 THEN
-        gPlMeldung = "Alle Bauteile sind schon auf der Platine"
+        gPlMeldung = tr$("Alle Bauteile sind schon auf der Platine")
         statusAktualisieren()
         RETURN
     END IF
     verlaufMerken()
     DIM n AS INTEGER : n = kern.platineEinsetzen(gDok)
-    gPlMeldung = STR$(n) + " Bauteil(e) eingesetzt" + IIF(gDok.platine.art = kern.PL_STREIFEN, " -- quer zu den Streifen, daneben getrennt", "")
+    gPlMeldung = trf$("{0} Bauteil(e) eingesetzt", [STR$(n)]) + IIF(gDok.platine.art = kern.PL_STREIFEN, " -- " + tr$("quer zu den Streifen, daneben getrennt"), "")
     gPlEingepasst = FALSE
     geaendert()
 END SUB
@@ -702,7 +702,7 @@ END SUB
 ' geht, bleibt Luftlinie -- dann helfen Platz, Verschieben oder eine Hand.
 SUB plVerbinden()
     IF LEN(platineBericht().luft) = 0 THEN
-        gPlMeldung = "Nichts zu verbinden -- keine Luftlinien"
+        gPlMeldung = tr$("Nichts zu verbinden -- keine Luftlinien")
         statusAktualisieren()
         RETURN
     END IF
@@ -711,7 +711,7 @@ SUB plVerbinden()
     DIM offen AS INTEGER
     DIM n AS INTEGER : n = kern.platineVerbinden(gDok, offen)
     IF n > 0 THEN verlaufMerkenStand(stand, idx)
-    gPlMeldung = STR$(n) + " Verbindung(en) gelegt" + IIF(offen > 0, ", " + STR$(offen) + " ohne Weg (Teile auseinanderziehen oder von Hand)", "")
+    gPlMeldung = trf$("{0} Verbindung(en) gelegt", [STR$(n)]) + IIF(offen > 0, ", " + trf$("{0} ohne Weg (Teile auseinanderziehen oder von Hand)", [STR$(offen)]), "")
     geaendert()
 END SUB
 
@@ -736,18 +736,18 @@ END SUB
 FUNCTION plStatus$() AS STRING
     DIM pl AS kern.Platine : pl = gDok.platine
     DIM r AS kern.PlatBericht : r = platineBericht()
-    DIM wz AS STRING : wz = "Auswahl"
-    IF gPlWz = PW_BAHN THEN wz = IIF(pl.art = kern.PL_LOCH, "Bahn (gerade = Lötbahn, Umschalt = Brücke)", "Drahtbrücke")
-    IF gPlWz = PW_TRENNEN THEN wz = "Trennen"
-    DIM t AS STRING : t = "Platine " + STR$(pl.spalten) + " x " + STR$(pl.zeilen) + " " + IIF(pl.art = kern.PL_STREIFEN, "Streifenraster", "Lochraster") + "   " + wz
-    t = t + "   " + STR$(LEN(pl.teile)) + " Teile"
-    IF LEN(r.unplatziert) > 0 THEN t = t + ", " + STR$(LEN(r.unplatziert)) + " fehlen (" + JOIN$(r.unplatziert, ", ") + ")"
-    t = t + "   Luftlinien " + STR$(LEN(r.luft)) + ", Kurzschlüsse " + STR$(r.kurzschluesse)
-    IF LEN(r.fehler) > r.kurzschluesse THEN t = t + ", Hinweise " + STR$(LEN(r.fehler) - r.kurzschluesse)
+    DIM wz AS STRING : wz = tr$("Auswahl")
+    IF gPlWz = PW_BAHN THEN wz = IIF(pl.art = kern.PL_LOCH, tr$("Bahn (gerade = Lötbahn, Umschalt = Brücke)"), tr$("Drahtbrücke"))
+    IF gPlWz = PW_TRENNEN THEN wz = tr$("Trennen")
+    DIM t AS STRING : t = trf$("Platine {0} x {1} {2}", [STR$(pl.spalten), STR$(pl.zeilen), IIF(pl.art = kern.PL_STREIFEN, tr$("Streifenraster"), tr$("Lochraster"))]) + "   " + wz
+    t = t + "   " + trf$("{0} Teile", [STR$(LEN(pl.teile))])
+    IF LEN(r.unplatziert) > 0 THEN t = t + ", " + trf$("{0} fehlen ({1})", [STR$(LEN(r.unplatziert)), JOIN$(r.unplatziert, ", ")])
+    t = t + "   " + trf$("Luftlinien {0}, Kurzschlüsse {1}", [STR$(LEN(r.luft)), STR$(r.kurzschluesse)])
+    IF LEN(r.fehler) > r.kurzschluesse THEN t = t + ", " + trf$("Hinweise {0}", [STR$(LEN(r.fehler) - r.kurzschluesse)])
     DIM gew AS INTEGER : gew = LEN(plAuswahlListe())
-    IF gew > 1 THEN t = t + "   " + STR$(gew) + " Teile gewählt"
+    IF gew > 1 THEN t = t + "   " + trf$("{0} Teile gewählt", [STR$(gew)])
     IF gPlMausDrin AND kern.aufPlatine(pl, gPlHS, gPlHZ) THEN
-        t = t + "   Loch " + STR$(gPlHS + 1) + "/" + STR$(gPlHZ + 1)
+        t = t + "   " + trf$("Loch {0}/{1}", [STR$(gPlHS + 1), STR$(gPlHZ + 1)])
         DIM n AS STRING : n = r.lochNetz$(gPlHS, gPlHZ)
         IF n <> "" THEN t = t + ": " + n
     END IF
@@ -795,23 +795,23 @@ SUB plPruefungZeigen()
     gPlPruefGewaehlt = -1
     DIM i AS INTEGER
     FOR i = 0 TO LEN(r.fehler) - 1
-        ARRAY_PUSH(texte, IIF(r.fehler[i].kurz, "<span foreground='#ff5a5a'><b>Kurzschluss</b></span>   ", "<span foreground='#ffc23d'><b>Hinweis</b></span>   ") + markupSicher$(REPLACE$(r.fehler[i].text, "Kurzschluss: ", "")))
+        ARRAY_PUSH(texte, IIF(r.fehler[i].kurz, "<span foreground='#ff5a5a'><b>" + tr$("Kurzschluss") + "</b></span>   ", "<span foreground='#ffc23d'><b>" + tr$("Hinweis") + "</b></span>   ") + markupSicher$(REPLACE$(r.fehler[i].text, tr$("Kurzschluss: "), "")))
         ARRAY_PUSH(gPlPruefS, r.fehler[i].s)
         ARRAY_PUSH(gPlPruefZ, r.fehler[i].z)
     NEXT
     FOR i = 0 TO LEN(r.luft) - 1
-        ARRAY_PUSH(texte, "<span foreground='#ffe14d'><b>Offen</b></span>   " + markupSicher$(r.luft[i].netz + ": Loch " + STR$(r.luft[i].s1 + 1) + "/" + STR$(r.luft[i].z1 + 1) + " fehlt die Verbindung zu " + STR$(r.luft[i].s2 + 1) + "/" + STR$(r.luft[i].z2 + 1)))
+        ARRAY_PUSH(texte, "<span foreground='#ffe14d'><b>" + tr$("Offen") + "</b></span>   " + markupSicher$(trf$("{0}: Loch {1}/{2} fehlt die Verbindung zu {3}/{4}", [r.luft[i].netz, STR$(r.luft[i].s1 + 1), STR$(r.luft[i].z1 + 1), STR$(r.luft[i].s2 + 1), STR$(r.luft[i].z2 + 1)])))
         ARRAY_PUSH(gPlPruefS, r.luft[i].s1)
         ARRAY_PUSH(gPlPruefZ, r.luft[i].z1)
     NEXT
     DIM kopf AS STRING
     IF LEN(texte) = 0 AND LEN(r.unplatziert) = 0 THEN
-        kopf = "Die Platine stimmt mit dem Schaltplan überein."
+        kopf = tr$("Die Platine stimmt mit dem Schaltplan überein.")
     ELSE
-        kopf = STR$(r.kurzschluesse) + " Kurzschlüsse, " + STR$(LEN(r.luft)) + " offene Verbindungen, " + STR$(LEN(r.fehler) - r.kurzschluesse) + " Hinweise"
-        IF LEN(r.unplatziert) > 0 THEN kopf = kopf + CHR$(10) + "Noch nicht auf der Platine: " + JOIN$(r.unplatziert, ", ")
+        kopf = trf$("{0} Kurzschlüsse, {1} offene Verbindungen, {2} Hinweise", [STR$(r.kurzschluesse), STR$(LEN(r.luft)), STR$(LEN(r.fehler) - r.kurzschluesse)])
+        IF LEN(r.unplatziert) > 0 THEN kopf = kopf + CHR$(10) + trf$("Noch nicht auf der Platine: {0}", [JOIN$(r.unplatziert, ", ")])
     END IF
-    gPlPruefDlg = gtk_dialog_new_with_buttons("Platine prüfen", gFenster, 0, "Schließen", GTK_ANTWORT_OK, NIL)
+    gPlPruefDlg = gtk_dialog_new_with_buttons(tr$("Platine prüfen"), gFenster, 0, tr$("Schließen"), GTK_ANTWORT_OK, NIL)
     DIM vb AS INTEGER : vb = gtk_box_new(GTK_SENKRECHT, 8)
     gtk_container_set_border_width(vb, 12)
     gtk_box_pack_start(vb, etikettNeu(kopf), FALSE, FALSE, 0)

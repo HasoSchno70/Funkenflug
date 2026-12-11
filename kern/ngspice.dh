@@ -43,7 +43,7 @@ END FUNCTION
 
 FUNCTION ngEnde(st AS INTEGER, sofort AS INTEGER, raus AS INTEGER, id AS INTEGER, u AS INTEGER) AS INTEGER
     gNgAus = TRUE
-    ARRAY_PUSH(gNgLog, "stderr ngspice hat sich beendet (Status " + STR$(st) + ")")
+    ARRAY_PUSH(gNgLog, "stderr " + trf$("ngspice hat sich beendet (Status {0})", [STR$(st)]))
     RETURN 0
 END FUNCTION
 
@@ -79,13 +79,13 @@ END FUNCTION
 
 FUNCTION ngspiceBereit(BYREF fehler AS STRING) AS BOOLEAN
     IF gNgAus THEN
-        fehler = "ngspice hat sich beendet und lässt sich in diesem Lauf nicht neu laden -- Funkenflug bitte neu starten."
+        fehler = tr$("ngspice hat sich beendet und lässt sich in diesem Lauf nicht neu laden -- Funkenflug bitte neu starten.")
         RETURN FALSE
     END IF
     IF gNgBereit THEN RETURN TRUE
     DIM pfad AS STRING : pfad = ngspiceSuchen$()
     IF pfad = "" THEN
-        fehler = "ngspice nicht gefunden. Die Bibliothek (ngspice.dll aus 'ngspice-..._dll_64', unter Linux libngspice0) installieren oder ihren Pfad in FUNKENFLUG_NGSPICE eintragen."
+        fehler = tr$("ngspice nicht gefunden. Die Bibliothek (ngspice.dll aus 'ngspice-..._dll_64', unter Linux libngspice0) installieren oder ihren Pfad in FUNKENFLUG_NGSPICE eintragen.")
         RETURN FALSE
     END IF
     SETENV("FUNKENFLUG_NGSPICE", pfad)
@@ -93,7 +93,7 @@ FUNCTION ngspiceBereit(BYREF fehler AS STRING) AS BOOLEAN
     TRY
         DIM r AS INTEGER : r = ngSpice_Init(ngDruck, ngStatus, ngEnde, 0, 0, 0, 0)
     CATCH e
-        fehler = "ngspice ließ sich nicht laden (" + pfad + "): " + e
+        fehler = trf$("ngspice ließ sich nicht laden ({0}): {1}", [pfad, "" + e])
         gNgAus = TRUE
         RETURN FALSE
     END TRY
@@ -138,13 +138,13 @@ FUNCTION ngspiceRechnen(zeilen AS ARRAY OF STRING, BYREF plot AS STRING, BYREF f
     r = ngSpice_Circ(feld)
     gNgSchaltung = TRUE
     IF r <> 0 OR gNgAus THEN
-        fehler = "ngspice nimmt die Schaltung nicht an." + CHR$(10) + ngFehlerText$()
+        fehler = tr$("ngspice nimmt die Schaltung nicht an.") + CHR$(10) + ngFehlerText$()
         RETURN FALSE
     END IF
     r = ngSpice_Command("run")
     plot = TEXT_AUS_ZEIGER$(ngSpice_CurPlot())
     IF r <> 0 OR gNgAus OR plot = "" OR plot = "const" THEN
-        fehler = "ngspice hat nicht gerechnet." + CHR$(10) + ngFehlerText$()
+        fehler = tr$("ngspice hat nicht gerechnet.") + CHR$(10) + ngFehlerText$()
         RETURN FALSE
     END IF
     RETURN TRUE

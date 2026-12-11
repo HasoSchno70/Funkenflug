@@ -1,0 +1,612 @@
+# Funkenflug: englische Oberflaeche. Je Zeile Deutsch, Tabulator, Englisch;
+# eine Zeile ohne Tabulator ist Kommentar. Platzhalter {0}, {1} ... auf beiden
+# Seiten gleich. tests/pruef/funkenflug/sprache.dhtest prueft die Tafel gegen
+# jedes tr$/trf$ im Quelltext.
+
+  Bauteil:	  Part:
+ und 	 and 
+# Stückliste: {0}	# Bill of materials: {0}
+'bis' muss über 'von' liegen.	'to' must be above 'from'.
+'{0}' ist keine Zahl	'{0}' is not a number
+'{0}' ist keine Zahl (mm)	'{0}' is not a number (mm)
+(Blatt {0}/{1})	(Sheet {0}/{1})
+(die ersten {0}, genauer suchen)	(first {0}, refine the search)
+(Lässt sich mit Rückgängig zurücknehmen.)	(Can be reverted with Undo.)
+(nicht gespeichert)	(not saved)
+(ohne Rechteck)	(without rectangle)
+(Simulation ▾ > SPICE-Deck anzeigen zeigt, was ngspice bekam.)	(Simulation ▾ > Show SPICE deck shows what ngspice received.)
+(Windows: ngspice.dll aus dem Paket 'ngspice-NN_dll_64',	(Windows: ngspice.dll from the package 'ngspice-NN_dll_64',
+({0} von {1})	({0} of {1})
+* Hinweise:	* Notes:
+3D	3D
+[{0} Bauteile, {1} Drähte, {2} Labels]	[{0} parts, {1} wires, {2} labels]
+Abbrechen	Cancel
+abgeleitet von {0}	derived from {0}
+Abstand messen: zwei Punkte klicken, fängt an Pins und Drahtenden (M)	Measure distance: click two points, snaps to pins and wire ends (M)
+Abstand {0} mm ({1} mil)   dx {2}  dy {3} mm	Distance {0} mm ({1} mil)   dx {2}  dy {3} mm
+Abzweig vom Bus {0}	Tap from bus {0}
+Abzweig vom Bus {0} ohne Label -- welches Mitglied ist es?	Branch from bus {0} without a label -- which member is it?
+Achtung:	Warning:
+Alle Bauteile sind schon auf der Platine	All parts are already on the board
+Alle ersetzen	Replace all
+Alle neu annotieren ...	Re-annotate all ...
+Alle Referenzen neu vergeben -- Blatt für Blatt, zeilenweise von oben links?	Reassign all references -- sheet by sheet, row by row from the top left?
+alle {0} Stellen namens {1} umbenennen	rename all {0} places named {1}
+Als PDF, SVG oder PNG exportieren ...	Export as PDF, SVG or PNG ...
+Angeregt wird mit dem AC-Anteil der Quellen (Wert z. B. 'AC 1' oder 'SIN(0 1 1k) AC 1'). 1M = 1 MHz.	The excitation is the AC part of the sources (value e.g. 'AC 1' or 'SIN(0 1 1k) AC 1'). 1M = 1 MHz.
+Annotieren, Suchen & Ersetzen, Dokument-Eigenschaften	Annotate, find & replace, document properties
+Arbeitsliste	Work list
+Arbeitspunkt (Spannungen im Schaltplan)	Operating point (voltages in the schematic)
+Arbeitspunkt: {0} Netze	Operating point: {0} nets
+auch in meiner Bibliothek speichern (für andere Projekte)	also save to my library (for other projects)
+auf der Platine steckt noch nichts	nothing is placed on the board yet
+Auf der Platine steckt noch nichts -- erst in der Platinen-Ansicht einsetzen.	Nothing is placed on the board yet -- place parts in the board view first.
+Ausgabe ▾	Output ▾
+Ausrichten braucht mindestens zwei gewählte Bauteile	Aligning needs at least two selected parts
+Auswahl	Select
+Auswahl: {0} Bauteile, {1} Drähte, {2} Labels (ziehen verschiebt, Strg+C kopiert, Entf löscht)	Selection: {0} parts, {1} wires, {2} labels (drag moves, Ctrl+C copies, Del deletes)
+Auswahl: {0} {1} ({2})	Selection: {0} {1} ({2})
+Auswählen, ziehen; Doppelklick bearbeitet (A)	Select, drag; double-click edits (A)
+Autor:	Author:
+Autor: {0}	Author: {0}
+außerhalb	outside
+Bahn	Track
+Bahn (gerade = Lötbahn, Umschalt = Brücke)	Track (straight = solder track, Shift = jumper)
+Bauform	Footprint
+Bauform '{0}' gibt es nicht (AX4, RAD2, TO92-CBE, DIP8, SIL3, HDR2X5, TRIM, TAST6, RELAIS5)	Footprint '{0}' does not exist (AX4, RAD2, TO92-CBE, DIP8, SIL3, HDR2X5, TRIM, TAST6, RELAIS5)
+bauform braucht genau einen Namen (AX4, RAD2, DIP8 ...)	bauform needs exactly one name (AX4, RAD2, DIP8 ...)
+Bauform {0}	Footprint {0}
+Bauform {0} hat kein Bein für {1}	Footprint {0} has no lead for {1}
+Bauteil	Part
+Bauteile	parts
+Bauteile ({0}):	Parts ({0}):
+Bauteile, die noch fehlen, auf die Platine setzen	Place the missing parts on the board
+Bearbeiten ▾	Edit ▾
+Bein {0} bei {1}	Lead {0} at {1}
+Beschreibung	Description
+Beschreibung:	Description:
+Bestellnummer	Order no.
+Bestellnummer:	Order number:
+Bestückungsseite	Component side
+Bibliothek hinzufügen ...	Add library ...
+Bibliothek wählen ...	Choose library ...
+bis (Hz):	to (Hz):
+Blatt löschen ...	Delete sheet ...
+Blatt löschen?	Delete sheet?
+Blatt umbenennen	Rename sheet
+Blatt umbenennen ...	Rename sheet ...
+Blatt {0} enthält (über Ecken) {1}, in dem es selbst steckt -- ein Kreis	Sheet {0} contains (indirectly) {1}, which contains it in turn -- a loop
+Blatt {0} enthält sich selbst als Unterblatt	Sheet {0} contains itself as a sub-sheet
+Blatt ▾	Sheet ▾
+Blatt-Pin ohne hierarchisches Label im Unterblatt -- nicht angeschlossen	Sheet pin without hierarchical label in the sub-sheet -- not connected
+Blatt: {0}	Sheet: {0}
+Blätter anlegen, umbenennen, löschen (Bild auf/ab wechselt)	Add, rename and delete sheets (Page Up/Down switches)
+Bogen	Arc
+bogen braucht x y r w1 w2 (Winkel in Grad)	bogen needs x y r w1 w2 (angles in degrees)
+Bogen: Mitte, dann Anfang (Radius), dann Ende klicken -- im Uhrzeigersinn, Winkel auf 5 Grad.	Arc: click the center, then the start (radius), then the end -- clockwise, angle snapped to 5 degrees.
+Bohrungen	drills
+Bus	Bus
+Bus hängt an {0}	Bus is attached to {0}
+Bus ohne Namen	Bus without a name
+Bus umbenennen	Rename bus
+Bus zeichnen (B): Name wie D[0..7]; ein Draht vom Bus ist ein Abzweig mit Mitglieds-Label	Draw bus (B): name like D[0..7]; a wire from the bus is a tap with a member label
+Bus {0} ist breiter als 256	Bus {0} is wider than 256
+Bus {0}: {1} Mitglieder ({2})	Bus {0}: {1} members ({2})
+Bus-Alias	Bus alias
+Bus-Aliase kennt Funkenflug nicht (weggelassen)	Funkenflug does not support bus aliases (omitted)
+Busname nicht lesbar: {0} (so: D[0..7])	Bus name not readable: {0} (use: D[0..7])
+CSV (*.csv)	CSV (*.csv)
+Das Blatt {0} enthält das aktuelle -- eingesetzt ergäbe es einen Kreis.	The sheet {0} contains the current one -- inserting it would create a loop.
+Das Blatt {0} ist nicht leer.	The sheet {0} is not empty.
+Das gewählte Bauteil steckt noch nicht auf der Platine (Einsetzen)	The selected part is not on the board yet (Place)
+Das ist kein KiCad-Schaltplan (kicad_sch fehlt).	This is not a KiCad schematic (kicad_sch missing).
+Das letzte Blatt lässt sich nicht löschen.	The last sheet cannot be deleted.
+Das Modell aus der aktuellen Platine neu bauen	Rebuild the model from the current board
+Das Symbol braucht einen Namen.	The symbol needs a name.
+Das Symbol braucht einen Präfix (U, IC, X ...).	The symbol needs a prefix (U, IC, X ...).
+Das Symbol braucht mindestens einen Pin.	The symbol needs at least one pin.
+Datei fehlt {0}	File missing: {0}
+Datei nicht gefunden: {0}	File not found: {0}
+Datei ▾	File ▾
+Datei:	File:
+Datum:	Date:
+Dauer (s):	Duration (s):
+Dauer/Schritt ergibt mehr als eine Million Punkte -- den Schritt größer wählen.	Duration/step gives more than a million points -- choose a larger step.
+Deckblatt	Cover page
+Den Namen {0} trägt schon ein anderes Netz.	Another net already has the name {0}.
+Der Bericht ließ sich nicht nach {0} schreiben.	The report could not be written to {0}.
+Der Gerber-Datensatz ließ sich nicht nach {0} schreiben.	The Gerber data set could not be written to {0}.
+der nie gespeichert wurde. Laden?	that was never saved. Load it?
+Der Schaltplan ließ sich nicht nach {0} schreiben.	The schematic could not be written to {0}.
+Die Bibliothek ließ sich nicht nach {0} schreiben.	The library could not be written to {0}.
+Die Datei {0} gibt es nicht mehr.	The file {0} no longer exists.
+Die Datei {0} ließ sich nicht lesen.	The file {0} could not be read.
+Die Einstellung ließ sich nicht nach {0} schreiben.	The setting could not be written to {0}.
+Die letzte gezeichnete Änderung zurücknehmen	Revert the last drawn change
+Die Netzliste ließ sich nicht nach {0} schreiben.	The netlist could not be written to {0}.
+Die Pinliste hat Fehler (siehe oben).	The pin list has errors (see above).
+Die Platine in 3D: ziehen dreht, Mausrad zoomt, auch die Lötseite	The board in 3D: drag rotates, mouse wheel zooms, also the solder side
+Die Platine ließ sich nicht nach {0} schreiben.	The board could not be written to {0}.
+Die Platine stimmt mit dem Schaltplan überein.	The board matches the schematic.
+Die Referenz {0} ist schon vergeben.	The reference {0} is already in use.
+Die Sicherung laden? (Die Datei selbst bleibt unverändert.)	Load the backup? (The file itself stays unchanged.)
+Die Sicherung ließ sich nicht lesen.	The backup could not be read.
+Die Simulation hat nicht geklappt.	The simulation failed.
+Die Simulation ist abgebrochen: {0}	The simulation was aborted: {0}
+Die Sprache wechselt beim nächsten Start von Funkenflug.	The language changes the next time Funkenflug starts.
+Die Stückliste ließ sich nicht nach {0} schreiben.	The bill of materials could not be written to {0}.
+Dieses Blatt steckt nur einmal im Schaltplan	This sheet is used only once in the schematic
+Dokument-Eigenschaften	Document properties
+Dokument-Eigenschaften ...	Document properties ...
+doppelte Referenzen zeigt der ERC	the ERC shows duplicate references
+Draht	Wire
+Draht (Entf löscht ihn, F2: Netz umbenennen)	Wire (Del deletes it, F2: rename net)
+Draht zeichnen (W)	Draw wire (W)
+Draht: Segment {0} von {1} (Entf: Segment, Umschalt+Entf: Draht, F2: Netz umbenennen)	Wire: segment {0} of {1} (Del: segment, Shift+Del: wire, F2: rename net)
+Drahtbrücke	Wire jumper
+Drahtbrücken ({0}):	Wire jumpers ({0}):
+Drucken ...	Print ...
+Eigenes Bauteil/IC anlegen; ist ein eigenes gewählt, es bearbeiten	Create a custom part/IC; if a custom one is selected, edit it
+Eigenschaften	Properties
+Eigenschaften von {0} Bauteilen	Properties of {0} parts
+Ein Blatt namens {0} gibt es nicht.	There is no sheet named {0}.
+Ein Blatt namens {0} gibt es schon.	A sheet named {0} already exists.
+Ein Blattname darf kein / enthalten (er steht vor lokalen Netznamen).	A sheet name must not contain / (it is placed in front of local net names).
+Ein Symbol aus den KiCad-Bibliotheken (.kicad_sym) suchen und einsetzen	Find and place a symbol from the KiCad libraries (.kicad_sym)
+Eine .kicad_sym-Datei aufnehmen (steht danach in kicadbib.txt im Konfigurationsordner)	Add a .kicad_sym file (it is then listed in kicadbib.txt in the configuration folder)
+Eine Drahtbrücke ragt über den Platinenrand	A wire jumper extends beyond the board edge
+Eine Lötbahn ragt über den Platinenrand	A solder trace extends beyond the board edge
+Eingang ohne Treiber	input without a driver
+Einsetzen	Place
+Elektrische Regelprüfung	Electrical rules check
+ERC	ERC
+Ersetzen durch:	Replace with:
+Es gibt eine automatische Sicherung eines Schaltplans,	There is an automatic backup of a schematic
+Es ist ein Unterblatt -- sein Blattsymbol bleibt rot stehen, bis Sie es löschen.	It is a subsheet -- its sheet symbol stays red until you delete it.
+Es lässt sich mit Rückgängig zurückholen.	It can be restored with Undo.
+Exportieren	Export
+Exportieren ...	Export ...
+Fehlende Referenzen vergeben	Assign missing references
+Fehler	Error
+FEHLER	ERROR
+Fehler beim Drucken:	Printing error:
+fehlt	missing
+Firma/Projekt:	Company/project:
+Freie Grafik	Free graphics
+freie Texte und Zeichnungen auf dem Blatt weggelassen	free text and drawings on the sheet omitted
+Frequenzgang	Frequency response
+Frequenzgang ...	Frequency response ...
+Frequenzgang: {0} bis {1}	Frequency response: {0} to {1}
+Funkenflug	Funkenflug
+Funkenflug (*.fkn)	Funkenflug (*.fkn)
+Für die Simulation braucht Funkenflug die ngspice-Bibliothek	For simulation Funkenflug needs the ngspice library
+für die Stückliste	for the bill of materials
+gedreht {0} Grad	rotated {0} degrees
+Gehäuse	Package
+Gehäuse {0} von {1} kennt die Platine nicht (AX4, RAD2, TO92-CBE, DIP8, SIL3 ...)	The board does not know package {0} of {1} (AX4, RAD2, TO92-CBE, DIP8, SIL3 ...)
+Gehäuse:	Package:
+Gerber-Datensatz geschrieben: {0}	Gerber data set written: {0}
+Gerber-ZIP (*.zip)	Gerber ZIP (*.zip)
+Gespeichert: {0}	Saved: {0}
+gibt es schon	already exists
+global -- verbindet gleichnamige Labels auf allen Blättern	global -- connects labels of the same name on all sheets
+Globales Label {0} gibt es nur einmal -- es verbindet nichts	Global label {0} exists only once -- it connects nothing
+Grafik	Graphics
+Grafik-Elemente in Symbolen, die Funkenflug nicht kennt (weggelassen)	Graphic elements in symbols that Funkenflug does not support (omitted)
+Groß/klein beachten	Match case
+Größe ...	Size ...
+Hierarchisches Label {0}: das Blatt {1} ist nirgends als Unterblatt eingesetzt	Hierarchical label {0}: sheet {1} is not used as a sub-sheet anywhere
+Hinweis	Note
+Hinweise {0}	Notes {0}
+Hinweise: {0}	Notes: {0}
+Hinzufügen	Add
+Inhalt	Contents
+Instanz {0}/{1}	Instance {0}/{1}
+kein Masse-Netz (GND) -- die Spannungen haben keinen Bezug	no ground net (GND) -- the voltages have no reference
+Kein Schaltplan {0}	Not a schematic: {0}
+Keine KiCad-Bibliothek gefunden -- KiCad installieren oder mit {0} eine .kicad_sym-Datei wählen	No KiCad library found -- install KiCad or choose a .kicad_sym file with {0}
+keine KiCad-Symbolbibliothek (kicad_symbol_lib fehlt)	not a KiCad symbol library (kicad_symbol_lib missing)
+Keine Quelle mit AC-Anteil (z. B. Wert 'AC 1') -- der Frequenzgang bleibt flach bei null	No source with an AC component (e.g. value 'AC 1') -- the frequency response stays flat at zero
+keine Verstöße	no violations
+Keine Verstöße gefunden.	No violations found.
+Keine Verstöße.	No violations.
+KiCad (*.net)	KiCad (*.net)
+KiCad ...	KiCad ...
+KiCad importiert: {0} Blatt/Blätter, {1} Bauteile -- Speichern legt eine .fkn an	KiCad imported: {0} sheet(s), {1} parts -- Save creates an .fkn file
+KiCad-Bibliotheken lesen ... {0}/{1}	Reading KiCad libraries ... {0}/{1}
+KiCad-Import von {0}:	KiCad import of {0}:
+KiCad-Schaltplan (*.kicad_sch)	KiCad schematic (*.kicad_sch)
+KiCad-Symbolbibliothek (*.kicad_sym)	KiCad symbol library (*.kicad_sym)
+KiCad-Symbolbibliothek wählen	Choose KiCad symbol library
+KiCad-Symbole	KiCad symbols
+Klammern { } passen nicht in {0}	Braces { } do not match in {0}
+Klick misst neu	click measures again
+Kreis	Circle
+kreis braucht x y r (r > 0)	kreis needs x y r (r > 0)
+Kreis: in der Mitte drücken, Radius ziehen.	Circle: press at the center, drag the radius.
+Kurzschluss	Short circuit
+Kurzschluss: 	Short circuit: 
+Kurzschluss: {0} liegen im selben Netz	Short circuit: {0} are on the same net
+Kurzschluss: {0} und {1} ({2} - {3})	Short circuit: {0} and {1} ({2} - {3})
+Label	Label
+Label setzen	Set label
+Label {0} liegt auf der Versorgung {1}	Label {0} is on supply {1}
+Label: {0} (F2 benennt um)	Label: {0} (F2 renames)
+Labels	Labels
+Laden	Load
+liefert	supplies
+Liegt sie schon irgendwo? Dann jetzt auswählen.	Is it already somewhere on your system? Then select it now.
+Linie	Line
+linie braucht Punktpaare: x1 y1 x2 y2 [...]	linie needs point pairs: x1 y1 x2 y2 [...]
+Linie: Punkte klicken (0,5-mm-Raster), Doppelklick oder rechte Taste beendet.	Line: click points (0.5 mm grid), double-click or right button finishes.
+Links ausrichten	Align left
+Linux: Paket libngspice0, macOS: brew install libngspice).	Linux: package libngspice0, macOS: brew install libngspice).
+loch braucht Nummer Spalte Zeile	loch needs number column row
+Loch für Loch: auf Lochraster gerade = Lötbahn, sonst Drahtbrücke; Umschalt = Brücke, rechte Taste beendet (B)	Hole by hole: on perfboard straight = solder track, otherwise wire bridge; Shift = bridge, right button ends (B)
+loch für Pin {0} gibt es schon	loch for pin {0} already exists
+loch für Pin {0}: diesen Pin gibt es nicht	loch for pin {0}: there is no such pin
+Loch {0},{1} ist schon belegt	Hole {0},{1} is already taken
+Loch {0}/{1}	Hole {0}/{1}
+Loch {0}/{1} doppelt belegt: {2} und {3}	Hole {0}/{1} occupied twice: {2} and {3}
+loch: Spalte und Zeile sind ganze Löcher	loch: column and row are whole holes
+Lochraster	Perfboard
+Lochraster/Streifenraster: Bauteile stecken, Bahnen, Trennstellen	Perfboard/stripboard: place parts, tracks, cuts
+Luftlinien verbinden: Streifenraster mit Brücken, Lochraster mit Lötbahnen; nichts, was einen Kurzschluss gäbe (V)	Connect ratsnest lines: stripboard with bridges, perfboard with solder tracks; nothing that would cause a short circuit (V)
+Luftlinien {0}, Kurzschlüsse {1}	Ratsnest lines {0}, short circuits {1}
+Länge {0} Löcher ({1} mm)	Length {0} holes ({1} mm)
+Löschen	Delete
+Löschen: Element anklicken -- seine Zeile verschwindet.	Delete: click an element -- its line disappears.
+Lötbahn	Solder track
+Lötbahnen ({0}):	Solder traces ({0}):
+Lötseite	Solder side
+Markdown (*.md)	Markdown (*.md)
+Maus über die Kurven: Werte ablesen.	Mouse over the curves: read off values.
+Maßstab 1:1	Scale 1:1
+Menge	Qty
+Messen	Measure
+Messen: Anfang klicken (fängt an Pins und Drahtenden)	Measure: click the start (snaps to pins and wire ends)
+mindestens zwei	at least two
+Mit ngspice rechnen: Arbeitspunkt, Zeitverlauf, Frequenzgang	Run ngspice: operating point, transient, frequency response
+Mit Vorsatz: 10m = 10 ms, 10u = 10 µs. VCC gilt für Versorgungen ohne Zahl im Namen; +5V oder 3V3 rechnen mit ihrer Spannung.	With prefix: 10m = 10 ms, 10u = 10 µs. VCC applies to supplies without a number in the name; +5V or 3V3 use their own voltage.
+mit Änderungen, die nicht gespeichert wurden.	with changes that were not saved.
+Mitglied:	Member:
+Modell geschätzt (Wert unbekannt)	Model estimated (value unknown)
+nach } darf nichts folgen: {0}	nothing may follow }: {0}
+Name (z. B. D[0..7], A[15:0], I2C{SDA SCL}):	Name (e.g. D[0..7], A[15:0], I2C{SDA SCL}):
+Name des Unterblatts:	Subsheet name:
+Name:	Name:
+negative Versorgung ohne Spannung im Namen, gerechnet mit {0}	negative supply without a voltage in its name, calculated with {0}
+Netz	Net
+Netz hat mehrere Labels: {0}	Net has several labels: {0}
+Netz umbenennen	Rename net
+Netz {0}: Ausgang treibt gegen eine Versorgung	Net {0}: output drives against a supply
+Netz {0}: Eingang ohne Treiber	Net {0}: input without a driver
+Netz {0}: mehrere Versorgungsausgänge	Net {0}: several power outputs
+Netz {0}: Versorgungseingang ohne Versorgung	Net {0}: power input without a supply
+Netz {0}: {1} Ausgänge treiben gegeneinander	Net {0}: {1} outputs drive against each other
+Netz-Label setzen (L)	Place net label (L)
+Netz: offen (Draht ohne Pin)	Net: open (wire without a pin)
+Netz: {0}{1} ({2} Pin)	Net: {0}{1} ({2} pin)
+Netz: {0}{1} ({2} Pins)	Net: {0}{1} ({2} pins)
+Netze	Nets
+Netze zusammenführen?	Merge nets?
+Netzliste	Netlist
+Netzliste exportieren	Export netlist
+Netzliste exportieren ...	Export netlist ...
+Netzname:	Net name:
+Neu annotieren	Re-annotate
+Neu laden	Reload
+Neu vergeben	Reassign
+Neuer Bus	New bus
+Neuer Name ({0} Stelle):	New name ({0} place):
+Neuer Name ({0} Stellen):	New name ({0} places):
+Neuer Name:	New name:
+Neues Blatt	New sheet
+Neues Symbol	New symbol
+ngspice fehlt	ngspice missing
+ngspice hat keine Werte geliefert.	ngspice returned no values.
+ngspice hat nicht gerechnet.	ngspice did not run the simulation.
+ngspice hat sich beendet (Status {0})	ngspice has exited (status {0})
+ngspice hat sich beendet und lässt sich in diesem Lauf nicht neu laden -- Funkenflug bitte neu starten.	ngspice has exited and cannot be reloaded in this session -- please restart Funkenflug.
+ngspice ist nicht zu Ende gekommen.	ngspice did not finish.
+ngspice ließ sich nicht laden ({0}): {1}	ngspice could not be loaded ({0}): {1}
+ngspice nicht gefunden. Die Bibliothek (ngspice.dll aus 'ngspice-..._dll_64', unter Linux libngspice0) installieren oder ihren Pfad in FUNKENFLUG_NGSPICE eintragen.	ngspice not found. Install the library (ngspice.dll from 'ngspice-..._dll_64', on Linux libngspice0) or enter its path in FUNKENFLUG_NGSPICE.
+ngspice nimmt die Schaltung nicht an.	ngspice does not accept the circuit.
+ngspice-Bibliothek wählen	Choose ngspice library
+nicht auf der Platine: {0}	not on the board: {0}
+Nicht aufgenommen: {0}	Not added: {0}
+nicht gefunden	not found
+Nicht verbunden	Not connected
+Nicht-verbunden-Marker weggelassen (der ERC meldet diese Pins als offen)	No-connect markers omitted (the ERC reports these pins as open)
+nichts zu tun	nothing to do
+Nichts zu verbinden -- keine Luftlinien	Nothing to connect -- no ratsnest lines
+noch nicht auf der Platine	not on the board yet
+Noch nicht auf der Platine: {0}	Not on the board yet: {0}
+Nächste Instanz (I)	Next instance (I)
+Oben ausrichten	Align top
+Oberfläche auf Deutsch	Interface in German
+Oberfläche auf Englisch	Interface in English
+Offen	Open
+Offenes Drahtende	Open wire end
+ohne Namen	untitled
+ohne Referenz	no reference
+ohne Simulationsmodell, weggelassen	no simulation model, omitted
+ohne Wert, 0 V	no value, 0 V
+OK	OK
+OPV ideal gerechnet	Op-amp calculated as ideal
+OPV ohne Versorgung, Grenzen +-15 V	Op-amp without supply, limits +-15 V
+PDF (*.pdf)	PDF (*.pdf)
+PDF/SVG/PNG, Drucken, Stückliste, Netzliste	PDF/SVG/PNG, print, bill of materials, netlist
+Pin	Pin
+pin braucht Nummer Name x y Seite [Typ] [Länge]	pin needs number name x y side [type] [length]
+Pin {0} hat kein loch (eigene Bauform: jeder Pin eins)	Pin {0} has no loch (custom footprint: one per pin)
+Pin {0} ist als nicht anzuschließen markiert, aber verbunden	Pin {0} is marked as not to be connected, but is connected
+Pin {0} ist nicht verbunden	Pin {0} is not connected
+Pin {0}.{1} liegt auf einem Bus -- ein Bus verbindet nichts, Draht mit Label nehmen	Pin {0}.{1} is on a bus -- a bus connects nothing, use a wire with a label
+pin {0}: der Punkt liegt nicht auf dem 1-mm-Raster -- so ließe er sich nicht anschließen	pin {0}: the point is not on the 1 mm grid -- it could not be connected that way
+Pin-Nummer {0} gibt es schon (Zeile {1})	Pin number {0} already exists (line {1})
+Pin: Anschlusspunkt klicken (1-mm-Raster); er steht von der Grafik weg nach außen.	Pin: click the connection point (1 mm grid); it points away from the graphic, outwards.
+pin: Länge '{0}' ist keine Zahl (mm)	pin: length '{0}' is not a number (mm)
+pin: x und y müssen Zahlen sein (mm)	pin: x and y must be numbers (mm)
+Pinliste -- eine Zeile je Pin: Nummer Name Seite Typ; dazu freie Grafik	Pin list -- one line per pin: number, name, side, type; plus free graphics
+Platine	Board
+Platine als Gerber (ZIP)	Board as Gerber (ZIP)
+Platine als Gerber (ZIP) für den Fertiger ...	Board as Gerber (ZIP) for the manufacturer ...
+Platine als PDF	Board as PDF
+Platine als PDF (1:1) ...	Board as PDF (1:1) ...
+Platine drucken (1:1) ...	Print board (1:1) ...
+Platine in 3D	Board in 3D
+Platine prüfen	Check board
+Platine {0} x {1} Löcher, {2} -- Spalte/Zeile ab 1, von oben links auf der Bestückungsseite	Board {0} x {1} holes, {2} -- column/row from 1, from top left on the component side
+Platine {0} x {1} {2}	Board {0} x {1} {2}
+Platine: noch nicht angelegt	Board: not created yet
+Platine: {0} x {1} {2}, {3}	Board: {0} x {1} {2}, {3}
+Platinengröße	Board size
+PNG, 150 dpi (*.png)	PNG, 150 dpi (*.png)
+Port fehlt {0}	Port missing: {0}
+Poti mit dem Schleifer in der Mitte	Pot with the wiper in the middle
+Poti-Wert nicht lesbar, 10 kOhm	Pot value not readable, 10 kOhm
+Projektbericht (PDF)	Project report (PDF)
+Projektbericht (PDF) ...	Project report (PDF) ...
+Präfix:	Prefix:
+Prüfung: stimmt mit dem Schaltplan überein	Check: matches the schematic
+Prüfung: {0} offene Verbindungen, {1} Kurzschlüsse, {2} Bauteile fehlen	Check: {0} open connections, {1} short circuits, {2} parts missing
+Punkte je Dekade:	Points per decade:
+Quelle	Source
+Quelle: {0}	Source: {0}
+quer zu den Streifen, daneben getrennt	across the strips, cut next to them
+Rechteck	Rectangle
+rechteck braucht x1 y1 x2 y2	rechteck needs x1 y1 x2 y2
+Rechteck: aufziehen.	Rectangle: drag it out.
+Rechts ausrichten	Align right
+Rechts ein Netz anhaken.	Tick a net on the right.
+Referenz	Reference
+Referenz {0} ist doppelt vergeben	Reference {0} is assigned twice
+Referenz:	Reference:
+Referenzen	References
+Referenzen: nichts zu tun	References: nothing to do
+Regler ideal (2 V Abfall, Eingang ohne Last)	Regulator ideal (2 V dropout, input without load)
+Relais unbestromt (Ruhekontakt zu), Spule 400 Ohm	Relay de-energized (normally closed contact), coil 400 ohm
+Rev. {0}	Rev. {0}
+Revision:	Revision:
+Rückgängig	Undo
+Rückgängig (Strg+Z)	Undo (Ctrl+Z)
+Schalter/Taster offen (Wert 'zu' schließt ihn)	Switch/button open (value 'closed' closes it)
+Schaltplan	Schematic
+Schaltplan exportieren	Export schematic
+Schaltpläne (*.fkn, *.kicad_sch)	Schematics (*.fkn, *.kicad_sch)
+Schaltung	Circuit
+Schließen	Close
+Schritt (s):	Step (s):
+Schräg	Oblique
+Seite {0}	Page {0}
+Seite {0} von {1}	Page {0} of {1}
+Senkrecht verteilen	Distribute vertically
+Sicherung gefunden	Backup found
+Sicherung geladen -- Speichern übernimmt sie in die Datei	Backup loaded -- Save writes it to the file
+Sicherung laden	Load backup
+Simulation läuft ...	Simulation running ...
+Simulation ▾	Simulation ▾
+Simulation: Arbeitspunkt	Simulation: Operating point
+Simulation: Frequenzgang	Simulation: Frequency response
+Simulation: Zeitverlauf	Simulation: Transient
+sonst der Dateiname	otherwise the file name
+Spalten (Löcher):	Columns (holes):
+Spalten und Zeilen müssen ganze Zahlen zwischen 3 und 300 sein.	Columns and rows must be whole numbers between 3 and 300.
+Spalten:	Columns:
+Spannung	Voltage
+Spannungen ausblenden	Hide voltages
+Speichern	Save
+Speichern nach {0} ist fehlgeschlagen.	Saving to {0} failed.
+Speichern unter ...	Save as ...
+Speichern unter, zuletzt geöffnete Dateien	Save as, recently opened files
+SPICE (*.cir, *.sp)	SPICE (*.cir, *.sp)
+SPICE-Deck (Arbeitspunkt)	SPICE deck (operating point)
+SPICE-Deck anzeigen ...	Show SPICE deck ...
+steckt in einer Trennstelle	sits in a track cut
+steht nicht in lib_symbols -- Platzhalter	not in lib_symbols -- placeholder used
+Steht schon so	Already like that
+stimmt mit dem Schaltplan überein	matches the schematic
+Streifen an einem Loch trennen bzw. wieder schließen (T)	Cut a strip at a hole or close it again (T)
+Streifen getrennt	Strip cut
+Streifenraster	Stripboard
+Stückliste	Bill of materials
+Stückliste ...	Bill of materials ...
+Stückliste exportieren	Export bill of materials
+Suchbegriff eingeben	Enter a search term
+Suchen & Ersetzen	Find & Replace
+Suchen & Ersetzen ... (Strg+F)	Find & Replace ... (Ctrl+F)
+Suchen:	Find:
+Suchen: Name, Beschreibung, Stichworte (74hc00, regler 5v, Device:R ...)	Search: name, description, keywords (74hc00, regulator 5v, Device:R ...)
+SVG (*.svg)	SVG (*.svg)
+Symbol ...	Symbol ...
+Symbol bearbeiten	Edit symbol
+Symbol fehlt {0}	Symbol missing: {0}
+Symbol {0} fehlt ({1})	Symbol {0} missing ({1})
+Symbol:	Symbol:
+Teil ziehen, R dreht, Entf nimmt es herunter; Bahn anklicken + Entf löscht sie (A)	Drag a part, R rotates, Del removes it from the board; click a track + Del deletes it (A)
+Text	Text
+Text (*.txt)	Text (*.txt)
+text braucht x y und den Inhalt	text needs x y and the content
+Text im Symbol	Text in the symbol
+Text:	Text:
+Text: Stelle klicken, Inhalt eingeben (~{RESET} wird überstrichen).	Text: click a spot, enter the content (~{RESET} is overlined).
+text: x und y müssen Zahlen sein (mm)	text: x and y must be numbers (mm)
+Titel:	Title:
+Trennen	Cut
+Trennstelle geschlossen	Cut closed
+Trennstellen ({0}):	Track cuts ({0}):
+Trennstellen gibt es nur auf Streifenraster	Cuts exist only on stripboard
+Umbenennen verbindet beide Netze elektrisch.	Renaming connects both nets electrically.
+unbekannte Seite '{0}' (links, rechts, oben, unten)	unknown side '{0}' (links, rechts, oben, unten)
+unbekannter Typ '{0}' (passiv, ein, aus, bidir, vin, vout, nc)	unknown type '{0}' (passiv, ein, aus, bidir, vin, vout, nc)
+Unten ausrichten	Align bottom
+Unterblatt einsetzen	Insert subsheet
+Unterblatt einsetzen ...	Insert subsheet ...
+Unterblatt enthält sich selbst -- übersprungen	Sub-sheet contains itself -- skipped
+Unterblatt fehlt	Sub-sheet missing
+Unterblatt fehlt -- das Blatt wurde gelöscht (Blattsymbol {0})	Sub-sheet missing -- the sheet was deleted (sheet symbol {0})
+Unterblatt ist kein KiCad-Schaltplan	Sub-sheet is not a KiCad schematic
+Unterblatt-Datei nicht gefunden	Sub-sheet file not found
+VCC/VDD (V):	VCC/VDD (V):
+VERALTET	OUTDATED
+VERALTET: der Schaltplan wurde geändert -- neu rechnen.	OUTDATED: the schematic was changed -- recalculate.
+Verbinden	Connect
+VERKLEINERT auf {0} % -- nicht 1:1!	REDUCED to {0} % -- not 1:1!
+Verschieben	Move
+Verschieben: Element anfassen und ziehen (0,5-mm-Raster, Pins 1 mm).	Move: grab an element and drag it (0.5 mm grid, pins 1 mm).
+verschieden -- bleibt, wenn leer	different -- stays if empty
+Versorgung kommt aus der Schaltung (keine eigene Quelle)	Supply comes from the circuit (no source of its own)
+Versorgung ohne Spannung im Namen, gerechnet mit {0}	supply without a voltage in its name, calculated with {0}
+Versorgungssymbol {0} ist nirgends angeschlossen	Power symbol {0} is not connected anywhere
+Versteckte Versorgung	Hidden power pins
+versteckte Versorgung {0} -- verbindet über den Namen	hidden power pins {0} -- connect by name
+versteckte Versorgungs-Pins (z. B. VCC/GND von Logik-ICs) hängen wie in KiCad am gleichnamigen Netz	hidden power pins (e.g. VCC/GND of logic ICs) are connected to the net of the same name, as in KiCad
+Verteilen braucht mindestens drei gewählte Bauteile	Distributing needs at least three selected parts
+von (Hz):	from (Hz):
+Von oben	Top
+von oben gesehen -- blau = Drahtbrücken, Quadrat = Pin 1	seen from above -- blue = wire jumpers, square = pin 1
+von unten gesehen -- links und rechts vertauscht; rote Kreuze = Streifen trennen, Punkte = Brücken-Enden	seen from below -- left and right swapped; red crosses = cut strips, dots = jumper ends
+Von unten, links/rechts gespiegelt wie die Lötseite im Ausdruck	From below, mirrored left/right like the solder side in the printout
+Vorhandenes Blatt einsetzen	Insert existing sheet
+Vorhandenes Blatt erneut einsetzen ...	Insert existing sheet again ...
+Waagrecht verteilen	Distribute horizontally
+Warnung	Warning
+Was schon auf einer Platine oder Liste steht, passt danach nicht mehr.	Anything already on a board or in a list will no longer match.
+Welches Blatt (noch eine Instanz):	Which sheet (another instance):
+Wert	Value
+Wert als {0} V gelesen	value read as {0} V
+Wert nicht lesbar, 0 V	value not readable, 0 V
+Wert:	Value:
+Werte	Values
+Wiederholen (Strg+Y)	Redo (Ctrl+Y)
+Wählen	Choose
+X {0} mm   Y {1} mm	X {0} mm   Y {1} mm
+z. B. 0805, DIP-8, TO-92	e.g. 0805, DIP-8, TO-92
+Zeichnen: ein Werkzeug wählen -- jeder Strich wird eine Zeile in der Liste.	Drawing: pick a tool -- every stroke becomes a line in the list.
+Zeile {0}: {1}	Line {0}: {1}
+Zeilen (Löcher):	Rows (holes):
+Zeitverlauf	Transient
+Zeitverlauf ...	Transient ...
+Zeitverlauf: {0} Zeitpunkte bis {1}	Transient: {0} time points up to {1}
+Zoom {0}%	Zoom {0}%
+Zu alt: erst KiCad 6 schreibt Schaltpläne als .kicad_sch.	Too old: only KiCad 6 and later write schematics as .kicad_sch.
+zu viele Angaben (Nummer Name Seite Typ)	too many values (number name side type)
+Zu {0} gibt es eine automatische Sicherung	There is an automatic backup of {0}
+Zum Elternblatt	Go to parent sheet
+Zusammenführen	Merge
+Zusammenhängende Busse heißen verschieden: {0} und {1}	Connected buses have different names: {0} and {1}
+Zyklus {0}	Cycle {0}
+{0}  (eigen)	{0}  (custom)
+{0} '{1}' ist keine Zahl (Beispiele: 10m, 4k7, 1M, 2.2u).	{0} '{1}' is not a number (examples: 10m, 4k7, 1M, 2.2u).
+{0} -- Platine	{0} -- Board
+{0} aufgenommen: {1} Symbole	{0} added: {1} symbols
+{0} Bauteil(e) eingesetzt	{0} part(s) placed
+{0} Bauteile in {1} Positionen	{0} parts in {1} line items
+{0} Bauteile in {1} Positionen (ohne Versorgungssymbole)	{0} parts in {1} lines (without power symbols)
+{0} Bauteile in {1} Positionen, {2} Netze	{0} parts in {1} line items, {2} nets
+{0} Bauteile, {1} Flächen -- ziehen dreht, Mausrad zoomt.	{0} parts, {1} faces -- drag to rotate, mouse wheel to zoom.
+{0} bei {1}/{2}	{0} at {1}/{2}
+{0} Bibliothek, {1} Symbole -- {2} Treffer	{0} library, {1} symbols -- {2} matches
+{0} Bibliotheken, {1} Symbole -- {2} Treffer	{0} libraries, {1} symbols -- {2} matches
+{0} Blatt:  {1}	{0} sheet:  {1}
+{0} Blätter:  {1}	{0} sheets:  {1}
+{0} eingesetzt -- Referenzen der neuen Instanz vergibt Bearbeiten > Fehlende Referenzen	{0} inserted -- Edit > Missing references assigns the references of the new instance
+{0} fehlen ({1})	{0} missing ({1})
+{0} Fehler, {1} Warnungen	{0} errors, {1} warnings
+{0} Fehler, {1} Warnungen -- eine Zeile anklicken springt hin.	{0} errors, {1} warnings -- click a row to jump there.
+{0} Feld(er) ersetzt	{0} field(s) replaced
+{0} frei gesetzt	{0} placed freely
+{0} gehört nicht zum Bus {1}	{0} does not belong to bus {1}
+{0} gelegt	{0} placed
+{0} Grafik-Elemente	{0} graphic elements
+{0} ist schon dabei	{0} is already in the list
+{0} Kurzschluss/Kurzschlüsse auf der Platine	{0} short circuit(s) on the board
+{0} Kurzschlüsse, {1} offene Verbindungen, {2} Hinweise	{0} short circuits, {1} open connections, {2} notes
+{0} liefert {1}	{0} supplies {1}
+{0} liegt außerhalb der Platine	{0} is outside the board
+{0} Luftlinie(n) noch offen -- diese Verbindungen fehlen auf der Platine	{0} ratsnest line(s) still open -- these connections are missing on the board
+{0} muss größer als null sein.	{0} must be greater than zero.
+{0} offene Verbindungen, {1} Kurzschlüsse, {2} Teile fehlen	{0} open connections, {1} short circuits, {2} parts missing
+{0} ohne Referenz	{0} has no reference
+{0} ohne Weg (Teile auseinanderziehen oder von Hand)	{0} without a route (move parts apart or route by hand)
+{0} Pins	{0} pins
+{0} Pins: {1} links, {2} rechts, {3} oben, {4} unten	{0} pins: {1} left, {2} right, {3} top, {4} bottom
+{0} Referenz(en) ergänzt	{0} reference(s) added
+{0} Referenz(en) neu vergeben	{0} reference(s) reassigned
+{0} steckt in einer Trennstelle -- dort ist kein Kupfer	{0} sits in a track cut -- there is no copper there
+{0} steht nicht mehr in {1}.kicad_sym (Datei geändert?)	{0} is no longer in {1}.kicad_sym (file changed?)
+{0} Teil(e) entfernt, die es im Schaltplan nicht mehr gibt	{0} part(s) removed that no longer exist in the schematic
+{0} Teil(e) von der Platine genommen (Einsetzen setzt sie wieder)	{0} part(s) taken off the board (Place puts them back)
+{0} Teile	{0} parts
+{0} Teile gewählt	{0} parts selected
+{0} Treffer -- eine Zeile anklicken springt hin	{0} matches -- click a row to jump there
+{0} Verbindung(en) gelegt	{0} connection(s) made
+{0} von {1}	{0} from {1}
+{0} x {1} mm, {2} Bohrungen, {3} Dateien (Kupfer, Lötstopp, Bestückungsdruck, Umriss, Bohrungen).	{0} x {1} mm, {2} drills, {3} files (copper, solder mask, silkscreen, outline, drills).
+{0}: Loch {1}/{2} fehlt die Verbindung zu {3}/{4}	{0}: hole {1}/{2} is not connected to {3}/{4}
+{0}: Pin {1} und {2} sind kurzgeschlossen	{0}: pins {1} and {2} are shorted
+Öffnen	Open
+Übernehmen	Apply
+Übersicht	Overview
+
+# aus Variablen: Namen eingebauter Symbole -- im Kern Schluessel (Dateien,
+# Exporte), angezeigt ueber symName$/tr$(name)
+Unterblatt	Sub-sheet
+Batterie	Battery
+Kondensator	Capacitor
+Elko	Electrolytic capacitor
+Diode	Diode
+Schottky-Diode	Schottky diode
+Z-Diode	Zener diode
+Sicherung	Fuse
+Masse	Ground
+Relais	Relay
+Spule	Inductor
+LED	LED
+Operationsverstaerker	Operational amplifier
+N-MOSFET	N-MOSFET
+NPN-Transistor	NPN transistor
+P-MOSFET	P-MOSFET
+PNP-Transistor	PNP transistor
+Widerstand	Resistor
+Spannungsregler	Voltage regulator
+Potentiometer	Potentiometer
+Schalter	Switch
+Taster	Push button
+Spannungsquelle	Voltage source
+Versorgung	Power supply
+Signalquelle	Signal source
+Quarz	Crystal
+Timer 555	Timer 555
+4x NAND (7400)	4x NAND (7400)
+6x NOT (7404)	6x NOT (7404)
+4x AND (7408)	4x AND (7408)
+4x OR (7432)	4x OR (7432)
+4x XOR (7486)	4x XOR (7486)
+Stecker 1x2	Connector 1x2
+Stecker 1x3	Connector 1x3
+Stecker 1x4	Connector 1x4
+Stecker 1x6	Connector 1x6
+Stecker 1x8	Connector 1x8
+Stecker 2x5	Connector 2x5

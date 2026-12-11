@@ -115,7 +115,7 @@ SUB blattSymboleAktualisieren(dok AS Dokument)
             IF ki < 0 THEN
                 IF NOT b.sym.fehlt THEN
                     b.sym = symbolPlatzhalter(b.symbolRef)
-                    b.sym.name = "Unterblatt fehlt"
+                    b.sym.name = tr$("Unterblatt fehlt")
                     b.sym.blattSymbol = TRUE
                 END IF
             ELSE
@@ -465,13 +465,13 @@ SUB ercHierarchie(dok AS Dokument, BYREF fehler AS ARRAY OF Verstoss, BYREF warn
             IF NOT istBlattVerweis(b.symbolRef) THEN CONTINUE
             DIM ki AS INTEGER : ki = kindIndex(dok, b)
             IF ki < 0 THEN
-                ARRAY_PUSH(fehler, NEW Verstoss(ERC_FEHLER, "Unterblatt fehlt -- das Blatt wurde gelöscht (Blattsymbol " + b.referenz + ")", bi, b.lage.pos.x, b.lage.pos.y))
+                ARRAY_PUSH(fehler, NEW Verstoss(ERC_FEHLER, trf$("Unterblatt fehlt -- das Blatt wurde gelöscht (Blattsymbol {0})", [b.referenz]), bi, b.lage.pos.x, b.lage.pos.y))
                 CONTINUE
             END IF
             DIM k AS STRING : k = STR$(ki)
             MAPPUT(wie, k, MAPGETOR(wie, k, 0) + 1)
-            IF ki = bi THEN ARRAY_PUSH(fehler, NEW Verstoss(ERC_FEHLER, "Blatt " + dok.blaetter[bi].name + " enthält sich selbst als Unterblatt", bi, b.lage.pos.x, b.lage.pos.y))
-            IF ki <> bi AND blattEnthaelt(dok, ki, bi) THEN ARRAY_PUSH(fehler, NEW Verstoss(ERC_FEHLER, "Blatt " + dok.blaetter[ki].name + " enthält (über Ecken) " + dok.blaetter[bi].name + ", in dem es selbst steckt -- ein Kreis", bi, b.lage.pos.x, b.lage.pos.y))
+            IF ki = bi THEN ARRAY_PUSH(fehler, NEW Verstoss(ERC_FEHLER, trf$("Blatt {0} enthält sich selbst als Unterblatt", [dok.blaetter[bi].name]), bi, b.lage.pos.x, b.lage.pos.y))
+            IF ki <> bi AND blattEnthaelt(dok, ki, bi) THEN ARRAY_PUSH(fehler, NEW Verstoss(ERC_FEHLER, trf$("Blatt {0} enthält (über Ecken) {1}, in dem es selbst steckt -- ein Kreis", [dok.blaetter[ki].name, dok.blaetter[bi].name]), bi, b.lage.pos.x, b.lage.pos.y))
         NEXT
     NEXT
     ' hierarchische Labels auf einem Wurzelblatt verbinden nichts
@@ -479,7 +479,7 @@ SUB ercHierarchie(dok AS Dokument, BYREF fehler AS ARRAY OF Verstoss, BYREF warn
         IF elternVon(dok, bi) >= 0 THEN CONTINUE
         FOR i = 0 TO LEN(dok.blaetter[bi].labels) - 1
             DIM la AS Label : la = dok.blaetter[bi].labels[i]
-            IF la.art = LA_HIER THEN ARRAY_PUSH(warnungen, NEW Verstoss(ERC_WARNUNG, "Hierarchisches Label " + la.text + ": das Blatt " + dok.blaetter[bi].name + " ist nirgends als Unterblatt eingesetzt", bi, la.anker.x, la.anker.y))
+            IF la.art = LA_HIER THEN ARRAY_PUSH(warnungen, NEW Verstoss(ERC_WARNUNG, trf$("Hierarchisches Label {0}: das Blatt {1} ist nirgends als Unterblatt eingesetzt", [la.text, dok.blaetter[bi].name]), bi, la.anker.x, la.anker.y))
         NEXT
     NEXT
 END SUB

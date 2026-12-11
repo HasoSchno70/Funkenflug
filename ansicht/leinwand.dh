@@ -294,7 +294,7 @@ FUNCTION lwZeichnen(w AS INTEGER, cr AS INTEGER, daten AS INTEGER) AS BOOLEAN
         bauteilZeichnen(cr, geist, TRUE, FALSE)
     END IF
     IF gWerkzeug = WZ_LABEL AND gMausDrin THEN
-        labelZeichnen(cr, sx(gMausWX), sy(gMausWY), "Label", C_GEIST, IIF(gLabelGlobal, kern.LA_GLOBAL, kern.LA_LOKAL), gLabelDreh)
+        labelZeichnen(cr, sx(gMausWX), sy(gMausWY), tr$("Label"), C_GEIST, IIF(gLabelGlobal, kern.LA_GLOBAL, kern.LA_LOKAL), gLabelDreh)
     END IF
     ' Fang-Markierung
     IF gMausDrin AND (gWerkzeug = WZ_DRAHT OR gWerkzeug = WZ_LABEL OR gWerkzeug = WZ_BUS) THEN
@@ -530,9 +530,9 @@ FUNCTION hoverText$() AS STRING
     IF NOT gHoverAktiv THEN RETURN ""
     DIM n AS kern.Netze : n = aktuelleNetze()
     DIM i AS INTEGER : i = n.netzAn(gHoverX, gHoverY)
-    IF i < 0 THEN RETURN "Netz: offen (Draht ohne Pin)"
+    IF i < 0 THEN RETURN tr$("Netz: offen (Draht ohne Pin)")
     DIM e AS INTEGER : e = n.liste[i].echtePins()
-    RETURN "Netz: " + n.liste[i].name + simSpannungText$(n.liste[i].name) + " (" + STR$(e) + IIF(e = 1, " Pin)", " Pins)")
+    RETURN IIF(e = 1, trf$("Netz: {0}{1} ({2} Pin)", [n.liste[i].name, simSpannungText$(n.liste[i].name), STR$(e)]), trf$("Netz: {0}{1} ({2} Pins)", [n.liste[i].name, simSpannungText$(n.liste[i].name), STR$(e)]))
 END FUNCTION
 
 ' Einen Blattpunkt in die Mitte der Flaeche holen.
@@ -713,7 +713,7 @@ SUB bauteilZeichnen(cr AS INTEGER, b AS kern.Bauteil, geist AS BOOLEAN, gewaehlt
         IF gewaehlt THEN tf = C_AUSWAHL
         IF b.sym.fehlt THEN
             lwText(cr, sx(mitte.x), sy(mitte.y), "?", C_ERC_FEHLER, TRUE)
-            lwText(cr, sx(mitte.x), sy(mitte.y) - 200 * vZoom - 12, b.sym.name, C_ERC_FEHLER, TRUE)
+            lwText(cr, sx(mitte.x), sy(mitte.y) - 200 * vZoom - 12, tr$(b.sym.name), C_ERC_FEHLER, TRUE)
         END IF
         DIM tx AS FLOAT, ty AS FLOAT, ta AS INTEGER
         IF textOrt(b, 0, tx, ty, ta) THEN lwTextAus(cr, tx, ty, anzeigeRef$(b), IIF(gTextZug AND gTextZugTeil = b AND gTextZugWelche = 0, C_AUSWAHL, tf), ta, gSchrift)

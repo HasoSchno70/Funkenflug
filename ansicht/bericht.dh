@@ -91,12 +91,12 @@ END SUB
 FUNCTION ercZeilen() AS ARRAY OF STRING
     DIM v AS ARRAY OF kern.Verstoss : v = kern.ercPruefenDok(gDok)
     DIM r AS ARRAY OF STRING : r = []
-    IF LEN(v) = 0 THEN ARRAY_PUSH(r, "Keine Verstöße.")
+    IF LEN(v) = 0 THEN ARRAY_PUSH(r, tr$("Keine Verstöße."))
     DIM i AS INTEGER
     FOR i = 0 TO LEN(v) - 1
         DIM wo AS STRING : wo = ""
         IF LEN(gDok.blaetter) > 1 AND v[i].blatt >= 0 AND v[i].blatt < LEN(gDok.blaetter) THEN wo = "[" + gDok.blaetter[v[i].blatt].name + "] "
-        ARRAY_PUSH(r, IIF(v[i].schwere = kern.ERC_FEHLER, "FEHLER   ", "Warnung  ") + wo + v[i].text)
+        ARRAY_PUSH(r, IIF(v[i].schwere = kern.ERC_FEHLER, PADR$(tr$("FEHLER"), 9), PADR$(tr$("Warnung"), 9)) + wo + v[i].text)
     NEXT
     RETURN r
 END FUNCTION
@@ -105,25 +105,25 @@ FUNCTION berichtPlan() AS ARRAY OF BerichtSeite
     DIM plan AS ARRAY OF BerichtSeite : plan = []
     DIM s AS BerichtSeite : s = NEW BerichtSeite()
     s.art = "deck"
-    s.abschnitt = "Deckblatt"
+    s.abschnitt = tr$("Deckblatt")
     ARRAY_PUSH(plan, s)
     DIM i AS INTEGER
     FOR i = 0 TO LEN(gDok.blaetter) - 1
         DIM b AS BerichtSeite : b = NEW BerichtSeite()
         b.art = "blatt"
         b.nr = i
-        b.abschnitt = "Schaltplan"
+        b.abschnitt = tr$("Schaltplan")
         ARRAY_PUSH(plan, b)
     NEXT
-    brTextAbschnitt(plan, "Stückliste", brZeilen(kern.stuecklisteTextSp$(gDok, bomSpaltenAktuell())))
-    brTextAbschnitt(plan, "Netzliste", brZeilen(kern.netzlisteTextDok$(gDok)))
-    brTextAbschnitt(plan, "Elektrische Regelprüfung", ercZeilen())
+    brTextAbschnitt(plan, tr$("Stückliste"), brZeilen(kern.stuecklisteTextSp$(gDok, bomSpaltenAktuell())))
+    brTextAbschnitt(plan, tr$("Netzliste"), brZeilen(kern.netzlisteTextDok$(gDok)))
+    brTextAbschnitt(plan, tr$("Elektrische Regelprüfung"), ercZeilen())
     IF LEN(gDok.platine.teile) > 0 THEN
         FOR i = 0 TO plSeitenGesamt(plSeiteH()) - 1
             DIM p AS BerichtSeite : p = NEW BerichtSeite()
             p.art = "platine"
             p.nr = i
-            p.abschnitt = "Platine"
+            p.abschnitt = tr$("Platine")
             ARRAY_PUSH(plan, p)
         NEXT
     END IF
@@ -140,14 +140,14 @@ FUNCTION berichtInhalt(plan AS ARRAY OF BerichtSeite) AS ARRAY OF STRING
         WHILE i < LEN(plan) AND plan[i].abschnitt = a
             i = i + 1
         WEND
-        ARRAY_PUSH(r, PADR$(a, 30) + "Seite " + STR$(von + 1) + IIF(i - 1 > von, "-" + STR$(i), ""))
+        ARRAY_PUSH(r, PADR$(a, 30) + trf$("Seite {0}", [STR$(von + 1) + IIF(i - 1 > von, "-" + STR$(i), "")]))
     WEND
     RETURN r
 END FUNCTION
 
 SUB brFuss(cr AS INTEGER, b AS FLOAT, h AS FLOAT, seite AS INTEGER, gesamt AS INTEGER, abschnitt AS STRING)
     pdText(cr, BR_RAND, h - 18, exportTitel$() + " -- " + abschnitt, "Sans 7", &H777777, 0)
-    pdText(cr, b - BR_RAND, h - 18, "Seite " + STR$(seite + 1) + " von " + STR$(gesamt), "Sans 7", &H777777, 2)
+    pdText(cr, b - BR_RAND, h - 18, trf$("Seite {0} von {1}", [STR$(seite + 1), STR$(gesamt)]), "Sans 7", &H777777, 2)
 END SUB
 
 SUB brWeiss(cr AS INTEGER, b AS FLOAT, h AS FLOAT)
@@ -165,10 +165,10 @@ SUB berichtDeckblatt(cr AS INTEGER, b AS FLOAT, h AS FLOAT, plan AS ARRAY OF Ber
     IF gDok.firma <> "" THEN pdText(cr, x, y, gDok.firma, "Sans 13", &H555555, 0)
     y = y + 30
     DIM meta AS ARRAY OF STRING : meta = []
-    ARRAY_PUSH(meta, "Autor:      " + IIF(gDok.autor <> "", gDok.autor, "-"))
-    ARRAY_PUSH(meta, "Revision:   " + IIF(gDok.revision <> "", gDok.revision, "-"))
-    ARRAY_PUSH(meta, "Datum:      " + DATE$())
-    ARRAY_PUSH(meta, "Datei:      " + IIF(gPfad <> "", BASENAME(gPfad), "(nicht gespeichert)"))
+    ARRAY_PUSH(meta, PADR$(tr$("Autor:"), 12) + IIF(gDok.autor <> "", gDok.autor, "-"))
+    ARRAY_PUSH(meta, PADR$(tr$("Revision:"), 12) + IIF(gDok.revision <> "", gDok.revision, "-"))
+    ARRAY_PUSH(meta, PADR$(tr$("Datum:"), 12) + DATE$())
+    ARRAY_PUSH(meta, PADR$(tr$("Datei:"), 12) + IIF(gPfad <> "", BASENAME(gPfad), tr$("(nicht gespeichert)")))
     DIM i AS INTEGER
     FOR i = 0 TO LEN(meta) - 1
         pdText(cr, x, y + i * 15, meta[i], "Monospace 10", &H333333, 0)
@@ -182,27 +182,27 @@ SUB berichtDeckblatt(cr AS INTEGER, b AS FLOAT, h AS FLOAT, plan AS ARRAY OF Ber
     FOR i = 0 TO LEN(v) - 1
         IF v[i].schwere = kern.ERC_FEHLER THEN nf = nf + 1
     NEXT
-    pdText(cr, x, y, "Übersicht", "Sans Bold 12", &H1F1F1F, 0)
+    pdText(cr, x, y, tr$("Übersicht"), "Sans Bold 12", &H1F1F1F, 0)
     y = y + 20
     DIM zahlen AS ARRAY OF STRING : zahlen = []
     DIM namen AS ARRAY OF STRING : namen = []
     FOR i = 0 TO LEN(gDok.blaetter) - 1
         ARRAY_PUSH(namen, kern.blattPfad$(gDok, i))
     NEXT
-    ARRAY_PUSH(zahlen, STR$(LEN(gDok.blaetter)) + IIF(LEN(gDok.blaetter) = 1, " Blatt", " Blätter") + ":  " + JOIN$(namen, ", "))
-    ARRAY_PUSH(zahlen, STR$(teile) + " Bauteile in " + STR$(LEN(kern.stuecklisteDok(gDok))) + " Positionen, " + STR$(LEN(n.liste)) + " Netze")
-    ARRAY_PUSH(zahlen, "ERC: " + IIF(LEN(v) = 0, "keine Verstöße", STR$(nf) + " Fehler, " + STR$(LEN(v) - nf) + " Warnungen"))
+    ARRAY_PUSH(zahlen, IIF(LEN(gDok.blaetter) = 1, trf$("{0} Blatt:  {1}", [STR$(LEN(gDok.blaetter)), JOIN$(namen, ", ")]), trf$("{0} Blätter:  {1}", [STR$(LEN(gDok.blaetter)), JOIN$(namen, ", ")])))
+    ARRAY_PUSH(zahlen, trf$("{0} Bauteile in {1} Positionen, {2} Netze", [STR$(teile), STR$(LEN(kern.stuecklisteDok(gDok))), STR$(LEN(n.liste))]))
+    ARRAY_PUSH(zahlen, "ERC: " + IIF(LEN(v) = 0, tr$("keine Verstöße"), trf$("{0} Fehler, {1} Warnungen", [STR$(nf), STR$(LEN(v) - nf)])))
     IF LEN(gDok.platine.teile) > 0 THEN
         DIM r AS kern.PlatBericht : r = kern.platinePruefen(gDok)
-        ARRAY_PUSH(zahlen, "Platine: " + STR$(gDok.platine.spalten) + " x " + STR$(gDok.platine.zeilen) + " " + IIF(gDok.platine.art = kern.PL_STREIFEN, "Streifenraster", "Lochraster") + ", " + IIF(LEN(r.luft) = 0 AND r.kurzschluesse = 0 AND LEN(r.unplatziert) = 0, "stimmt mit dem Schaltplan überein", STR$(LEN(r.luft)) + " offene Verbindungen, " + STR$(r.kurzschluesse) + " Kurzschlüsse, " + STR$(LEN(r.unplatziert)) + " Teile fehlen"))
+        ARRAY_PUSH(zahlen, trf$("Platine: {0} x {1} {2}, {3}", [STR$(gDok.platine.spalten), STR$(gDok.platine.zeilen), IIF(gDok.platine.art = kern.PL_STREIFEN, tr$("Streifenraster"), tr$("Lochraster")), IIF(LEN(r.luft) = 0 AND r.kurzschluesse = 0 AND LEN(r.unplatziert) = 0, tr$("stimmt mit dem Schaltplan überein"), trf$("{0} offene Verbindungen, {1} Kurzschlüsse, {2} Teile fehlen", [STR$(LEN(r.luft)), STR$(r.kurzschluesse), STR$(LEN(r.unplatziert))]))]))
     ELSE
-        ARRAY_PUSH(zahlen, "Platine: noch nicht angelegt")
+        ARRAY_PUSH(zahlen, tr$("Platine: noch nicht angelegt"))
     END IF
     FOR i = 0 TO LEN(zahlen) - 1
         pdText(cr, x, y + i * 15, zahlen[i], "Sans 10", IIF(i = 2 AND nf > 0, &HC02020, &H333333), 0)
     NEXT
     y = y + LEN(zahlen) * 15 + 24
-    pdText(cr, x, y, "Inhalt", "Sans Bold 12", &H1F1F1F, 0)
+    pdText(cr, x, y, tr$("Inhalt"), "Sans Bold 12", &H1F1F1F, 0)
     y = y + 20
     DIM inhalt AS ARRAY OF STRING : inhalt = berichtInhalt(plan)
     FOR i = 0 TO LEN(inhalt) - 1
@@ -216,7 +216,7 @@ SUB berichtTextSeite(cr AS INTEGER, b AS FLOAT, h AS FLOAT, s AS BerichtSeite)
     pdText(cr, BR_RAND, BR_RAND, s.abschnitt, "Sans Bold 13", &H1F1F1F, 0)
     DIM i AS INTEGER
     FOR i = 0 TO LEN(s.zeilen) - 1
-        DIM rot AS BOOLEAN : rot = STARTSWITH(s.zeilen[i], "FEHLER")
+        DIM rot AS BOOLEAN : rot = STARTSWITH(s.zeilen[i], tr$("FEHLER"))
         pdText(cr, BR_RAND, BR_RAND + 30 + i * BR_ZEILE, s.zeilen[i], "Monospace 8", IIF(rot, &HC02020, &H1F1F1F), 0)
     NEXT
 END SUB
@@ -282,8 +282,8 @@ FUNCTION berichtPng(pfad AS STRING, seite AS INTEGER, dpi AS INTEGER) AS BOOLEAN
 END FUNCTION
 
 SUB aufMenueBericht(eintrag AS INTEGER, daten AS INTEGER)
-    DIM pfad AS STRING : pfad = dateiExportWahl("Projektbericht (PDF)", "projektbericht.pdf", ["PDF (*.pdf)"], ["*.pdf"])
+    DIM pfad AS STRING : pfad = dateiExportWahl(tr$("Projektbericht (PDF)"), "projektbericht.pdf", [tr$("PDF (*.pdf)")], ["*.pdf"])
     IF pfad = "" THEN RETURN
     IF NOT ENDSWITH(LOWER$(pfad), ".pdf") THEN pfad = pfad + ".pdf"
-    IF NOT projektbericht(pfad) THEN meldung("Der Bericht ließ sich nicht nach " + pfad + " schreiben.")
+    IF NOT projektbericht(pfad) THEN meldung(trf$("Der Bericht ließ sich nicht nach {0} schreiben.", [pfad]))
 END SUB

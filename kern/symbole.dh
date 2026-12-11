@@ -124,8 +124,8 @@ FUNCTION grafikZeile$(pl AS Pinliste, t AS ARRAY OF STRING, BYREF gesehen AS MAP
     DIM i AS INTEGER
     SELECT CASE wort
         CASE "linie"
-            IF NOT masseLesen(t, 1, w, voll, falsch) THEN RETURN "'" + falsch + "' ist keine Zahl (mm)"
-            IF LEN(w) < 4 OR LEN(w) MOD 2 <> 0 THEN RETURN "linie braucht Punktpaare: x1 y1 x2 y2 [...]"
+            IF NOT masseLesen(t, 1, w, voll, falsch) THEN RETURN trf$("'{0}' ist keine Zahl (mm)", [falsch])
+            IF LEN(w) < 4 OR LEN(w) MOD 2 <> 0 THEN RETURN tr$("linie braucht Punktpaare: x1 y1 x2 y2 [...]")
             g = NEW Primitiv(PR_POLYLINIE)
             i = 0
             WHILE i < LEN(w)
@@ -134,24 +134,24 @@ FUNCTION grafikZeile$(pl AS Pinliste, t AS ARRAY OF STRING, BYREF gesehen AS MAP
             WEND
             g.fuellen = voll
         CASE "rechteck"
-            IF NOT masseLesen(t, 1, w, voll, falsch) THEN RETURN "'" + falsch + "' ist keine Zahl (mm)"
-            IF LEN(w) <> 4 THEN RETURN "rechteck braucht x1 y1 x2 y2"
+            IF NOT masseLesen(t, 1, w, voll, falsch) THEN RETURN trf$("'{0}' ist keine Zahl (mm)", [falsch])
+            IF LEN(w) <> 4 THEN RETURN tr$("rechteck braucht x1 y1 x2 y2")
             g = prRechteck(MIN(w[0], w[2]), MIN(w[1], w[3]), MAX(w[0], w[2]), MAX(w[1], w[3]))
             g.fuellen = voll
         CASE "kreis"
-            IF NOT masseLesen(t, 1, w, voll, falsch) THEN RETURN "'" + falsch + "' ist keine Zahl (mm)"
-            IF LEN(w) <> 3 OR w[2] <= 0 THEN RETURN "kreis braucht x y r (r > 0)"
+            IF NOT masseLesen(t, 1, w, voll, falsch) THEN RETURN trf$("'{0}' ist keine Zahl (mm)", [falsch])
+            IF LEN(w) <> 3 OR w[2] <= 0 THEN RETURN tr$("kreis braucht x y r (r > 0)")
             g = prKreis(w[0], w[1], w[2])
             g.fuellen = voll
         CASE "bogen"
-            IF NOT masseLesen(t, 1, w, voll, falsch) THEN RETURN "'" + falsch + "' ist keine Zahl"
-            IF LEN(w) <> 5 OR w[2] <= 0 OR voll THEN RETURN "bogen braucht x y r w1 w2 (Winkel in Grad)"
+            IF NOT masseLesen(t, 1, w, voll, falsch) THEN RETURN trf$("'{0}' ist keine Zahl", [falsch])
+            IF LEN(w) <> 5 OR w[2] <= 0 OR voll THEN RETURN tr$("bogen braucht x y r w1 w2 (Winkel in Grad)")
             ' masseLesen rechnet mm*100 -- Winkel zurueck in Grad, dann Bogenmass
             g = prBogen(w[0], w[1], w[2], w[3] / 100.0 * PI / 180.0, w[4] / 100.0 * PI / 180.0)
         CASE "text"
-            IF LEN(t) < 4 THEN RETURN "text braucht x y und den Inhalt"
+            IF LEN(t) < 4 THEN RETURN tr$("text braucht x y und den Inhalt")
             DIM tx AS INTEGER, ty AS INTEGER
-            IF NOT mmLesen(t[1], tx) OR NOT mmLesen(t[2], ty) THEN RETURN "text: x und y müssen Zahlen sein (mm)"
+            IF NOT mmLesen(t[1], tx) OR NOT mmLesen(t[2], ty) THEN RETURN tr$("text: x und y müssen Zahlen sein (mm)")
             g = NEW Primitiv(PR_TEXT)
             ARRAY_PUSH(g.punkte, NEW Punkt(tx, ty))
             DIM rest AS ARRAY OF STRING : rest = []
@@ -160,41 +160,41 @@ FUNCTION grafikZeile$(pl AS Pinliste, t AS ARRAY OF STRING, BYREF gesehen AS MAP
             NEXT
             g.text = JOIN$(rest, " ")
         CASE "bauform"
-            IF LEN(t) <> 2 THEN RETURN "bauform braucht genau einen Namen (AX4, RAD2, DIP8 ...)"
+            IF LEN(t) <> 2 THEN RETURN tr$("bauform braucht genau einen Namen (AX4, RAD2, DIP8 ...)")
             DIM bfp AS Bauform
-            IF NOT bauformLesen(t[1], bfp) THEN RETURN "Bauform '" + t[1] + "' gibt es nicht (AX4, RAD2, TO92-CBE, DIP8, SIL3, HDR2X5, TRIM, TAST6, RELAIS5)"
+            IF NOT bauformLesen(t[1], bfp) THEN RETURN trf$("Bauform '{0}' gibt es nicht (AX4, RAD2, TO92-CBE, DIP8, SIL3, HDR2X5, TRIM, TAST6, RELAIS5)", [t[1]])
             pl.bauform = t[1]
             RETURN ""
         CASE "loch"
-            IF LEN(t) <> 4 THEN RETURN "loch braucht Nummer Spalte Zeile"
+            IF LEN(t) <> 4 THEN RETURN tr$("loch braucht Nummer Spalte Zeile")
             DIM ls AS INTEGER, lz AS INTEGER
-            IF NOT ganzzahlLesen(REPLACE$(t[2], "-", ""), ls) OR NOT ganzzahlLesen(REPLACE$(t[3], "-", ""), lz) THEN RETURN "loch: Spalte und Zeile sind ganze Löcher"
+            IF NOT ganzzahlLesen(REPLACE$(t[2], "-", ""), ls) OR NOT ganzzahlLesen(REPLACE$(t[3], "-", ""), lz) THEN RETURN tr$("loch: Spalte und Zeile sind ganze Löcher")
             IF LEFT$(t[2], 1) = "-" THEN ls = -ls
             IF LEFT$(t[3], 1) = "-" THEN lz = -lz
             DIM li AS INTEGER
             FOR li = 0 TO LEN(pl.loecher) - 1
-                IF LEFT$(pl.loecher[li], INSTR(pl.loecher[li], ":")) = t[1] THEN RETURN "loch für Pin " + t[1] + " gibt es schon"
-                IF MID$(pl.loecher[li], INSTR(pl.loecher[li], ":") + 1) = STR$(ls) + "," + STR$(lz) THEN RETURN "Loch " + STR$(ls) + "," + STR$(lz) + " ist schon belegt"
+                IF LEFT$(pl.loecher[li], INSTR(pl.loecher[li], ":")) = t[1] THEN RETURN trf$("loch für Pin {0} gibt es schon", [t[1]])
+                IF MID$(pl.loecher[li], INSTR(pl.loecher[li], ":") + 1) = STR$(ls) + "," + STR$(lz) THEN RETURN trf$("Loch {0},{1} ist schon belegt", [STR$(ls), STR$(lz)])
             NEXT
             ARRAY_PUSH(pl.loecher, t[1] + ":" + STR$(ls) + "," + STR$(lz))
             RETURN ""
         CASE "pin"
-            IF LEN(t) < 6 OR LEN(t) > 8 THEN RETURN "pin braucht Nummer Name x y Seite [Typ] [Länge]"
+            IF LEN(t) < 6 OR LEN(t) > 8 THEN RETURN tr$("pin braucht Nummer Name x y Seite [Typ] [Länge]")
             DIM px AS INTEGER, py AS INTEGER, laenge AS INTEGER
-            IF NOT mmLesen(t[3], px) OR NOT mmLesen(t[4], py) THEN RETURN "pin: x und y müssen Zahlen sein (mm)"
-            IF px MOD RASTER <> 0 OR py MOD RASTER <> 0 THEN RETURN "pin " + t[1] + ": der Punkt liegt nicht auf dem 1-mm-Raster -- so ließe er sich nicht anschließen"
+            IF NOT mmLesen(t[3], px) OR NOT mmLesen(t[4], py) THEN RETURN tr$("pin: x und y müssen Zahlen sein (mm)")
+            IF px MOD RASTER <> 0 OR py MOD RASTER <> 0 THEN RETURN trf$("pin {0}: der Punkt liegt nicht auf dem 1-mm-Raster -- so ließe er sich nicht anschließen", [t[1]])
             DIM se AS INTEGER : se = seiteAusWort(t[5])
-            IF se < 0 THEN RETURN "unbekannte Seite '" + t[5] + "' (links, rechts, oben, unten)"
+            IF se < 0 THEN RETURN trf$("unbekannte Seite '{0}' (links, rechts, oben, unten)", [t[5]])
             DIM typ AS INTEGER : typ = PIN_PASSIV
             IF LEN(t) >= 7 THEN
                 typ = pinTypAusWort(t[6])
-                IF typ < 0 THEN RETURN "unbekannter Typ '" + t[6] + "' (passiv, ein, aus, bidir, vin, vout, nc)"
+                IF typ < 0 THEN RETURN trf$("unbekannter Typ '{0}' (passiv, ein, aus, bidir, vin, vout, nc)", [t[6]])
             END IF
             laenge = IC_PINLAENGE
             IF LEN(t) = 8 THEN
-                IF NOT mmLesen(t[7], laenge) OR laenge < 0 THEN RETURN "pin: Länge '" + t[7] + "' ist keine Zahl (mm)"
+                IF NOT mmLesen(t[7], laenge) OR laenge < 0 THEN RETURN trf$("pin: Länge '{0}' ist keine Zahl (mm)", [t[7]])
             END IF
-            IF MAPHAS(gesehen, t[1]) THEN RETURN "Pin-Nummer " + t[1] + " gibt es schon (Zeile " + STR$(MAPGET(gesehen, t[1])) + ")"
+            IF MAPHAS(gesehen, t[1]) THEN RETURN trf$("Pin-Nummer {0} gibt es schon (Zeile {1})", [t[1], STR$(MAPGET(gesehen, t[1]))])
             MAPPUT(gesehen, t[1], zeile)
             ' Stummel zeigt vom Pin zum Koerper: ein links abstehender Pin zeigt nach rechts
             DIM ri AS INTEGER
@@ -276,14 +276,13 @@ FUNCTION pinlisteLesen(text AS STRING) AS Pinliste
         FOR k = 0 TO LEN(roh) - 1
             IF roh[k] <> "" THEN ARRAY_PUSH(t, roh[k])
         NEXT
-        DIM nr AS STRING : nr = "Zeile " + STR$(i + 1) + ": "
         IF istGrafikWort(t[0]) THEN
             DIM gf AS STRING : gf = grafikZeile$(pl, t, gesehen, i + 1)
-            IF gf <> "" THEN ARRAY_PUSH(pl.fehler, nr + gf)
+            IF gf <> "" THEN ARRAY_PUSH(pl.fehler, trf$("Zeile {0}: {1}", [STR$(i + 1), gf]))
             CONTINUE
         END IF
         IF LEN(t) > 4 THEN
-            ARRAY_PUSH(pl.fehler, nr + "zu viele Angaben (Nummer Name Seite Typ)")
+            ARRAY_PUSH(pl.fehler, trf$("Zeile {0}: {1}", [STR$(i + 1), tr$("zu viele Angaben (Nummer Name Seite Typ)")]))
             CONTINUE
         END IF
         DIM p AS PinAngabe : p = NEW PinAngabe()
@@ -295,19 +294,19 @@ FUNCTION pinlisteLesen(text AS STRING) AS Pinliste
         IF LEN(t) >= 3 THEN
             p.seite = seiteAusWort(t[2])
             IF p.seite < 0 THEN
-                ARRAY_PUSH(pl.fehler, nr + "unbekannte Seite '" + t[2] + "' (links, rechts, oben, unten)")
+                ARRAY_PUSH(pl.fehler, trf$("Zeile {0}: {1}", [STR$(i + 1), trf$("unbekannte Seite '{0}' (links, rechts, oben, unten)", [t[2]])]))
                 CONTINUE
             END IF
         END IF
         IF LEN(t) = 4 THEN
             p.typ = pinTypAusWort(t[3])
             IF p.typ < 0 THEN
-                ARRAY_PUSH(pl.fehler, nr + "unbekannter Typ '" + t[3] + "' (passiv, ein, aus, bidir, vin, vout, nc)")
+                ARRAY_PUSH(pl.fehler, trf$("Zeile {0}: {1}", [STR$(i + 1), trf$("unbekannter Typ '{0}' (passiv, ein, aus, bidir, vin, vout, nc)", [t[3]])]))
                 CONTINUE
             END IF
         END IF
         IF MAPHAS(gesehen, p.nummer) THEN
-            ARRAY_PUSH(pl.fehler, nr + "Pin-Nummer " + p.nummer + " gibt es schon (Zeile " + STR$(MAPGET(gesehen, p.nummer)) + ")")
+            ARRAY_PUSH(pl.fehler, trf$("Zeile {0}: {1}", [STR$(i + 1), trf$("Pin-Nummer {0} gibt es schon (Zeile {1})", [p.nummer, STR$(MAPGET(gesehen, p.nummer))])]))
             CONTINUE
         END IF
         MAPPUT(gesehen, p.nummer, i + 1)
@@ -319,12 +318,12 @@ FUNCTION pinlisteLesen(text AS STRING) AS Pinliste
         FOR k = 0 TO LEN(pl.loecher) - 1
             DIM lnr AS STRING : lnr = LEFT$(pl.loecher[k], INSTR(pl.loecher[k], ":"))
             MAPPUT(hat, lnr, 1)
-            IF NOT MAPHAS(gesehen, lnr) THEN ARRAY_PUSH(pl.fehler, "loch für Pin " + lnr + ": diesen Pin gibt es nicht")
+            IF NOT MAPHAS(gesehen, lnr) THEN ARRAY_PUSH(pl.fehler, trf$("loch für Pin {0}: diesen Pin gibt es nicht", [lnr]))
         NEXT
         DIM alle AS ARRAY OF STRING : alle = MAPKEYS(gesehen)
         SORT(alle)
         FOR k = 0 TO LEN(alle) - 1
-            IF NOT MAPHAS(hat, alle[k]) THEN ARRAY_PUSH(pl.fehler, "Pin " + alle[k] + " hat kein loch (eigene Bauform: jeder Pin eins)")
+            IF NOT MAPHAS(hat, alle[k]) THEN ARRAY_PUSH(pl.fehler, trf$("Pin {0} hat kein loch (eigene Bauform: jeder Pin eins)", [alle[k]]))
         NEXT
     END IF
     RETURN pl

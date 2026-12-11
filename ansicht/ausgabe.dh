@@ -104,11 +104,11 @@ SUB schriftfeldZeichnen(cr AS INTEGER, rechts AS FLOAT, unten AS FLOAT, h AS FLO
     lwTextAus(cr, x + 6, y + zh / 2, exportTitel$(), &H1F1F1F, 0, gSchrift)
     lwTextAus(cr, x + b - 6, y + zh / 2, IIF(gDok.firma <> "", gDok.firma, "Funkenflug"), &H777777, 2, gSchrift)
     ' Zeile 2: Autor | Revision
-    lwTextAus(cr, x + 6, y + zh * 1.5, IIF(gDok.autor <> "", "Autor: " + gDok.autor, "Autor: -"), &H333333, 0, gSchrift)
-    lwTextAus(cr, x + b * 0.62 + 6, y + zh * 1.5, "Rev. " + IIF(gDok.revision <> "", gDok.revision, "-"), &H333333, 0, gSchrift)
+    lwTextAus(cr, x + 6, y + zh * 1.5, trf$("Autor: {0}", [IIF(gDok.autor <> "", gDok.autor, "-")]), &H333333, 0, gSchrift)
+    lwTextAus(cr, x + b * 0.62 + 6, y + zh * 1.5, trf$("Rev. {0}", [IIF(gDok.revision <> "", gDok.revision, "-")]), &H333333, 0, gSchrift)
     ' Zeile 3: Blatt | Datum
-    DIM blatt AS STRING : blatt = "Blatt: " + gBlatt.name
-    IF LEN(gDok.blaetter) > 1 THEN blatt = blatt + "  (" + STR$(aktuellerBlattIndex() + 1) + " von " + STR$(LEN(gDok.blaetter)) + ")"
+    DIM blatt AS STRING : blatt = trf$("Blatt: {0}", [gBlatt.name])
+    IF LEN(gDok.blaetter) > 1 THEN blatt = blatt + "  " + trf$("({0} von {1})", [STR$(aktuellerBlattIndex() + 1), STR$(LEN(gDok.blaetter))])
     lwTextAus(cr, x + 6, y + zh * 2.5, blatt, &H333333, 0, gSchrift)
     lwTextAus(cr, x + b * 0.62 + 6, y + zh * 2.5, DATE$(), &H333333, 0, gSchrift)
 END SUB
@@ -178,9 +178,9 @@ FUNCTION ausgabeNach(pfad AS STRING) AS BOOLEAN
 END FUNCTION
 
 SUB ausgabeExportieren()
-    DIM pfad AS STRING : pfad = dateiExportWahl("Schaltplan exportieren", "schaltplan.pdf", ["PDF (*.pdf)", "SVG (*.svg)", "PNG, 150 dpi (*.png)"], ["*.pdf", "*.svg", "*.png"])
+    DIM pfad AS STRING : pfad = dateiExportWahl(tr$("Schaltplan exportieren"), "schaltplan.pdf", [tr$("PDF (*.pdf)"), tr$("SVG (*.svg)"), tr$("PNG, 150 dpi (*.png)")], ["*.pdf", "*.svg", "*.png"])
     IF pfad = "" THEN RETURN
-    IF NOT ausgabeNach(pfad) THEN meldung("Der Schaltplan ließ sich nicht nach " + pfad + " schreiben.")
+    IF NOT ausgabeNach(pfad) THEN meldung(trf$("Der Schaltplan ließ sich nicht nach {0} schreiben.", [pfad]))
 END SUB
 
 ' --- Drucken ------------------------------------------------------------------
@@ -223,7 +223,7 @@ END SUB
 
 SUB aufMenueDrucken(eintrag AS INTEGER, daten AS INTEGER)
     DIM f AS STRING : f = drucken$("")
-    IF f <> "" THEN meldung("Fehler beim Drucken:" + CHR$(10) + f)
+    IF f <> "" THEN meldung(tr$("Fehler beim Drucken:") + CHR$(10) + f)
 END SUB
 
 SUB aufMenueStueckliste(eintrag AS INTEGER, daten AS INTEGER)
@@ -242,17 +242,17 @@ END FUNCTION
 
 SUB ausgabeMenueBauen()
     gAusgabeMenue = gtk_menu_new()
-    signal(menueEintrag(gAusgabeMenue, "Als PDF, SVG oder PNG exportieren ..."), "activate", aufMenueExport, 0, 0, 0)
-    signal(menueEintrag(gAusgabeMenue, "Drucken ..."), "activate", aufMenueDrucken, 0, 0, 0)
+    signal(menueEintrag(gAusgabeMenue, tr$("Als PDF, SVG oder PNG exportieren ...")), "activate", aufMenueExport, 0, 0, 0)
+    signal(menueEintrag(gAusgabeMenue, tr$("Drucken ...")), "activate", aufMenueDrucken, 0, 0, 0)
     gtk_menu_shell_append(gAusgabeMenue, gtk_separator_menu_item_new())
-    signal(menueEintrag(gAusgabeMenue, "Platine als PDF (1:1) ..."), "activate", aufMenuePlatinePdf, 0, 0, 0)
-    signal(menueEintrag(gAusgabeMenue, "Platine drucken (1:1) ..."), "activate", aufMenuePlatineDrucken, 0, 0, 0)
-    signal(menueEintrag(gAusgabeMenue, "Platine als Gerber (ZIP) für den Fertiger ..."), "activate", aufMenueGerber, 0, 0, 0)
+    signal(menueEintrag(gAusgabeMenue, tr$("Platine als PDF (1:1) ...")), "activate", aufMenuePlatinePdf, 0, 0, 0)
+    signal(menueEintrag(gAusgabeMenue, tr$("Platine drucken (1:1) ...")), "activate", aufMenuePlatineDrucken, 0, 0, 0)
+    signal(menueEintrag(gAusgabeMenue, tr$("Platine als Gerber (ZIP) für den Fertiger ...")), "activate", aufMenueGerber, 0, 0, 0)
     gtk_menu_shell_append(gAusgabeMenue, gtk_separator_menu_item_new())
-    signal(menueEintrag(gAusgabeMenue, "Projektbericht (PDF) ..."), "activate", aufMenueBericht, 0, 0, 0)
+    signal(menueEintrag(gAusgabeMenue, tr$("Projektbericht (PDF) ...")), "activate", aufMenueBericht, 0, 0, 0)
     gtk_menu_shell_append(gAusgabeMenue, gtk_separator_menu_item_new())
-    signal(menueEintrag(gAusgabeMenue, "Stückliste ..."), "activate", aufMenueStueckliste, 0, 0, 0)
-    signal(menueEintrag(gAusgabeMenue, "Netzliste exportieren ..."), "activate", aufMenueNetzliste, 0, 0, 0)
+    signal(menueEintrag(gAusgabeMenue, tr$("Stückliste ...")), "activate", aufMenueStueckliste, 0, 0, 0)
+    signal(menueEintrag(gAusgabeMenue, tr$("Netzliste exportieren ...")), "activate", aufMenueNetzliste, 0, 0, 0)
     gtk_widget_show_all(gAusgabeMenue)
 END SUB
 

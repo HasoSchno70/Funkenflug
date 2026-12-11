@@ -2,6 +2,7 @@
 '     IMPORT "kern/kern.dh" AS kern
 ' Alle Teile teilen den Namensraum "kern" und sehen einander ohne Vorsatz.
 IMPORT "json"
+IMPORT "sprache.dh" AS kern
 IMPORT "geometrie.dh" AS kern
 IMPORT "text.dh" AS kern
 IMPORT "modell.dh" AS kern

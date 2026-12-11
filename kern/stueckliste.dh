@@ -156,7 +156,7 @@ CONST BS_BAUFORM = 6
 CONST BS_BESCHREIBUNG = 7
 
 FUNCTION bomSpaltenNamen() AS ARRAY OF STRING
-    RETURN ["Menge", "Referenzen", "Wert", "Bauteil", "Gehäuse", "Bestellnummer", "Bauform", "Beschreibung"]
+    RETURN [tr$("Menge"), tr$("Referenzen"), tr$("Wert"), tr$("Bauteil"), tr$("Gehäuse"), tr$("Bestellnummer"), tr$("Bauform"), tr$("Beschreibung")]
 END FUNCTION
 
 ' CSV bleibt ASCII (Dateiformat), die Anzeige hat Umlaute
@@ -212,7 +212,7 @@ END FUNCTION
 FUNCTION stuecklisteMarkdownSp$(dok AS Dokument, titel AS STRING, sp AS ARRAY OF INTEGER) AS STRING
     DIM z AS ARRAY OF BomZeile : z = stuecklisteDok(dok)
     DIM namen AS ARRAY OF STRING : namen = bomSpaltenNamen()
-    DIM t AS STRING : t = "# Stückliste: " + titel + NL_ZEILE + NL_ZEILE + "|"
+    DIM t AS STRING : t = trf$("# Stückliste: {0}", [titel]) + NL_ZEILE + NL_ZEILE + "|"
     DIM strich AS STRING : strich = "|"
     DIM i AS INTEGER, k AS INTEGER
     FOR k = 0 TO LEN(sp) - 1
@@ -229,7 +229,7 @@ FUNCTION stuecklisteMarkdownSp$(dok AS Dokument, titel AS STRING, sp AS ARRAY OF
         t = t + NL_ZEILE
         summe = summe + z[i].menge
     NEXT
-    RETURN t + NL_ZEILE + STR$(summe) + " Bauteile in " + STR$(LEN(z)) + " Positionen" + NL_ZEILE
+    RETURN t + NL_ZEILE + trf$("{0} Bauteile in {1} Positionen", [STR$(summe), STR$(LEN(z))]) + NL_ZEILE
 END FUNCTION
 
 FUNCTION stuecklisteTextSp$(dok AS Dokument, sp AS ARRAY OF INTEGER) AS STRING
@@ -279,11 +279,12 @@ FUNCTION mdZelle$(s AS STRING) AS STRING
 END FUNCTION
 
 FUNCTION stuecklisteMarkdown$(dok AS Dokument, titel AS STRING) AS STRING
+    DIM namen AS ARRAY OF STRING : namen = bomSpaltenNamen()
     DIM z AS ARRAY OF BomZeile : z = stuecklisteDok(dok)
-    DIM t AS STRING : t = "# Stückliste: " + titel + NL_ZEILE + NL_ZEILE
+    DIM t AS STRING : t = trf$("# Stückliste: {0}", [titel]) + NL_ZEILE + NL_ZEILE
     DIM geh AS BOOLEAN, best AS BOOLEAN
     bomSpalten(z, geh, best)
-    t = t + "| Menge | Referenzen | Wert | Bauteil |" + IIF(geh, " Gehäuse |", "") + IIF(best, " Bestellnummer |", "") + NL_ZEILE
+    t = t + "| " + namen[BS_MENGE] + " | " + namen[BS_REFERENZEN] + " | " + namen[BS_WERT] + " | " + namen[BS_BAUTEIL] + " |" + IIF(geh, " " + namen[BS_GEHAEUSE] + " |", "") + IIF(best, " " + namen[BS_BESTELLNR] + " |", "") + NL_ZEILE
     t = t + "|---:|---|---|---|" + IIF(geh, "---|", "") + IIF(best, "---|", "") + NL_ZEILE
     DIM summe AS INTEGER : summe = 0
     DIM i AS INTEGER
@@ -294,14 +295,15 @@ FUNCTION stuecklisteMarkdown$(dok AS Dokument, titel AS STRING) AS STRING
         t = t + NL_ZEILE
         summe = summe + z[i].menge
     NEXT
-    RETURN t + NL_ZEILE + STR$(summe) + " Bauteile in " + STR$(LEN(z)) + " Positionen" + NL_ZEILE
+    RETURN t + NL_ZEILE + trf$("{0} Bauteile in {1} Positionen", [STR$(summe), STR$(LEN(z))]) + NL_ZEILE
 END FUNCTION
 
 FUNCTION stuecklisteText$(dok AS Dokument) AS STRING
+    DIM namen AS ARRAY OF STRING : namen = bomSpaltenNamen()
     DIM z AS ARRAY OF BomZeile : z = stuecklisteDok(dok)
     DIM geh AS BOOLEAN, best AS BOOLEAN
     bomSpalten(z, geh, best)
-    DIM t AS STRING : t = PADR$("Menge", 6) + PADR$("Referenzen", 28) + PADR$("Wert", 14) + IIF(geh, PADR$("Gehäuse", 12), "") + IIF(best, PADR$("Bestellnummer", 22), "") + "Bauteil" + NL_ZEILE
+    DIM t AS STRING : t = PADR$(namen[BS_MENGE], 6) + PADR$(namen[BS_REFERENZEN], 28) + PADR$(namen[BS_WERT], 14) + IIF(geh, PADR$(namen[BS_GEHAEUSE], 12), "") + IIF(best, PADR$(namen[BS_BESTELLNR], 22), "") + namen[BS_BAUTEIL] + NL_ZEILE
     DIM i AS INTEGER
     FOR i = 0 TO LEN(z) - 1
         t = t + PADR$(STR$(z[i].menge), 6) + PADR$(referenzBereiche$(z[i].referenzen), 28) + PADR$(z[i].wert, 14)

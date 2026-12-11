@@ -447,10 +447,10 @@ FUNCTION gerberErzeugen(dok AS Dokument, projekt AS STRING) AS GerberSatz
     NEXT
     drl = drl + "T0" + nl + "M30" + nl
     ' --- was die Pruefung meldet
-    IF LEN(r.luft) > 0 THEN ARRAY_PUSH(gs.hinweise, STR$(LEN(r.luft)) + " Luftlinie(n) noch offen -- diese Verbindungen fehlen auf der Platine")
-    IF r.kurzschluesse > 0 THEN ARRAY_PUSH(gs.hinweise, STR$(r.kurzschluesse) + " Kurzschluss/Kurzschlüsse auf der Platine")
-    IF LEN(r.unplatziert) > 0 THEN ARRAY_PUSH(gs.hinweise, "nicht auf der Platine: " + JOIN$(r.unplatziert, ", "))
-    IF LEN(pl.teile) = 0 THEN ARRAY_PUSH(gs.hinweise, "auf der Platine steckt noch nichts")
+    IF LEN(r.luft) > 0 THEN ARRAY_PUSH(gs.hinweise, trf$("{0} Luftlinie(n) noch offen -- diese Verbindungen fehlen auf der Platine", [STR$(LEN(r.luft))]))
+    IF r.kurzschluesse > 0 THEN ARRAY_PUSH(gs.hinweise, trf$("{0} Kurzschluss/Kurzschlüsse auf der Platine", [STR$(r.kurzschluesse)]))
+    IF LEN(r.unplatziert) > 0 THEN ARRAY_PUSH(gs.hinweise, trf$("nicht auf der Platine: {0}", [JOIN$(r.unplatziert, ", ")]))
+    IF LEN(pl.teile) = 0 THEN ARRAY_PUSH(gs.hinweise, tr$("auf der Platine steckt noch nichts"))
     DIM lies AS STRING : lies = "Funkenflug -- Gerber-Datensatz " + projekt + nl + nl
     lies = lies + "Platine: " + FORMAT$(gs.breite, "%.2f") + " x " + FORMAT$(gs.hoehe, "%.2f") + " mm, 2 Lagen, Raster 2.54 mm -- zugeschnitten auf Spalte " + STR$(s0 + 1) + "-" + STR$(s1 + 1) + ", Zeile " + STR$(z0 + 1) + "-" + STR$(z1 + 1) + " der " + STR$(pl.spalten) + " x " + STR$(pl.zeilen) + " Loecher" + nl
     lies = lies + "Aufbau: " + IIF(pl.art = PL_STREIFEN, "Streifenraster (" + STR$(streifen) + " Streifenstuecke als Leiterbahnen unten)", "Lochraster (Loetbahnen als Leiterbahnen unten)") + nl
