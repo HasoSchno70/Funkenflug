@@ -1,0 +1,33 @@
+' Speichern ersetzt eine Datei ueber pfad.tmp und RENAME (kern.dateiErsetzen):
+' bricht das Schreiben ab, bleibt die alte Datei. Gezeigt an einer .tmp,
+' die nicht geschrieben werden kann (ein Ordner dieses Namens) -- direkt
+' geschrieben, waere die alte Datei weg.
+
+=== schaltplan und bibliothek ueber pfad.tmp
+IMPORT "helfer.dh"
+kern.bibliothekAufbauen()
+DIM dok AS kern.Dokument : dok = NEW kern.Dokument()
+dok.titel = "Erster"
+PRINT "neu: "; kern.dokumentSpeichern(dok, "a.fkn"); " "; kern.dokumentLaden("a.fkn").titel
+dok.titel = "Zweiter"
+PRINT "ersetzt: "; kern.dokumentSpeichern(dok, "a.fkn"); " "; kern.dokumentLaden("a.fkn").titel; " | tmp uebrig "; FILEEXISTS("a.fkn.tmp")
+' die .tmp ist ein Ordner: Schreiben scheitert, die alte Datei bleibt
+MKDIR("a.fkn.tmp")
+dok.titel = "Dritter"
+PRINT "blockiert: "; kern.dokumentSpeichern(dok, "a.fkn"); " "; kern.dokumentLaden("a.fkn").titel
+' dasselbe fuer die Symbolbibliothek
+DIM s AS kern.Symbol : s = NEW kern.Symbol("probe_sym", "Probe", "U")
+PRINT "bibliothek: "; kern.bibliothekAufnehmen(s, "sym.fkl"); " | tmp uebrig "; FILEEXISTS("sym.fkl.tmp")
+DIM vorher AS STRING : vorher = READALL$("sym.fkl")
+MKDIR("sym.fkl.tmp")
+PRINT "bibliothek blockiert: "; kern.bibliothekAufnehmen(NEW kern.Symbol("probe_zwei", "Zwei", "U"), "sym.fkl"); " | unveraendert "; READALL$("sym.fkl") = vorher
+--- argumente
+{sammlung}/../../..
+--- datei helfer.dh
+IMPORT "{sammlung}/../../../kern/kern.dh" AS kern
+--- erwartet
+neu: TRUE Erster
+ersetzt: TRUE Zweiter | tmp uebrig FALSE
+blockiert: FALSE Zweiter
+bibliothek: TRUE | tmp uebrig FALSE
+bibliothek blockiert: FALSE | unveraendert TRUE

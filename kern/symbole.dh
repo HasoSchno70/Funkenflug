@@ -649,7 +649,7 @@ FUNCTION bibliothekAufnehmen(s AS Symbol, pfad AS STRING) AS BOOLEAN
         JSON_APPEND_JSON(j, "symbole", symbolNachJson(gBibDatei[i]))
     NEXT
     TRY
-        WRITEALL(pfad, JSON_PRETTY(j))
+        dateiErsetzen(pfad, JSON_PRETTY(j))
     CATCH e
         RETURN FALSE
     END TRY

@@ -142,7 +142,7 @@ FUNCTION kicadBibLadenGemerkt(pfad AS STRING, ordner AS STRING) AS KicadBib
         NEXT
         IF NOT DIREXISTS(ordner) THEN MKDIR(ordner)
         TRY
-            WRITEALL(merk, JOIN$(t, CHR$(10)))
+            dateiErsetzen(merk, JOIN$(t, CHR$(10)))
         CATCH fe
             ' ohne Zwischenspeicher geht es auch
         END TRY

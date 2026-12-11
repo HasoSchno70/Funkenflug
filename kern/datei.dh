@@ -106,12 +106,30 @@ END FUNCTION
 
 FUNCTION dokumentSpeichern(dok AS Dokument, pfad AS STRING) AS BOOLEAN
     TRY
-        WRITEALL(pfad, JSON_STRINGIFY(dokumentNachJson(dok)))
+        dateiErsetzen(pfad, JSON_STRINGIFY(dokumentNachJson(dok)))
     CATCH e
         RETURN FALSE
     END TRY
     RETURN TRUE
 END FUNCTION
+
+' Eine Datei ersetzen, ohne sie unterwegs zu verlieren: erst daneben
+' schreiben (pfad.tmp), dann darueber umbenennen -- RENAME ersetzt das Ziel
+' in einem Schritt. Bricht das Schreiben ab (Absturz, Platte voll, Stick
+' gezogen), bleibt die alte Datei, wie sie war. Ein Fehler kommt durch.
+SUB dateiErsetzen(pfad AS STRING, text AS STRING)
+    DIM tmp AS STRING : tmp = pfad + ".tmp"
+    TRY
+        WRITEALL(tmp, text)
+        RENAME(tmp, pfad)
+    CATCH f
+        TRY
+            IF FILEEXISTS(tmp) THEN DELETEFILE(tmp)
+        CATCH weg
+        END TRY
+        THROW f
+    END TRY
+END SUB
 
 ' Einen JSON-Baum zurueck in ein Dokument (auch fuer Undo).
 FUNCTION dokumentAusJson(j AS JSON_HANDLE) AS Dokument
