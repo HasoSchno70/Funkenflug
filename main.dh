@@ -515,6 +515,7 @@ FUNCTION dateiExportWahl(titel AS STRING, vorschlag AS STRING, namen AS ARRAY OF
         gtk_file_chooser_add_filter(d, f)
     NEXT
     gtk_file_chooser_set_do_overwrite_confirmation(d, TRUE)
+    dialogOrdnerSetzen(d)
     gtk_file_chooser_set_current_name(d, vorschlag)
     DIM pfad AS STRING : pfad = ""
     IF gtk_dialog_run(d) = GTK_ANTWORT_ANNEHMEN THEN
@@ -911,6 +912,24 @@ SUB aufVor(knopf AS INTEGER, daten AS INTEGER)
 END SUB
 
 ' --- Datei
+
+' Wo ein Dateidialog anfaengt: im Ordner der offenen Datei, sonst in
+' "Dokumente" -- nicht im Arbeitsordner, den dhrt dem Programm gibt
+FUNCTION dialogOrdner$() AS STRING
+    IF gPfad <> "" THEN
+        DIM o AS STRING : o = DIRNAME(gPfad)
+        IF o <> "" AND DIREXISTS(o) THEN RETURN o
+    END IF
+    DIM doku AS STRING : doku = DIR_KNOWN$("documents")
+    IF doku <> "" AND DIREXISTS(doku) THEN RETURN doku
+    RETURN ""
+END FUNCTION
+
+SUB dialogOrdnerSetzen(d AS INTEGER)
+    DIM o AS STRING : o = dialogOrdner$()
+    IF o <> "" THEN gtk_file_chooser_set_current_folder(d, o)
+END SUB
+
 FUNCTION dateiWahl(sichern AS BOOLEAN) AS STRING
     DIM titel AS STRING : titel = tr$("Öffnen")
     DIM aktion AS INTEGER : aktion = GTK_DATEI_OEFFNEN
@@ -935,6 +954,7 @@ FUNCTION dateiWahl(sichern AS BOOLEAN) AS STRING
         gtk_file_filter_add_pattern(filter, "*.kicad_sch")
         gtk_file_chooser_add_filter(d, filter)
     END IF
+    dialogOrdnerSetzen(d)
     IF sichern THEN
         gtk_file_chooser_set_do_overwrite_confirmation(d, TRUE)
         gtk_file_chooser_set_current_name(d, IIF(gNameVorschlag <> "", gNameVorschlag, "schaltplan.fkn"))
@@ -2139,6 +2159,10 @@ FUNCTION probe(daten AS INTEGER) AS BOOLEAN
                 dateiSpeichern()
                 pruefe("Speichern ohne Rueckfrage", STR$(FILEEXISTS(kpf)) + " " + STR$(gGeaendert), STR$(TRUE) + " " + STR$(FALSE))
                 pruefe("Zuletzt geoeffnet", zuletztLesen()[0], kpf)
+                pruefe("Dateidialog beginnt im Ordner der Datei", REPLACE$(dialogOrdner$(), "\", "/"), REPLACE$(DIRNAME(kpf), "\", "/"))
+                gPfad = ""
+                pruefe("Ohne Datei beginnt er in Dokumente", dialogOrdner$(), IIF(DIREXISTS(DIR_KNOWN$("documents")), DIR_KNOWN$("documents"), ""))
+                gPfad = kpf
                 ' Aenderung -> Autosave schreibt die Sicherung
                 verlaufMerken()
                 ARRAY_PUSH(gBlatt.labels, NEW kern.Label("GESICHERT", NEW kern.Punkt(6000, 3000), kern.LA_LOKAL))

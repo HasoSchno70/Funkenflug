@@ -536,6 +536,7 @@ Kurzschluss (`tests/pruef/funkenflug/gerber.dhtest` macht genau das).
 ## Datei und Bearbeiten
 
 **Datei ▾**: „Speichern unter …" und die acht zuletzt geöffneten Dateien.
+Die Dateidialoge beginnen im Ordner der offenen Datei, sonst in *Dokumente*.
 **Autosave**: jede Minute, wenn sich etwas geändert hat, nach
 `<Datei>.sicherung` (ein Schaltplan ohne Namen nach
 `unbenannt.sicherung.fkn` im Einstellungs-Ordner). Speichern löscht die

@@ -42,7 +42,7 @@ END SUB
 rueckgabe 0
 ngspice fehlt -- Simulationsschritte uebersprungen (FUNKENFLUG_NGSPICE setzen)
 Pruefungen mit Fehler: 0
-ok-zeilen: 329
+ok-zeilen: 331
 foto da: TRUE
 
 === funkenflug fuehrt sich auf englisch vor
@@ -78,4 +78,4 @@ rueckgabe 0
 ngspice fehlt -- Simulationsschritte uebersprungen (FUNKENFLUG_NGSPICE setzen)
 nicht uebersetzt: 0
 Pruefungen mit Fehler: 0
-ok-zeilen: 329
+ok-zeilen: 331
