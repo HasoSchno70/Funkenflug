@@ -1,0 +1,406 @@
+' Erzeugt die KiCad-7-Testdateien fuer pruef_kern.dh und den Selbsttest
+' (dhrt run daten/kicad/erzeugen.dh [zielordner]). Handgeschrieben, weil hier kein KiCad
+' installiert ist. Pin-Lagen werden mit KiCads eigener Transform-Rechnung
+' (sch_symbol.cpp / sch_sexpr_parser.cpp) bestimmt -- also unabhaengig von
+' der Herleitung in kern/kicadimport.dh (darum kein IMPORT aus kern/).
+'
+' In den Vorlagen steht ` fuer ein Anfuehrungszeichen und %s fuer den
+' naechsten Wert (fmt$).
+
+' dhrt run wechselt in den Ordner dieser Datei; ein Argument nennt einen anderen
+DIM ZIEL AS STRING : ZIEL = IIF(ARGC() > 0, ARGPATH$(0), CWD$())
+DIM N AS STRING : N = CHR$(10)
+
+FUNCTION q$(t AS STRING) AS STRING
+    RETURN REPLACE$(t, "`", CHR$(34))
+END FUNCTION
+
+' %s der Reihe nach durch die Werte ersetzen
+FUNCTION fmt$(vorlage AS STRING, werte AS ARRAY OF STRING) AS STRING
+    DIM aus AS STRING : aus = ""
+    DIM rest AS STRING : rest = q$(vorlage)
+    DIM w AS STRING
+    FOR EACH w IN werte
+        DIM p AS INTEGER : p = INSTR(rest, "%s")
+        IF p < 0 THEN THROW "fmt$: zu viele Werte fuer " + vorlage
+        aus = aus + LEFT$(rest, p) + w
+        rest = MID$(rest, p + 2)
+    NEXT
+    RETURN aus + rest
+END FUNCTION
+
+FUNCTION u$() AS STRING
+    RETURN UUID4$()
+END FUNCTION
+
+' Zahl wie KiCad: 4 Stellen, ohne Nullen am Ende
+FUNCTION f$(v AS FLOAT) AS STRING
+    DIM s AS STRING : s = FORMAT$(v, "%.4f")
+    WHILE RIGHT$(s, 1) = "0"
+        s = LEFT$(s, LEN(s) - 1)
+    WEND
+    IF RIGHT$(s, 1) = "." THEN s = LEFT$(s, LEN(s) - 1)
+    IF s = "-0" THEN s = "0"
+    RETURN s
+END FUNCTION
+
+DIM FX AS STRING : FX = "(effects (font (size 1.27 1.27)))"
+DIM FXH AS STRING : FXH = "(effects (font (size 1.27 1.27)) hide)"
+
+' KiCad: TRANSFORM(x1, y1, x2, y2); p' = (x1*x + y1*y, x2*x + y2*y)
+FUNCTION rot(winkel AS INTEGER) AS ARRAY OF INTEGER
+    IF winkel = 0 THEN RETURN [1, 0, 0, -1]
+    IF winkel = 90 THEN RETURN [0, -1, -1, 0]
+    IF winkel = 180 THEN RETURN [-1, 0, 0, 1]
+    RETURN [0, 1, 1, 0]
+END FUNCTION
+
+' SetOrientation: neu = temp * m (inkrementell)
+FUNCTION transform(winkel AS INTEGER, spiegel AS STRING) AS ARRAY OF INTEGER
+    DIM m AS ARRAY OF INTEGER : m = rot(winkel)
+    IF spiegel = "" THEN RETURN m
+    DIM t AS ARRAY OF INTEGER : t = IIF(spiegel = "x", [1, 0, 0, -1], [-1, 0, 0, 1])
+    RETURN [m[0] * t[0] + m[2] * t[1], m[1] * t[0] + m[3] * t[1], m[0] * t[2] + m[2] * t[3], m[1] * t[2] + m[3] * t[3]]
+END FUNCTION
+
+FUNCTION pin$(typ AS STRING, x AS FLOAT, y AS FLOAT, a AS INTEGER, laenge AS FLOAT, name AS STRING, nr AS STRING, versteckt AS BOOLEAN) AS STRING
+    RETURN fmt$("      (pin %s line (at %s %s %s) (length %s)%s (name `%s` %s) (number `%s` %s))" + N, _
+        [typ, f$(x), f$(y), STR$(a), f$(laenge), IIF(versteckt, " hide", ""), name, FX, nr, FX])
+END FUNCTION
+
+' Ein Bibliothekssymbol: Pin-Nummern mit ihrer Lage im Symbol, der Text fuer lib_symbols
+CLASS LibSym
+    DIM wert AS STRING
+    DIM fp AS STRING
+    DIM nrs AS ARRAY OF STRING
+    DIM px AS ARRAY OF FLOAT
+    DIM py AS ARRAY OF FLOAT
+    DIM text AS STRING
+END CLASS
+
+FUNCTION libSym(wert AS STRING, fp AS STRING, nrs AS ARRAY OF STRING, px AS ARRAY OF FLOAT, py AS ARRAY OF FLOAT, text AS STRING) AS LibSym
+    DIM l AS LibSym : l = NEW LibSym()
+    l.wert = wert : l.fp = fp : l.nrs = nrs : l.px = px : l.py = py : l.text = text
+    RETURN l
+END FUNCTION
+
+DIM BIB AS MAP OF LibSym : BIB = {}
+
+MAPPUT(BIB, "Device:R", libSym("R", "", ["1", "2"], [0.0, 0.0], [3.81, -3.81], fmt$( _
+    "    (symbol `Device:R` (pin_numbers hide) (pin_names (offset 0)) (in_bom yes) (on_board yes)" + N + _
+    "      (property `Reference` `R` (at 2.032 0 90) %s)" + N + _
+    "      (property `Value` `R` (at 0 0 90) %s)" + N + _
+    "      (property `Footprint` `` (at -1.778 0 90) %s)" + N + _
+    "      (symbol `R_0_1`" + N + _
+    "        (rectangle (start -1.016 -2.54) (end 1.016 2.54) (stroke (width 0.254) (type default)) (fill (type none)))" + N + _
+    "      )" + N + _
+    "      (symbol `R_1_1`" + N + _
+    "%s%s      )" + N + _
+    "    )" + N, _
+    [FX, FX, FXH, pin$("passive", 0, 3.81, 270, 1.27, "~", "1", FALSE), pin$("passive", 0, -3.81, 90, 1.27, "~", "2", FALSE)])))
+
+MAPPUT(BIB, "Test:Q_NPN", libSym("Q_NPN", "Package_TO_SOT_THT:TO-92_Inline", ["1", "2", "3"], [-5.08, 2.54, 2.54], [0.0, 5.08, -5.08], fmt$( _
+    "    (symbol `Test:Q_NPN` (pin_names (offset 0) hide) (in_bom yes) (on_board yes)" + N + _
+    "      (property `Reference` `Q` (at 5.08 1.27 0) %s)" + N + _
+    "      (property `Value` `Q_NPN` (at 5.08 -1.27 0) %s)" + N + _
+    "      (property `Footprint` `Package_TO_SOT_THT:TO-92_Inline` (at 5.08 -3.81 0) %s)" + N + _
+    "      (symbol `Q_NPN_0_1`" + N + _
+    "        (polyline (pts (xy 0.635 0.635) (xy 2.54 2.54)) (stroke (width 0) (type default)) (fill (type none)))" + N + _
+    "        (polyline (pts (xy 0.635 -0.635) (xy 2.54 -2.54) (xy 2.54 -2.54)) (stroke (width 0) (type default)) (fill (type none)))" + N + _
+    "        (polyline (pts (xy 0.635 1.905) (xy 0.635 -1.905) (xy 0.635 -1.905)) (stroke (width 0.508) (type default)) (fill (type none)))" + N + _
+    "        (polyline (pts (xy 1.27 -1.778) (xy 1.778 -1.27) (xy 2.286 -2.286) (xy 1.27 -1.778)) (stroke (width 0) (type default)) (fill (type outline)))" + N + _
+    "        (circle (center 1.27 0) (radius 2.8194) (stroke (width 0.254) (type default)) (fill (type none)))" + N + _
+    "      )" + N + _
+    "      (symbol `Q_NPN_1_1`" + N + _
+    "%s%s%s      )" + N + _
+    "    )" + N, _
+    [FX, FX, FXH, pin$("input", -5.08, 0, 0, 5.715, "B", "1", FALSE), pin$("passive", 2.54, 5.08, 270, 2.54, "C", "2", FALSE), pin$("passive", 2.54, -5.08, 90, 2.54, "E", "3", FALSE)])))
+
+DIM NAND_KOERPER AS STRING
+NAND_KOERPER = "        (arc (start 0 -3.81) (mid 3.81 0) (end 0 3.81) (stroke (width 0.254) (type default)) (fill (type background)))" + N + _
+    "        (polyline (pts (xy 0 3.81) (xy -3.81 3.81) (xy -3.81 -3.81) (xy 0 -3.81)) (stroke (width 0.254) (type default)) (fill (type background)))" + N
+MAPPUT(BIB, "Test:NAND2", libSym("74HC00", "Package_DIP:DIP-14_W7.62mm", ["1", "2", "3", "4", "5", "6"], [-7.62, -7.62, 7.62, -7.62, -7.62, 7.62], [2.54, -2.54, 0.0, 2.54, -2.54, 0.0], fmt$( _
+    "    (symbol `Test:NAND2` (in_bom yes) (on_board yes)" + N + _
+    "      (property `Reference` `U` (at 0 5.08 0) %s)" + N + _
+    "      (property `Value` `74HC00` (at 0 -5.08 0) %s)" + N + _
+    "      (property `Footprint` `Package_DIP:DIP-14_W7.62mm` (at 0 0 0) %s)" + N + _
+    "      (property `ki_description` `zwei NAND mit 2 Eingaengen` (at 0 0 0) %s)" + N + _
+    "      (symbol `NAND2_0_0`" + N + _
+    "%s%s      )" + N + _
+    "      (symbol `NAND2_1_1`" + N + NAND_KOERPER + _
+    "%s%s%s      )" + N + _
+    "      (symbol `NAND2_2_1`" + N + NAND_KOERPER + _
+    "%s%s%s      )" + N + _
+    "    )" + N, _
+    [FX, FX, FXH, FXH, _
+     pin$("power_in", 0, 7.62, 270, 0, "VCC", "14", TRUE), pin$("power_in", 0, -7.62, 90, 0, "GND", "7", TRUE), _
+     pin$("input", -7.62, 2.54, 0, 3.81, "A", "1", FALSE), pin$("input", -7.62, -2.54, 0, 3.81, "B", "2", FALSE), pin$("output", 7.62, 0, 180, 3.81, "Y", "3", FALSE), _
+     pin$("input", -7.62, 2.54, 0, 3.81, "A", "4", FALSE), pin$("input", -7.62, -2.54, 0, 3.81, "B", "5", FALSE), pin$("output", 7.62, 0, 180, 3.81, "Y", "6", FALSE)])))
+
+FUNCTION power$(name AS STRING, oben AS BOOLEAN) AS STRING
+    DIM y AS FLOAT : y = IIF(oben, 1.27, -1.27)
+    RETURN fmt$( _
+        "    (symbol `power:%s` (power) (pin_names (offset 0)) (in_bom yes) (on_board yes)" + N + _
+        "      (property `Reference` `#PWR` (at 0 -3.81 0) %s)" + N + _
+        "      (property `Value` `%s` (at 0 3.556 0) %s)" + N + _
+        "      (symbol `%s_0_1`" + N + _
+        "        (polyline (pts (xy 0 0) (xy 0 %s)) (stroke (width 0) (type default)) (fill (type none)))" + N + _
+        "        (polyline (pts (xy -1.27 %s) (xy 1.27 %s)) (stroke (width 0) (type default)) (fill (type none)))" + N + _
+        "      )" + N + _
+        "      (symbol `%s_1_1`" + N + _
+        "%s      )" + N + _
+        "    )" + N, _
+        [name, FXH, name, FX, name, f$(y), f$(y), f$(y), name, pin$("power_in", 0, 0, IIF(oben, 90, 270), 0, name, "1", TRUE)])
+END FUNCTION
+
+MAPPUT(BIB, "power:VCC", libSym("VCC", "", ["1"], [0.0], [0.0], power$("VCC", TRUE)))
+MAPPUT(BIB, "power:GND", libSym("GND", "", ["1"], [0.0], [0.0], power$("GND", FALSE)))
+
+DIM ROOT_UUID AS STRING : ROOT_UUID = u$()
+
+' Pins eines gesetzten Symbols: Nummer -> absolute Lage
+CLASS Punkte
+    DIM nrs AS ARRAY OF STRING
+    DIM x AS ARRAY OF FLOAT
+    DIM y AS ARRAY OF FLOAT
+    FUNCTION px(nr AS STRING) AS FLOAT
+        RETURN x[ARRAY_INDEXOF(nrs, nr)]
+    END FUNCTION
+    FUNCTION py(nr AS STRING) AS FLOAT
+        RETURN y[ARRAY_INDEXOF(nrs, nr)]
+    END FUNCTION
+END CLASS
+
+CLASS Blatt
+    DIM name AS STRING
+    DIM libs AS ARRAY OF STRING
+    DIM teile AS STRING
+    DIM rest AS STRING
+END CLASS
+
+FUNCTION blattNeu(name AS STRING) AS Blatt
+    DIM b AS Blatt : b = NEW Blatt()
+    b.name = name : b.libs = [] : b.teile = "" : b.rest = ""
+    RETURN b
+END FUNCTION
+
+' pfade: je Instanz "pfad|referenz"; leer = der Hauptpfad mit ref
+FUNCTION setzen(b AS Blatt, lib AS STRING, ref AS STRING, x AS FLOAT, y AS FLOAT, winkel AS INTEGER, spiegel AS STRING, einheit AS INTEGER, wert AS STRING, pfade AS ARRAY OF STRING) AS Punkte
+    DIM d AS LibSym : d = BIB[lib]
+    IF ARRAY_INDEXOF(b.libs, lib) < 0 THEN ARRAY_PUSH(b.libs, lib)
+    DIM sp AS STRING : sp = IIF(spiegel <> "", " (mirror " + spiegel + ")", "")
+    IF LEN(pfade) = 0 THEN pfade = ["/" + ROOT_UUID + "|" + ref]
+    DIM inst AS ARRAY OF STRING : inst = []
+    DIM pf AS STRING
+    FOR EACH pf IN pfade
+        DIM teil AS ARRAY OF STRING : teil = SPLIT$(pf, "|")
+        ARRAY_PUSH(inst, fmt$("(path `%s` (reference `%s`) (unit %s))", [teil[0], teil[1], STR$(einheit)]))
+    NEXT
+    b.teile = b.teile + fmt$( _
+        "  (symbol (lib_id `%s`) (at %s %s %s)%s (unit %s) (in_bom yes) (on_board yes) (dnp no)" + N + _
+        "    (uuid %s)" + N + _
+        "    (property `Reference` `%s` (at %s %s 0) %s)" + N + _
+        "    (property `Value` `%s` (at %s %s 0) %s)" + N + _
+        "    (property `Footprint` `%s` (at 0 0 0) %s)%s" + N + _
+        "    (instances (project `beispiel` %s))" + N + _
+        "  )" + N, _
+        [lib, f$(x), f$(y), STR$(winkel), sp, STR$(einheit), u$(), ref, f$(x + 3.81), f$(y - 2.54), FX, _
+         IIF(wert <> "", wert, d.wert), f$(x + 3.81), f$(y + 2.54), FX, d.fp, FXH, "", JOIN$(inst, " ")])
+    DIM t AS ARRAY OF INTEGER : t = transform(winkel, spiegel)
+    DIM p AS Punkte : p = NEW Punkte()
+    p.nrs = d.nrs : p.x = [] : p.y = []
+    DIM i AS INTEGER
+    FOR i = 0 TO LEN(d.nrs) - 1
+        ARRAY_PUSH(p.x, ROUND(x + t[0] * d.px[i] + t[1] * d.py[i], 4))
+        ARRAY_PUSH(p.y, ROUND(y + t[2] * d.px[i] + t[3] * d.py[i], 4))
+    NEXT
+    RETURN p
+END FUNCTION
+
+SUB draht(b AS Blatt, ax AS FLOAT, ay AS FLOAT, bx AS FLOAT, by AS FLOAT)
+    b.rest = b.rest + fmt$("  (wire (pts (xy %s %s) (xy %s %s)) (stroke (width 0) (type default)) (uuid %s))" + N, [f$(ax), f$(ay), f$(bx), f$(by), u$()])
+END SUB
+
+SUB label(b AS Blatt, art AS STRING, text AS STRING, x AS FLOAT, y AS FLOAT, winkel AS INTEGER, extra AS STRING)
+    b.rest = b.rest + fmt$("  (%s `%s`%s (at %s %s %s) (effects (font (size 1.27 1.27)) (justify left)) (uuid %s))" + N, [art, text, extra, f$(x), f$(y), STR$(winkel), u$()])
+END SUB
+
+' 2,54 mm vom Koerper weg, dort ein Label
+SUB stummel(b AS Blatt, mx AS FLOAT, my AS FLOAT, px AS FLOAT, py AS FLOAT, name AS STRING)
+    DIM dx AS FLOAT : dx = px - mx
+    DIM dy AS FLOAT : dy = py - my
+    DIM qx AS FLOAT, qy AS FLOAT
+    DIM w AS INTEGER
+    IF ABS(dx) >= ABS(dy) THEN
+        qx = px + IIF(dx > 0, 2.54, -2.54) : qy = py
+        w = IIF(dx > 0, 0, 180)
+    ELSE
+        qx = px : qy = py + IIF(dy > 0, 2.54, -2.54)
+        w = IIF(dy > 0, 270, 90)
+    END IF
+    draht(b, px, py, qx, qy)
+    label(b, "label", name, qx, qy, w, "")
+END SUB
+
+SUB alleStummel(b AS Blatt, mx AS FLOAT, my AS FLOAT, p AS Punkte, vor AS STRING, nrs AS ARRAY OF STRING)
+    DIM nr AS STRING
+    FOR EACH nr IN nrs
+        stummel(b, mx, my, p.px(nr), p.py(nr), vor + nr)
+    NEXT
+END SUB
+
+FUNCTION blattText$(b AS Blatt) AS STRING
+    DIM libs AS STRING : libs = ""
+    DIM sortiert AS ARRAY OF STRING : sortiert = b.libs
+    SORT(sortiert)
+    DIM k AS STRING
+    FOR EACH k IN sortiert
+        libs = libs + BIB[k].text
+    NEXT
+    RETURN fmt$("(kicad_sch (version 20230121) (generator eeschema)" + N + N + _
+        "  (uuid %s)" + N + N + _
+        "  (paper `A4`)" + N + N + _
+        "  (title_block" + N + _
+        "    (title `KiCad-Beispiel`)" + N + _
+        "    (rev `B`)" + N + _
+        "    (company `Funkenflug-Pruefung`)" + N + _
+        "  )" + N + N + _
+        "  (lib_symbols" + N + _
+        "%s  )" + N + N + _
+        "%s%s)" + N, _
+        [IIF(b.name = "haupt", ROOT_UUID, u$()), libs, b.rest, b.teile])
+END FUNCTION
+
+DIM haupt AS Blatt : haupt = blattNeu("haupt")
+' acht Lagen eines Transistors
+DIM lw AS ARRAY OF INTEGER : lw = [0, 90, 180, 270, 0, 90, 180, 270]
+DIM ls AS ARRAY OF STRING : ls = ["", "", "", "", "y", "x", "y", "x"]
+DIM i AS INTEGER
+FOR i = 0 TO 7
+    DIM qx AS FLOAT : qx = 25.4 * (i + 1)
+    DIM qref AS STRING : qref = "Q" + STR$(i + 1)
+    DIM pk AS Punkte : pk = setzen(haupt, "Test:Q_NPN", qref, qx, 50.8, lw[i], ls[i], 1, "", [])
+    alleStummel(haupt, qx, 50.8, pk, qref + "_", ["1", "2", "3"])
+NEXT
+' zwei Lagen eines Widerstands, R1 zwischen VCC und GND
+DIM pr1 AS Punkte : pr1 = setzen(haupt, "Device:R", "R1", 25.4, 88.9, 0, "", 1, "10k", [])
+DIM pv AS Punkte : pv = setzen(haupt, "power:VCC", "#PWR01", 25.4, 78.74, 0, "", 1, "", [])
+DIM pg AS Punkte : pg = setzen(haupt, "power:GND", "#PWR02", 25.4, 99.06, 0, "", 1, "", [])
+draht(haupt, pv.px("1"), pv.py("1"), pr1.px("1"), pr1.py("1"))
+draht(haupt, pr1.px("2"), pr1.py("2"), pg.px("1"), pg.py("1"))
+DIM pr2 AS Punkte : pr2 = setzen(haupt, "Device:R", "R2", 50.8, 88.9, 90, "", 1, "4k7", [])
+alleStummel(haupt, 50.8, 88.9, pr2, "R2_", ["1", "2"])
+' mehrteiliges IC, versteckte Versorgungs-Pins
+DIM einheit AS INTEGER
+FOR einheit = 1 TO 2
+    DIM ux AS FLOAT : ux = 76.2 + 38.1 * (einheit - 1)
+    DIM pu AS Punkte : pu = setzen(haupt, "Test:NAND2", "U1", ux, 88.9, 0, "", einheit, "", [])
+    alleStummel(haupt, ux, 88.9, pu, "U1" + MID$("AB", einheit - 1, 1) + "_", IIF(einheit = 1, ["1", "2", "3"], ["4", "5", "6"]))
+NEXT
+' Kreuzung mit Verbindungspunkt und ohne
+draht(haupt, 30.48, 139.7, 60.96, 139.7)
+draht(haupt, 45.72, 127, 45.72, 152.4)
+haupt.rest = haupt.rest + "  (junction (at 45.72 139.7) (diameter 0) (color 0 0 0 0) (uuid " + u$() + "))" + N
+label(haupt, "label", "KREUZ_A", 30.48, 139.7, 180, "")
+label(haupt, "label", "KREUZ_B", 45.72, 127, 90, "")
+draht(haupt, 66.04, 139.7, 96.52, 139.7)
+draht(haupt, 81.28, 127, 81.28, 152.4)
+label(haupt, "label", "FREI_C", 66.04, 139.7, 180, "")
+label(haupt, "label", "FREI_D", 81.28, 127, 90, "")
+' dasselbe Unterblatt zweimal (Filter, Filter2), je mit zwei Ports
+DIM BLATT1 AS STRING : BLATT1 = u$()
+DIM BLATT2 AS STRING : BLATT2 = u$()
+DIM bUid AS ARRAY OF STRING : bUid = [BLATT1, BLATT2]
+DIM bName AS ARRAY OF STRING : bName = ["Filter", "Filter2"]
+DIM bY AS ARRAY OF FLOAT : bY = [88.9, 119.38]
+DIM bVor AS ARRAY OF STRING : bVor = ["SIG", "SIG2"]
+FOR i = 0 TO 1
+    DIM y AS FLOAT : y = bY[i]
+    haupt.rest = haupt.rest + fmt$( _
+        "  (sheet (at 152.4 %s) (size 25.4 20.32) (fields_autoplaced)" + N + _
+        "    (stroke (width 0.1524) (type solid)) (fill (color 0 0 0 0.0000))" + N + _
+        "    (uuid %s)" + N + _
+        "    (property `Sheetname` `%s` (at 152.4 %s 0) (effects (font (size 1.27 1.27)) (justify left bottom)))" + N + _
+        "    (property `Sheetfile` `unterblatt.kicad_sch` (at 152.4 %s 0) (effects (font (size 1.27 1.27)) (justify left top)))" + N + _
+        "    (pin `EIN` input (at 152.4 %s 180) (effects (font (size 1.27 1.27)) (justify left)) (uuid %s))" + N + _
+        "    (pin `AUS` output (at 177.8 %s 0) (effects (font (size 1.27 1.27)) (justify right)) (uuid %s))" + N + _
+        "    (instances (project `beispiel` (path `/%s` (page `%s`))))" + N + _
+        "  )" + N, _
+        [f$(y), bUid[i], bName[i], f$(y - 0.7116), f$(y + 20.9046), f$(y + 5.08), u$(), f$(y + 5.08), u$(), ROOT_UUID, STR$(i + 2)])
+    draht(haupt, 142.24, y + 5.08, 152.4, y + 5.08)
+    label(haupt, "label", bVor[i] + "_EIN", 142.24, y + 5.08, 180, "")
+    draht(haupt, 177.8, y + 5.08, 187.96, y + 5.08)
+    label(haupt, "label", bVor[i] + "_AUS", 187.96, y + 5.08, 0, "")
+NEXT
+' was Funkenflug nicht kennt -> Hinweise
+haupt.rest = haupt.rest + q$("  (text `Hallo KiCad` (at 120 160 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid " + u$() + "))") + N
+' ein Bus D[0..1] mit zwei Eintraegen; die Drahtenden tragen D0 und D1
+haupt.rest = haupt.rest + "  (bus (pts (xy 120.65 165.1) (xy 146.05 165.1)) (stroke (width 0) (type default)) (uuid " + u$() + "))" + N
+label(haupt, "label", "D[0..1]", 125.73, 165.1, 0, "")
+DIM busX AS ARRAY OF FLOAT : busX = [130.81, 138.43]
+FOR i = 0 TO 1
+    haupt.rest = haupt.rest + "  (bus_entry (at " + f$(busX[i]) + " 165.1) (size 2.54 2.54) (stroke (width 0) (type default)) (uuid " + u$() + "))" + N
+    draht(haupt, busX[i] + 2.54, 167.64, busX[i] + 2.54, 172.72)
+    label(haupt, "label", "D" + STR$(i), busX[i] + 2.54, 172.72, 270, "")
+NEXT
+haupt.rest = haupt.rest + q$("  (bus_alias `ADR` (members `A0` `A1`))") + N
+
+DIM unter AS Blatt : unter = blattNeu("unter")
+DIM pr3 AS Punkte : pr3 = setzen(unter, "Device:R", "R3", 101.6, 76.2, 90, "", 1, "1k", _
+    ["/" + ROOT_UUID + "/" + BLATT1 + "|R3", "/" + ROOT_UUID + "/" + BLATT2 + "|R4"])
+draht(unter, 88.9, 76.2, pr3.px("1"), pr3.py("1"))
+draht(unter, pr3.px("2"), pr3.py("2"), 114.3, 76.2)
+label(unter, "hierarchical_label", "EIN", 88.9, 76.2, 180, " (shape input)")
+label(unter, "hierarchical_label", "AUS", 114.3, 76.2, 0, " (shape output)")
+
+WRITEALL(PATHJOIN(ZIEL, "beispiel.kicad_sch"), blattText$(haupt))
+WRITEALL(PATHJOIN(ZIEL, "unterblatt.kicad_sch"), blattText$(unter))
+
+' --- Symbolbibliotheken (.kicad_sym) fuer den Bibliotheks-Browser ---------------
+
+' im Schaltplan heissen Symbole "Bibliothek:Name", in der Bibliothek nur "Name";
+' in lib_symbols eine Stufe tiefer als in einer Bibliothek
+FUNCTION bibSymbol$(libId AS STRING, text AS STRING) AS STRING
+    DIM kurz AS STRING : kurz = MID$(libId, INSTR(libId, ":") + 1)
+    DIM t AS STRING : t = REPLACE$(text, CHR$(34) + libId + CHR$(34), CHR$(34) + kurz + CHR$(34))
+    DIM z AS ARRAY OF STRING : z = SPLIT$(t, N)
+    DIM k AS INTEGER
+    FOR k = 0 TO LEN(z) - 1
+        IF STARTSWITH(z[k], "  ") THEN z[k] = MID$(z[k], 2)
+    NEXT
+    RETURN JOIN$(z, N)
+END FUNCTION
+
+FUNCTION bibliothek$(tabs AS BOOLEAN, eineZeile AS BOOLEAN) AS STRING
+    DIM r AS STRING : r = REPLACE$(bibSymbol$("Device:R", BIB["Device:R"].text), q$("(property `Value` `R`"), _
+        fmt$("(property `Description` `Widerstand` (at 0 0 0) %s)" + N + "      (property `ki_keywords` `R res resistor` (at 0 0 0) %s)" + N + "      (property `Value` `R`", [FXH, FXH]))
+    DIM klein AS STRING : klein = fmt$( _
+        "  (symbol `R_Small` (extends `R`)" + N + _
+        "    (property `Reference` `R` (at 0 0 0) %s)" + N + _
+        "    (property `Value` `R_Small` (at 0 0 0) %s)" + N + _
+        "    (property `Description` `Widerstand, klein` (at 0 0 0) %s)" + N + _
+        "  )" + N, [FX, FX, FXH])
+    DIM t AS STRING : t = "(kicad_symbol_lib (version 20231120) (generator kicad_symbol_editor)" + N + r + klein + _
+        bibSymbol$("Test:NAND2", BIB["Test:NAND2"].text) + bibSymbol$("power:GND", BIB["power:GND"].text) + ")" + N
+    DIM z AS ARRAY OF STRING : z = SPLIT$(t, N)
+    DIM k AS INTEGER
+    IF tabs THEN
+        ' KiCad 9: Tabs statt je zwei Leerzeichen
+        FOR k = 0 TO LEN(z) - 1
+            DIM ohne AS STRING : ohne = LTRIM$(z[k])
+            z[k] = REPEAT$(CHR$(9), (LEN(z[k]) - LEN(ohne)) \ 2) + ohne
+        NEXT
+    END IF
+    IF eineZeile THEN
+        FOR k = 0 TO LEN(z) - 1
+            z[k] = TRIM$(z[k])
+        NEXT
+        RETURN JOIN$(z, " ")
+    END IF
+    RETURN JOIN$(z, N)
+END FUNCTION
+
+WRITEALL(PATHJOIN(ZIEL, "testbib.kicad_sym"), bibliothek$(FALSE, FALSE))
+WRITEALL(PATHJOIN(ZIEL, "testbib9.kicad_sym"), bibliothek$(TRUE, FALSE))
+WRITEALL(PATHJOIN(ZIEL, "testbib_zeile.kicad_sym"), bibliothek$(FALSE, TRUE))
+PRINT "geschrieben nach "; ZIEL; ": beispiel.kicad_sch, unterblatt.kicad_sch, testbib.kicad_sym, testbib9.kicad_sym, testbib_zeile.kicad_sym"

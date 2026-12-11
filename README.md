@@ -589,7 +589,8 @@ und spiegelt *nach* dem Drehen („mirror x" = oben/unten). Funkenflug dreht im
 Uhrzeigersinn und spiegelt links/rechts. Die Umrechnung (`mirror x` = links/
 rechts + 180°) prüft `pruef_kern.dh` an einer Testdatei mit allen acht Lagen:
 jeder Pin muss auf dem Drahtende liegen, das mit KiCads eigener
-Transform-Rechnung erzeugt wurde (`daten/kicad/erzeugen.py`).
+Transform-Rechnung erzeugt wurde (`daten/kicad/erzeugen.dh`, ohne Teile von
+Funkenflug; `kicad_testdaten.dhtest` hält die Dateien und den Erzeuger gleich).
 
 **Busse** kommen mit: das Label auf dem Bus wird sein Name, jeder
 Bus-Eintrag (der Schrägstrich) ein Draht, der auf dem Bus endet – also ein
