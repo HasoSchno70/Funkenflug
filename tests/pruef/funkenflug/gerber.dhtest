@@ -1,0 +1,97 @@
+' Der Gerber-Gegentest daten/gerber_pruefen.dh, unabhaengig von Funkenflug:
+' pruef_kern.dh schreibt zwei Saetze (Lochraster, Streifenraster) samt den
+' erwarteten Netzen (FUNKENFLUG_GERBER_ORDNER), der Gegentest rechnet aus der
+' Geometrie die Kupferinseln nach. Dazu zwei absichtlich beschaedigte Saetze:
+' ohne die Loetbahnen unten zerfallen die Netze, eine Bahn oben zwischen zwei
+' Netzen ist ein Kurzschluss.
+
+=== gerber-saetze halten dem gegentest stand
+IMPORT "helfer.dh"
+--- argumente
+{sammlung}/../../..
+--- umgebung
+FUNKENFLUG_NGSPICE=aus
+FUNKENFLUG_GERBER_ORDNER={fall}
+--- datei helfer.dh
+IMPORT "{sammlung}/../../../pruef_kern.dh"
+--- datei pfade.dh
+IMPORT "{sammlung}/../_hilfen/dhrtlauf.dh"
+CONST GEGEN = "{sammlung}/../../../daten/gerber_pruefen.dh"
+--- nachher
+IMPORT "regex"
+IMPORT "pfade.dh"
+
+SUB gegentest(zip AS STRING, erw AS STRING, bild AS STRING)
+    IF bild = "" THEN
+        dlStarten(["run", GEGEN, "--", CWD$() + "/" + zip, CWD$() + "/" + erw])
+    ELSE
+        dlStarten(["run", GEGEN, "--", CWD$() + "/" + zip, CWD$() + "/" + erw, CWD$() + "/" + bild])
+    END IF
+    PRINT dlAus;
+    PRINT "rueckgabe "; dlCode
+    IF dlErr <> "" THEN PRINT "stderr: "; dlErr
+END SUB
+
+' Einen Satz mit geaenderter Lage neu packen
+SUB umpacken(quelle AS STRING, ziel AS STRING, lage AS STRING, inhalt AS STRING)
+    DIM namen AS ARRAY OF STRING : namen = ZIP_LIST(quelle)
+    DIM inhalte AS ARRAY OF STRING : inhalte = []
+    DIM n AS STRING
+    FOR EACH n IN namen
+        IF ENDSWITH(n, "-" + lage + ".gbr") THEN ARRAY_PUSH(inhalte, inhalt) ELSE ARRAY_PUSH(inhalte, ZIP_READ$(quelle, n))
+    NEXT
+    ZIP_WRITE(ziel, namen, inhalte)
+END SUB
+
+FUNCTION lageText$(zip AS STRING, lage AS STRING) AS STRING
+    DIM n AS STRING
+    FOR EACH n IN ZIP_LIST(zip)
+        IF ENDSWITH(n, "-" + lage + ".gbr") THEN RETURN ZIP_READ$(zip, n)
+    NEXT
+    RETURN ""
+END FUNCTION
+
+gegentest("loch.zip", "loch.erwartet", "loch.png")
+gegentest("streifen.zip", "streifen.erwartet", "")
+DIM bild AS IMAGE : bild = LOADIMAGE("loch.png")
+PRINT "bild: "; IMAGE_WIDTH(bild) > 100; " "; IMAGE_HEIGHT(bild) > 100
+
+' 1) die Loetbahnen unten weg: jede Zeichenlinie (D01) der Lage B_Cu
+DIM zeilen AS ARRAY OF STRING : zeilen = []
+DIM z AS STRING
+FOR EACH z IN SPLIT$(lageText$("loch.zip", "B_Cu"), CHR$(10))
+    IF NOT ENDSWITH(z, "D01*") THEN ARRAY_PUSH(zeilen, z)
+NEXT
+umpacken("loch.zip", "ohne_bahnen.zip", "B_Cu", JOIN$(zeilen, CHR$(10)))
+gegentest("ohne_bahnen.zip", "loch.erwartet", "")
+
+' 2) oben eine Bahn vom ersten Loch zum ersten Loch eines anderen Netzes
+DIM erw AS ARRAY OF STRING : erw = SPLIT$(REPLACE$(READALL$("loch.erwartet"), CHR$(13), ""), CHR$(10))
+DIM a AS ARRAY OF STRING : a = SPLIT$(erw[0], " ")
+DIM b AS ARRAY OF STRING
+FOR EACH z IN erw
+    b = SPLIT$(z, " ")
+    IF b[0] = "P" AND b[3] <> a[3] THEN EXIT FOR
+NEXT
+PRINT "kurzschluss zwischen "; a[3]; " und "; b[3]
+DIM oben AS STRING : oben = lageText$("loch.zip", "F_Cu")
+DIM blende AS STRING : blende = MID$(REGEX_FIND(oben, "%ADD[0-9]+"), 4)
+DIM brei AS STRING
+brei = "D" + blende + "*" + CHR$(10) + "X" + STR$(ROUND(VAL(a[1]) * 1000000)) + "Y" + STR$(ROUND(VAL(a[2]) * 1000000)) + "D02*" + CHR$(10) + "X" + STR$(ROUND(VAL(b[1]) * 1000000)) + "Y" + STR$(ROUND(VAL(b[2]) * 1000000)) + "D01*" + CHR$(10) + "M02*"
+umpacken("loch.zip", "kurz.zip", "F_Cu", REPLACE$(oben, "M02*", brei))
+gegentest("kurz.zip", "loch.erwartet", "")
+--- erwartet
+loch.zip: 6 Bohrungen, 3 Netze, OK
+rueckgabe 0
+streifen.zip: 12 Bohrungen, 3 Netze, OK
+rueckgabe 0
+bild: TRUE TRUE
+ohne_bahnen.zip: 6 Bohrungen, 3 Netze, 3 Fehler
+  Netz VCC zerfaellt in 2 Inseln
+  Netz N1 zerfaellt in 2 Inseln
+  Netz GND zerfaellt in 2 Inseln
+rueckgabe 1
+kurzschluss zwischen VCC und N1
+kurz.zip: 6 Bohrungen, 3 Netze, 1 Fehler
+  Kurzschluss: N1, VCC
+rueckgabe 1

@@ -1,0 +1,399 @@
+' Gegenpruefung des Gerber-Exports, unabhaengig von Funkenflug (kein IMPORT
+' aus kern/ -- was hier steht, rechnet der Export nicht mit).
+'
+'     dhrt run daten/gerber_pruefen.dh -- platine.zip platine.erwartet [bild.png]
+'
+' Liest die Gerber-Lagen und die Excellon-Bohrdatei, rechnet aus der GEOMETRIE
+' (sich beruehrende Augen und Bahnen je Lage, durchkontaktierte Bohrungen,
+' Drahtbruecken aus der .erwartet-Datei) die Kupferinseln aus und vergleicht
+' sie mit den Netzen, die Funkenflug je Loch nennt:
+'
+'   * jedes Loch eines Bauteils ist gebohrt und hat oben und unten ein Auge,
+'   * zwei Loecher im selben Netz liegen auf derselben Insel (nichts fehlt),
+'   * zwei Loecher verschiedener Netze nie (kein Kurzschluss),
+'   * Kupfer haelt Abstand zum Rand, alles liegt im Umriss.
+'
+' Mit bild.png wird ausserdem eine Ansicht von oben gezeichnet. Rueckgabe 0
+' ohne Befund, 1 mit Befunden, 2 wenn eine Datei nicht lesbar ist.
+'
+' Die .erwartet-Datei schreibt pruef_kern.dh (FUNKENFLUG_GERBER_ORDNER): je
+' Loch "P x y NETZ", je Drahtbruecke "B x1 y1 x2 y2", Masse in mm.
+IMPORT "regex"
+IMPORT "imgfx"
+
+' Eine Lage: Blitze (Augen) und Linien (Bahnen) mit ihrem Durchmesser
+CLASS Lage
+    DIM bx AS ARRAY OF FLOAT
+    DIM by AS ARRAY OF FLOAT
+    DIM bd AS ARRAY OF FLOAT
+    DIM lx1 AS ARRAY OF FLOAT
+    DIM ly1 AS ARRAY OF FLOAT
+    DIM lx2 AS ARRAY OF FLOAT
+    DIM ly2 AS ARRAY OF FLOAT
+    DIM ld AS ARRAY OF FLOAT
+END CLASS
+
+' Ein Kupferstueck beider Lagen: Auge (Punkt) oder Bahn (Strecke)
+CLASS Stueck
+    DIM lage AS STRING
+    DIM auge AS BOOLEAN
+    DIM x1 AS FLOAT
+    DIM y1 AS FLOAT
+    DIM x2 AS FLOAT
+    DIM y2 AS FLOAT
+    DIM r AS FLOAT
+END CLASS
+
+' Die Zahl hinter `zeichen` in einem Befehl wie X1200Y-300D01 ("" = fehlt)
+FUNCTION gbWert$(b AS STRING, zeichen AS STRING) AS STRING
+    DIM p AS INTEGER : p = INSTR(b, zeichen)
+    IF p < 0 THEN RETURN ""
+    DIM i AS INTEGER : i = p + 1
+    WHILE i < LEN(b) AND INSTR("-0123456789.", MID$(b, i, 1)) >= 0
+        i = i + 1
+    WEND
+    RETURN MID$(b, p + 1, i - p - 1)
+END FUNCTION
+
+FUNCTION gerberLesen(text AS STRING) AS Lage
+    DIM g AS Lage : g = NEW Lage()
+    DIM blenden AS MAP OF FLOAT : blenden = {}
+    DIM fs AS INTEGER : fs = -1
+    DIM aktiv AS STRING : aktiv = ""
+    DIM x AS FLOAT : x = 0.0
+    DIM y AS FLOAT : y = 0.0
+    DIM teil AS STRING
+    FOR EACH teil IN REGEX_FIND_ALL(text, "%[^%]*%|[^*%]+\*")
+        teil = TRIM$(teil)
+        IF LEFT$(teil, 1) = "%" THEN
+            DIM inhalt AS STRING : inhalt = REPLACE$(teil, "%", "")
+            IF RIGHT$(inhalt, 1) = "*" THEN inhalt = LEFT$(inhalt, LEN(inhalt) - 1)
+            IF REGEX_TEST(inhalt, "^FSLAX[0-9][0-9]Y[0-9][0-9]") THEN fs = VAL(MID$(inhalt, 6, 1))
+            IF REGEX_TEST(inhalt, "^ADD[0-9]+C,[0-9.]+") THEN
+                DIM komma AS INTEGER : komma = INSTR(inhalt, "C,")
+                MAPPUT(blenden, MID$(inhalt, 3, komma - 3), VAL(MID$(inhalt, komma + 2)))
+            END IF
+            IF LEFT$(inhalt, 2) = "MO" AND inhalt <> "MOMM" THEN THROW "nicht mm: " + inhalt
+            CONTINUE
+        END IF
+        DIM b AS STRING : b = TRIM$(LEFT$(teil, LEN(teil) - 1))
+        IF b = "" OR LEFT$(b, 3) = "G04" THEN CONTINUE
+        IF REGEX_TEST(b, "^D[0-9]+$") THEN
+            IF VAL(MID$(b, 1)) >= 10 THEN
+                aktiv = MID$(b, 1)
+                IF NOT MAPHAS(blenden, aktiv) THEN THROW "Blende D" + aktiv + " vor ihrer Definition benutzt"
+                CONTINUE
+            END IF
+        END IF
+        IF b = "G01" OR b = "M02" OR b = "G75" OR b = "G74" THEN CONTINUE
+        IF NOT REGEX_TEST(b, "^(X-?[0-9]+)?(Y-?[0-9]+)?D0[123]$") THEN THROW "unbekannter Befehl: " + b
+        IF fs < 0 THEN THROW "Koordinaten vor %FS"
+        DIM nx AS FLOAT : nx = x
+        DIM ny AS FLOAT : ny = y
+        IF gbWert$(b, "X") <> "" THEN nx = VAL(gbWert$(b, "X")) / (10 ^ fs)
+        IF gbWert$(b, "Y") <> "" THEN ny = VAL(gbWert$(b, "Y")) / (10 ^ fs)
+        DIM op AS STRING : op = RIGHT$(b, 1)
+        IF op <> "2" AND aktiv = "" THEN THROW "Zeichnen ohne Blende"
+        IF op = "1" THEN
+            ARRAY_PUSH(g.lx1, x) : ARRAY_PUSH(g.ly1, y)
+            ARRAY_PUSH(g.lx2, nx) : ARRAY_PUSH(g.ly2, ny)
+            ARRAY_PUSH(g.ld, blenden[aktiv])
+        ELSEIF op = "3" THEN
+            ARRAY_PUSH(g.bx, nx) : ARRAY_PUSH(g.by, ny)
+            ARRAY_PUSH(g.bd, blenden[aktiv])
+        END IF
+        x = nx
+        y = ny
+    NEXT
+    IF NOT ENDSWITH(RTRIM$(text), "M02*") THEN THROW "kein M02 am Ende"
+    RETURN g
+END FUNCTION
+
+' Bohrungen: je Loch x, y und Durchmesser (drei Felder gleicher Laenge)
+DIM bohrX AS ARRAY OF FLOAT
+DIM bohrY AS ARRAY OF FLOAT
+DIM bohrD AS ARRAY OF FLOAT
+
+SUB bohrungenLesen(text AS STRING)
+    DIM werkzeuge AS MAP OF FLOAT : werkzeuge = {}
+    DIM aktiv AS STRING : aktiv = ""
+    DIM kopf AS BOOLEAN : kopf = TRUE
+    DIM z AS STRING
+    FOR EACH z IN SPLIT$(REPLACE$(text, CHR$(13), ""), CHR$(10))
+        z = TRIM$(z)
+        IF kopf THEN
+            IF REGEX_TEST(z, "^T[0-9]+C[0-9.]+$") THEN MAPPUT(werkzeuge, MID$(z, 1, INSTR(z, "C") - 1), VAL(MID$(z, INSTR(z, "C") + 1)))
+            IF z = "%" THEN kopf = FALSE
+            CONTINUE
+        END IF
+        IF REGEX_TEST(z, "^T[0-9]+$") THEN
+            aktiv = MID$(z, 1)
+            CONTINUE
+        END IF
+        IF REGEX_TEST(z, "^X-?[0-9.]+Y-?[0-9.]+$") THEN
+            ARRAY_PUSH(bohrX, VAL(gbWert$(z, "X")))
+            ARRAY_PUSH(bohrY, VAL(gbWert$(z, "Y")))
+            ARRAY_PUSH(bohrD, werkzeuge[aktiv])
+        END IF
+    NEXT
+    IF NOT CONTAINS(text, "METRIC") OR NOT ENDSWITH(RTRIM$(text), "M30") THEN THROW "Bohrdatei: METRIC/M30 fehlt"
+END SUB
+
+FUNCTION abstandPunktStrecke(px AS FLOAT, py AS FLOAT, x1 AS FLOAT, y1 AS FLOAT, x2 AS FLOAT, y2 AS FLOAT) AS FLOAT
+    DIM dx AS FLOAT : dx = x2 - x1
+    DIM dy AS FLOAT : dy = y2 - y1
+    DIM l2 AS FLOAT : l2 = dx * dx + dy * dy
+    DIM t AS FLOAT : t = 0.0
+    IF l2 <> 0 THEN t = MAX(0.0, MIN(1.0, ((px - x1) * dx + (py - y1) * dy) / l2))
+    RETURN HYPOT(px - (x1 + t * dx), py - (y1 + t * dy))
+END FUNCTION
+
+FUNCTION kreuz(ox AS FLOAT, oy AS FLOAT, px AS FLOAT, py AS FLOAT, qx AS FLOAT, qy AS FLOAT) AS FLOAT
+    RETURN (px - ox) * (qy - oy) - (py - oy) * (qx - ox)
+END FUNCTION
+
+' Kleinster Abstand zweier Strecken; schneiden sie sich, 0
+FUNCTION streckenAbstand(a AS Stueck, b AS Stueck) AS FLOAT
+    DIM d1 AS FLOAT : d1 = kreuz(b.x1, b.y1, b.x2, b.y2, a.x1, a.y1)
+    DIM d2 AS FLOAT : d2 = kreuz(b.x1, b.y1, b.x2, b.y2, a.x2, a.y2)
+    DIM d3 AS FLOAT : d3 = kreuz(a.x1, a.y1, a.x2, a.y2, b.x1, b.y1)
+    DIM d4 AS FLOAT : d4 = kreuz(a.x1, a.y1, a.x2, a.y2, b.x2, b.y2)
+    IF ((d1 > 0) <> (d2 > 0)) AND ((d3 > 0) <> (d4 > 0)) AND d1 <> 0 AND d2 <> 0 AND d3 <> 0 AND d4 <> 0 THEN RETURN 0.0
+    RETURN MIN(MIN(abstandPunktStrecke(a.x1, a.y1, b.x1, b.y1, b.x2, b.y2), abstandPunktStrecke(a.x2, a.y2, b.x1, b.y1, b.x2, b.y2)), _
+               MIN(abstandPunktStrecke(b.x1, b.y1, a.x1, a.y1, a.x2, a.y2), abstandPunktStrecke(b.x2, b.y2, a.x1, a.y1, a.x2, a.y2)))
+END FUNCTION
+
+' Vereinigung (Union-Find) ueber Kupferstuecke und Bohrungen
+DIM uf AS ARRAY OF INTEGER
+
+FUNCTION ufWurzel(i AS INTEGER) AS INTEGER
+    WHILE uf[i] <> i
+        uf[i] = uf[uf[i]]
+        i = uf[i]
+    WEND
+    RETURN i
+END FUNCTION
+
+SUB ufVereinen(a AS INTEGER, b AS INTEGER)
+    uf[ufWurzel(a)] = ufWurzel(b)
+END SUB
+
+FUNCTION f2$(x AS FLOAT) AS STRING
+    RETURN FORMAT$(x, "0.00")
+END FUNCTION
+
+DIM stuecke AS ARRAY OF Stueck
+DIM fehler AS ARRAY OF STRING
+
+FUNCTION lochIndex(x AS FLOAT, y AS FLOAT) AS INTEGER
+    DIM k AS INTEGER
+    FOR k = 0 TO LEN(bohrX) - 1
+        IF ABS(bohrX[k] - x) < 0.001 AND ABS(bohrY[k] - y) < 0.001 THEN RETURN LEN(stuecke) + k
+    NEXT
+    RETURN -1
+END FUNCTION
+
+' "|a|b|" um n ergaenzen, wenn es noch fehlt
+FUNCTION mengeDazu$(menge AS STRING, n AS STRING) AS STRING
+    IF menge = "" THEN menge = "|"
+    IF INSTR(menge, "|" + n + "|") >= 0 THEN RETURN menge
+    RETURN menge + n + "|"
+END FUNCTION
+
+FUNCTION mengeTeile(menge AS STRING) AS ARRAY OF STRING
+    DIM r AS ARRAY OF STRING : r = []
+    DIM t AS STRING
+    FOR EACH t IN SPLIT$(menge, "|")
+        IF t <> "" THEN ARRAY_PUSH(r, t)
+    NEXT
+    RETURN r
+END FUNCTION
+
+SUB zeichnen(lagen AS MAP OF Lage, xmin AS FLOAT, ymin AS FLOAT, xmax AS FLOAT, ymax AS FLOAT, pfad AS STRING)
+    DIM s AS FLOAT : s = 24
+    DIM w AS INTEGER : w = INT((xmax - xmin) * s) + 1
+    DIM h AS INTEGER : h = INT((ymax - ymin) * s) + 1
+    DIM bild AS IMAGE : bild = IMAGE_NEW(w, h, &H123C1E)
+    DIM namen AS ARRAY OF STRING : namen = ["B_Cu", "F_Cu", "F_SilkS"]
+    DIM farben AS ARRAY OF INTEGER : farben = [&H3C6EC8, &HC8783C, &HEBEBEB]
+    DIM k AS INTEGER, i AS INTEGER
+    FOR k = 0 TO 2
+        DIM g AS Lage : g = lagen[namen[k]]
+        FOR i = 0 TO LEN(g.lx1) - 1
+            IMAGE_POLYLINE(bild, [(g.lx1[i] - xmin) * s, (g.lx2[i] - xmin) * s], [(ymax - g.ly1[i]) * s, (ymax - g.ly2[i]) * s], MAX(1, INT(g.ld[i] * s)), farben[k])
+        NEXT
+        FOR i = 0 TO LEN(g.bx) - 1
+            IMAGE_FILL_ELLIPSE(bild, (g.bx[i] - xmin) * s, (ymax - g.by[i]) * s, g.bd[i] / 2 * s, g.bd[i] / 2 * s, farben[k])
+        NEXT
+    NEXT
+    FOR i = 0 TO LEN(bohrX) - 1
+        IMAGE_FILL_ELLIPSE(bild, (bohrX[i] - xmin) * s, (ymax - bohrY[i]) * s, bohrD[i] / 2 * s, bohrD[i] / 2 * s, &H0A0A0A)
+    NEXT
+    IMAGE_SAVE(bild, pfad)
+END SUB
+
+' --- Hauptteil ---------------------------------------------------------------
+
+IF ARGC() < 2 THEN
+    PRINT "Aufruf: dhrt run gerber_pruefen.dh -- platine.zip platine.erwartet [bild.png]"
+    EXIT(2)
+END IF
+DIM zipPfad AS STRING : zipPfad = ARGPATH$(0)
+DIM erwPfad AS STRING : erwPfad = ARGPATH$(1)
+DIM bildPfad AS STRING : bildPfad = IIF(ARGC() > 2, ARGPATH$(2), "")
+
+DIM lagen AS MAP OF Lage : lagen = {}
+fehler = []
+TRY
+    DIM n AS STRING
+    DIM drl AS STRING : drl = ""
+    FOR EACH n IN ZIP_LIST(zipPfad)
+        IF ENDSWITH(n, ".gbr") THEN
+            DIM name AS STRING : name = MID$(n, INSTRREV(n, "-") + 1)
+            MAPPUT(lagen, LEFT$(name, LEN(name) - 4), gerberLesen(ZIP_READ$(zipPfad, n)))
+        ELSEIF ENDSWITH(n, ".drl") AND drl = "" THEN
+            drl = ZIP_READ$(zipPfad, n)
+        END IF
+    NEXT
+    DIM muss AS STRING
+    FOR EACH muss IN ["F_Cu", "B_Cu", "F_Mask", "B_Mask", "F_SilkS", "Edge_Cuts"]
+        IF NOT MAPHAS(lagen, muss) THEN THROW "Lage fehlt: " + muss
+    NEXT
+    bohrungenLesen(drl)
+CATCH e
+    PRINT zipPfad; ": nicht lesbar -- "; e
+    EXIT(2)
+END TRY
+
+' Umriss
+DIM rand AS Lage : rand = lagen["Edge_Cuts"]
+DIM xmin AS FLOAT : xmin = 1E9
+DIM xmax AS FLOAT : xmax = -1E9
+DIM ymin AS FLOAT : ymin = 1E9
+DIM ymax AS FLOAT : ymax = -1E9
+DIM i AS INTEGER, j AS INTEGER, k AS INTEGER
+FOR i = 0 TO LEN(rand.lx1) - 1
+    xmin = MIN(xmin, MIN(rand.lx1[i], rand.lx2[i])) : xmax = MAX(xmax, MAX(rand.lx1[i], rand.lx2[i]))
+    ymin = MIN(ymin, MIN(rand.ly1[i], rand.ly2[i])) : ymax = MAX(ymax, MAX(rand.ly1[i], rand.ly2[i]))
+NEXT
+
+' Kupferstuecke beider Lagen
+stuecke = []
+DIM ln AS STRING
+FOR EACH ln IN ["F_Cu", "B_Cu"]
+    DIM g AS Lage : g = lagen[ln]
+    FOR i = 0 TO LEN(g.bx) - 1
+        DIM a AS Stueck : a = NEW Stueck()
+        a.lage = ln : a.auge = TRUE : a.x1 = g.bx[i] : a.y1 = g.by[i] : a.x2 = g.bx[i] : a.y2 = g.by[i] : a.r = g.bd[i] / 2
+        ARRAY_PUSH(stuecke, a)
+    NEXT
+    FOR i = 0 TO LEN(g.lx1) - 1
+        DIM l AS Stueck : l = NEW Stueck()
+        l.lage = ln : l.auge = FALSE : l.x1 = g.lx1[i] : l.y1 = g.ly1[i] : l.x2 = g.lx2[i] : l.y2 = g.ly2[i] : l.r = g.ld[i] / 2
+        ARRAY_PUSH(stuecke, l)
+    NEXT
+NEXT
+DIM st AS Stueck
+FOR EACH st IN stuecke
+    DIM px AS ARRAY OF FLOAT : px = IIF(st.auge, [st.x1], [st.x1, st.x2])
+    DIM py AS ARRAY OF FLOAT : py = IIF(st.auge, [st.y1], [st.y1, st.y2])
+    FOR k = 0 TO LEN(px) - 1
+        IF px[k] - st.r < xmin + 0.2 OR px[k] + st.r > xmax - 0.2 OR py[k] - st.r < ymin + 0.2 OR py[k] + st.r > ymax - 0.2 THEN
+            ARRAY_PUSH(fehler, "Kupfer zu nah am Rand bei " + f2$(px[k]) + "/" + f2$(py[k]) + " (" + st.lage + ")")
+        END IF
+    NEXT
+NEXT
+
+uf = []
+FOR i = 0 TO LEN(stuecke) + LEN(bohrX) - 1
+    ARRAY_PUSH(uf, i)
+NEXT
+' Beruehrung je Lage
+FOR i = 0 TO LEN(stuecke) - 1
+    FOR j = i + 1 TO LEN(stuecke) - 1
+        DIM sa AS Stueck : sa = stuecke[i]
+        DIM sb AS Stueck : sb = stuecke[j]
+        IF sa.lage <> sb.lage THEN CONTINUE
+        DIM d AS FLOAT
+        IF sa.auge AND sb.auge THEN
+            d = HYPOT(sa.x1 - sb.x1, sa.y1 - sb.y1)
+        ELSEIF sa.auge THEN
+            d = abstandPunktStrecke(sa.x1, sa.y1, sb.x1, sb.y1, sb.x2, sb.y2)
+        ELSEIF sb.auge THEN
+            d = abstandPunktStrecke(sb.x1, sb.y1, sa.x1, sa.y1, sa.x2, sa.y2)
+        ELSE
+            d = streckenAbstand(sa, sb)
+        END IF
+        IF d < sa.r + sb.r - 0.000001 THEN ufVereinen(i, j)
+    NEXT
+NEXT
+' Eine Bohrung verbindet die Augen oben und unten an ihrer Stelle
+FOR k = 0 TO LEN(bohrX) - 1
+    DIM oben AS BOOLEAN : oben = FALSE
+    DIM unten AS BOOLEAN : unten = FALSE
+    FOR i = 0 TO LEN(stuecke) - 1
+        st = stuecke[i]
+        IF st.auge AND HYPOT(st.x1 - bohrX[k], st.y1 - bohrY[k]) < 0.001 THEN
+            ufVereinen(LEN(stuecke) + k, i)
+            IF st.r * 2 < bohrD[k] + 0.3 THEN ARRAY_PUSH(fehler, "Restring zu schmal bei " + f2$(bohrX[k]) + "/" + f2$(bohrY[k]))
+            IF st.lage = "F_Cu" THEN oben = TRUE
+            IF st.lage = "B_Cu" THEN unten = TRUE
+        END IF
+    NEXT
+    IF NOT (oben AND unten) THEN ARRAY_PUSH(fehler, "Bohrung ohne Auge oben/unten bei " + f2$(bohrX[k]) + "/" + f2$(bohrY[k]))
+NEXT
+
+' Erwartete Netze und Drahtbruecken
+DIM netzVon AS MAP OF STRING : netzVon = {}
+DIM ez AS STRING
+FOR EACH ez IN SPLIT$(REPLACE$(READALL$(erwPfad), CHR$(13), ""), CHR$(10))
+    IF ez = "" THEN CONTINUE
+    DIM t AS ARRAY OF STRING : t = SPLIT$(ez, " ")
+    IF t[0] = "B" AND LEN(t) >= 5 THEN
+        DIM la AS INTEGER : la = lochIndex(VAL(t[1]), VAL(t[2]))
+        DIM lb AS INTEGER : lb = lochIndex(VAL(t[3]), VAL(t[4]))
+        IF la < 0 OR lb < 0 THEN
+            ARRAY_PUSH(fehler, "Bruecke ohne Bohrung: " + ez)
+        ELSE
+            ufVereinen(la, lb)
+        END IF
+    ELSEIF t[0] = "P" AND LEN(t) >= 4 THEN
+        DIM lk AS INTEGER : lk = lochIndex(VAL(t[1]), VAL(t[2]))
+        IF lk < 0 THEN
+            ARRAY_PUSH(fehler, "Bein nicht gebohrt: " + ez)
+        ELSE
+            ' der Netzname ist der Rest der Zeile (er darf Leerzeichen haben)
+            MAPPUT(netzVon, STR$(lk), MID$(ez, LEN(t[0]) + LEN(t[1]) + LEN(t[2]) + 3))
+        END IF
+    END IF
+NEXT
+
+' Inseln gegen Netze
+DIM inselNetze AS MAP OF STRING : inselNetze = {}
+DIM netzInseln AS MAP OF STRING : netzInseln = {}
+DIM schluessel AS STRING
+FOR EACH schluessel IN MAPKEYS(netzVon)
+    DIM insel AS STRING : insel = STR$(ufWurzel(VAL(schluessel)))
+    DIM netz AS STRING : netz = netzVon[schluessel]
+    MAPPUT(inselNetze, insel, mengeDazu$(IIF(MAPHAS(inselNetze, insel), inselNetze[insel], ""), netz))
+    MAPPUT(netzInseln, netz, mengeDazu$(IIF(MAPHAS(netzInseln, netz), netzInseln[netz], ""), insel))
+NEXT
+FOR EACH schluessel IN MAPKEYS(inselNetze)
+    DIM ns AS ARRAY OF STRING : ns = mengeTeile(inselNetze[schluessel])
+    IF LEN(ns) > 1 THEN
+        SORT(ns)
+        ARRAY_PUSH(fehler, "Kurzschluss: " + JOIN$(ns, ", "))
+    END IF
+NEXT
+FOR EACH schluessel IN MAPKEYS(netzInseln)
+    DIM inseln AS INTEGER : inseln = LEN(mengeTeile(netzInseln[schluessel]))
+    IF inseln > 1 AND NOT ENDSWITH(schluessel, "(offen)") THEN ARRAY_PUSH(fehler, "Netz " + schluessel + " zerfaellt in " + STR$(inseln) + " Inseln")
+NEXT
+
+IF bildPfad <> "" THEN zeichnen(lagen, xmin, ymin, xmax, ymax, bildPfad)
+PRINT BASENAME(zipPfad); ": "; LEN(bohrX); " Bohrungen, "; LEN(MAPKEYS(netzInseln)); " Netze, "; IIF(LEN(fehler) = 0, "OK", STR$(LEN(fehler)) + " Fehler")
+DIM fz AS STRING
+FOR EACH fz IN fehler
+    PRINT "  "; fz
+NEXT
+IF LEN(fehler) > 0 THEN EXIT(1)

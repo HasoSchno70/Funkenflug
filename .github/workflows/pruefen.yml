@@ -52,7 +52,7 @@ jobs:
       - name: dhrt --check
         run: |
           fehler=0
-          for f in main.dh pruef_kern.dh smoke.dh kern/kern.dh gtk/gtk.dh; do
+          for f in main.dh pruef_kern.dh smoke.dh kern/kern.dh gtk/gtk.dh daten/gerber_pruefen.dh; do
             aus="$("$DHRT" --check "$f")"
             echo "$f: $aus"
             if echo "$aus" | grep -q '"severity":"error"'; then fehler=1; fi

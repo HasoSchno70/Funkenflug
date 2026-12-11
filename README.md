@@ -18,8 +18,7 @@ Commits zeigen auf die PRs von damals).
   [Release-Seite](https://github.com/HasoSchno70/Drachenhauch/releases/latest)
   bringt `dhrt` mit.
 - **GTK 3** (siehe unten).
-- Für die Simulation **ngspice**, für den Gerber-Gegentest Python 3 mit Pillow
-  (`daten/gerber_pruefen.py`).
+- Für die Simulation **ngspice**.
 
 ## Starten
 
@@ -513,15 +512,16 @@ Lage sie sind, der Fertiger ordnet sie ohne Nachfragen zu.
 - Offene Luftlinien, Kurzschlüsse und nicht gesetzte Teile stehen als
   ACHTUNG im LIESMICH und im Dialog – exportiert wird trotzdem.
 
-![Gerber-Satz, gezeichnet von daten/gerber_pruefen.py](gerber.png)
+![Gerber-Satz, gezeichnet vom Gerber-Gegentest](gerber.png)
 
-`daten/gerber_pruefen.py` prüft einen Satz **unabhängig** von Funkenflug:
+`daten/gerber_pruefen.dh` prüft einen Satz **unabhängig** von Funkenflug
+(`dhrt run daten/gerber_pruefen.dh -- platine.zip platine.erwartet [bild.png]`):
 liest Gerber und Excellon, rechnet aus der Geometrie (sich berührende Augen
 und Bahnen, Durchkontaktierung, Brücken) die Kupferinseln aus und vergleicht
 sie mit den Netzen – nichts zerfällt, nichts ist kurzgeschlossen, jedes Bein
 gebohrt mit Auge oben und unten, Restring und Randabstand passen. Mit
 absichtlich beschädigten Sätzen meldet er die fehlenden Bahnen bzw. den
-Kurzschluss.
+Kurzschluss (`tests/pruef/funkenflug/gerber.dhtest` macht genau das).
 
 ## Datei und Bearbeiten
 
@@ -735,7 +735,7 @@ ngspice-Bibliothek setzen; fehlt sie, werden sie übersprungen. `pruef_kern.dh`
 rechnet dann Teiler, LED, NPN-Schalter, OPV ×2 und übersteuert, RC-Sprung (τ),
 RC-Tiefpass (−3 dB, −45°) und ein kaputtes Deck nach. Mit
 `FUNKENFLUG_GERBER_ORDNER` schreibt `pruef_kern.dh` zwei Gerber-Sätze
-(Lochraster, Streifenraster) samt erwarteten Netzen für `gerber_pruefen.py`. `pruef_kern.dh` prüft u. a. die
+(Lochraster, Streifenraster) samt erwarteten Netzen für `gerber_pruefen.dh`. `pruef_kern.dh` prüft u. a. die
 Gruppen-Lage in allen 8 Orientierungen × 3 Arten (72 Pin-Prüfungen). Der Selbsttest
 lässt die Zwischenablage des Systems in Ruhe und schreibt seine Bibliothek in
 eine Wegwerf-Datei neben dem Bild. `--nur-foto bild.png` macht nur das Bild.

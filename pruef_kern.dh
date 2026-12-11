@@ -522,7 +522,7 @@ PRINT "Verbinden zweimal: "; kern.platineVerbinden(ldok, vow); " weitere  (erwar
 FUNCTION gbZaehle(t AS STRING, teil AS STRING) AS INTEGER
     RETURN (LEN(t) - LEN(REPLACE$(t, teil, ""))) \ LEN(teil)
 END FUNCTION
-' fuer die Gegenpruefung von aussen (gerber_pruefen.py): je Loch das Netz, je Bruecke die Enden
+' fuer die Gegenpruefung von aussen (daten/gerber_pruefen.dh): je Loch das Netz, je Bruecke die Enden
 SUB gbErwartet(dok AS kern.Dokument, pfad AS STRING)
     DIM r AS kern.PlatBericht : r = kern.platinePruefen(dok)
     DIM t AS STRING : t = ""
