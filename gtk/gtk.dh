@@ -148,6 +148,14 @@ DECLARE SUB gtk_container_add LIB GTK (behaelter AS ZEIGER, kind AS ZEIGER)
 DECLARE SUB gtk_container_set_border_width LIB GTK (behaelter AS ZEIGER, rand AS ULONG)
 ' --- Bedienelemente
 DECLARE FUNCTION gtk_button_new_from_icon_name LIB GTK (name AS TEXT, groesse AS LONG) AS ZEIGER
+DECLARE SUB gtk_button_set_image LIB GTK (knopf AS ZEIGER, bild AS ZEIGER)
+DECLARE SUB gtk_button_set_always_show_image LIB GTK (knopf AS ZEIGER, immer AS BOOLEAN)
+DECLARE FUNCTION gtk_icon_theme_get_default LIB GTK () AS ZEIGER
+DECLARE SUB gtk_icon_theme_append_search_path LIB GTK (thema AS ZEIGER, pfad AS TEXT)
+DECLARE FUNCTION gtk_icon_theme_has_icon LIB GTK (thema AS ZEIGER, name AS TEXT) AS BOOLEAN
+DECLARE FUNCTION gtk_settings_get_default LIB GTK () AS ZEIGER
+DECLARE SUB g_object_set LIB GOBJECT (objekt AS ZEIGER, name AS TEXT, ...)
+DECLARE FUNCTION gtk_button_get_image LIB GTK (knopf AS ZEIGER) AS ZEIGER
 DECLARE FUNCTION gtk_button_new_with_label LIB GTK (text AS TEXT) AS ZEIGER
 DECLARE SUB gtk_button_set_label LIB GTK (knopf AS ZEIGER, text AS TEXT)
 DECLARE FUNCTION gtk_button_get_label LIB GTK (knopf AS ZEIGER) AS ZEIGER
@@ -610,6 +618,24 @@ FUNCTION gtkStil$(css AS STRING) AS STRING
     IF NOT gtk_css_provider_load_from_data(gtkStilAnbieter, css, -1, f) THEN RETURN gtkFehler$(f)
     IF neu THEN gtk_style_context_add_provider_for_screen(gdk_screen_get_default(), gtkStilAnbieter, GTK_VORRANG_ANWENDUNG)
     RETURN ""
+END FUNCTION
+
+' Dunkles Thema fuer alle Fenster und Dialoge (Adwaita dunkel), dazu die
+' eigenen Sinnbilder aus ordner/hicolor/scalable/actions (lose Dateien im
+' Suchpfad findet nicht jede GTK; symbolische SVGs: GTK faerbt sie nach dem
+' Stil, darum nur gefuellte Formen -- rect, circle, path -- ohne Striche)
+SUB gtkDunkelMitSinnbildern(ordner AS STRING)
+    g_object_set(gtk_settings_get_default(), "gtk-application-prefer-dark-theme", 1, NIL)
+    gtk_icon_theme_append_search_path(gtk_icon_theme_get_default(), ordner)
+END SUB
+
+' Einem Knopf ein Sinnbild geben, wenn das Thema es kennt; sonst bleibt er
+' ein reiner Textknopf (FALSE). Ohne Text zeigt er nur das Sinnbild.
+FUNCTION gtkSinnbild(knopf AS INTEGER, name AS STRING) AS BOOLEAN
+    IF NOT gtk_icon_theme_has_icon(gtk_icon_theme_get_default(), name) THEN RETURN FALSE
+    gtk_button_set_image(knopf, gtk_image_new_from_icon_name(name, GTK_ICON_KNOPF))
+    gtk_button_set_always_show_image(knopf, TRUE)
+    RETURN TRUE
 END FUNCTION
 
 ' Anstehende Ereignisse abarbeiten -- damit ein Balken waehrend einer langen

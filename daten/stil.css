@@ -1,0 +1,160 @@
+/* Funkenflug: Stil der Oberflaeche (GTK 3 CSS) auf dem dunklen Adwaita.
+   Farben wie die Zeichenflaeche: Grund #12131a, Flaechen #1a1c26,
+   Knoepfe #262a38, Akzent Funkenorange #ff8a3d. Main.dh laedt die Datei beim
+   Start; ein Fehler darin steht im Selbsttest ("Stil ohne Fehler"). */
+
+@define-color ff_grund #12131a;
+@define-color ff_flaeche #1a1c26;
+@define-color ff_kante #2c2f3c;
+@define-color ff_knopf #262a38;
+@define-color ff_knopf_hell #30354a;
+@define-color ff_text #e6e6f0;
+@define-color ff_leise #8a90a2;
+@define-color ff_funke #ff8a3d;
+@define-color ff_funke_hell #ffb27a;
+
+window, dialog, .background { background-color: @ff_grund; color: @ff_text; }
+
+/* Kopfleiste: leichter Verlauf, der Titel in Funkenorange */
+headerbar {
+    background-image: linear-gradient(to bottom, #222534, @ff_flaeche);
+    background-color: @ff_flaeche;
+    color: @ff_text;
+    border-bottom: 1px solid @ff_kante;
+    box-shadow: inset 0 1px rgba(255, 255, 255, 0.04);
+    min-height: 44px;
+    padding: 0 8px;
+}
+headerbar:backdrop { background-image: none; background-color: @ff_flaeche; }
+headerbar .title { font-weight: 800; color: @ff_funke_hell; }
+headerbar .subtitle { color: @ff_leise; }
+
+/* Fensterknoepfe: ohne Kasten, Schliessen rot beim Darueberfahren */
+headerbar button.titlebutton {
+    background-color: transparent;
+    border-color: transparent;
+    border-radius: 50%;
+    padding: 4px;
+    min-width: 24px;
+    min-height: 24px;
+}
+headerbar button.titlebutton:hover { background-color: @ff_knopf_hell; }
+headerbar button.titlebutton.close:hover { background-color: #e5484d; color: #ffffff; }
+
+/* Knoepfe: flach, rund, Akzent nur fuer das Aktive */
+button {
+    background-image: none;
+    background-color: @ff_knopf;
+    color: @ff_text;
+    border: 1px solid #333848;
+    border-radius: 7px;
+    box-shadow: none;
+    text-shadow: none;
+    -gtk-icon-shadow: none;
+    padding: 3px 10px;
+    transition: background-color 120ms ease-out, border-color 120ms ease-out;
+}
+button:hover { background-color: @ff_knopf_hell; border-color: #4a5066; }
+button:active { background-color: #20232f; }
+button:checked {
+    background-image: linear-gradient(to bottom, #ffa063, @ff_funke);
+    background-color: @ff_funke;
+    color: #1a1a2e;
+    border-color: #ff9a55;
+    box-shadow: 0 0 6px rgba(255, 138, 61, 0.35);
+}
+button:checked:hover { background-image: linear-gradient(to bottom, #ffb27a, #ff9550); }
+button:backdrop { background-color: @ff_knopf; color: @ff_text; }
+button:backdrop:checked { background-image: none; background-color: #d9773a; color: #1a1a2e; }
+button:disabled, button:disabled:backdrop { color: #5d6275; background-color: #1e212c; border-color: #2a2e3c; }
+button image { color: inherit; }
+button:not(:checked) image { color: #c9cddb; }
+button:hover image { color: @ff_funke_hell; }
+
+/* nebeneinander verbundene Knoepfe (Schaltplan | Platine) */
+.linked > button { border-radius: 0; }
+.linked > button:first-child { border-radius: 7px 0 0 7px; }
+.linked > button:last-child { border-radius: 0 7px 7px 0; border-left-width: 0; }
+
+/* Werkzeugleiste unter dem Kopf */
+.leiste {
+    background-image: linear-gradient(to bottom, @ff_flaeche, #171922);
+    border-bottom: 1px solid @ff_kante;
+    padding: 5px 8px;
+}
+.leiste > label { color: @ff_leise; }
+.leiste button { padding: 3px 9px; }
+
+/* Auswahllisten und Eingabefelder */
+combobox button, combobox box.linked > button {
+    background-color: #1f2230;
+    border-radius: 7px;
+}
+entry, spinbutton, textview text, treeview, list, iconview {
+    background-color: #0f1016;
+    color: @ff_text;
+}
+entry, spinbutton {
+    border: 1px solid #333848;
+    border-radius: 6px;
+    box-shadow: none;
+}
+entry:focus, spinbutton:focus { border-color: @ff_funke; box-shadow: 0 0 0 1px rgba(255, 138, 61, 0.35); }
+selection, *:selected, row:selected, treeview:selected {
+    background-color: rgba(255, 138, 61, 0.85);
+    color: #1a1a2e;
+}
+row:hover { background-color: rgba(255, 255, 255, 0.04); }
+
+/* Reiter der Blaetter */
+notebook > header {
+    background-color: @ff_flaeche;
+    border-bottom: 1px solid @ff_kante;
+    box-shadow: none;
+}
+notebook > header tab {
+    color: @ff_leise;
+    padding: 5px 16px;
+    border: none;
+    box-shadow: none;
+    min-height: 22px;
+}
+notebook > header tab:hover { color: @ff_text; background-color: rgba(255, 255, 255, 0.03); }
+notebook > header tab:checked { color: @ff_text; box-shadow: inset 0 -2px @ff_funke; }
+notebook > stack { background-color: @ff_grund; }
+
+/* Menues und Hinweise */
+menu, .menu, .context-menu, popover {
+    background-color: #1e2030;
+    border: 1px solid #333848;
+    border-radius: 8px;
+    padding: 4px 0;
+}
+menuitem { padding: 5px 14px; color: @ff_text; }
+menuitem:hover { background-color: @ff_funke; color: #1a1a2e; }
+menuitem:disabled { color: #5d6275; }
+menu separator { background-color: @ff_kante; margin: 4px 0; }
+tooltip, tooltip.background {
+    background-color: rgba(13, 14, 20, 0.96);
+    color: @ff_text;
+    border: 1px solid #333848;
+    border-radius: 6px;
+}
+
+/* Statuszeile */
+.status {
+    background-color: @ff_flaeche;
+    color: #aeb4c4;
+    border-top: 1px solid @ff_kante;
+    padding: 4px 12px;
+    font-size: 9pt;
+}
+
+/* Rollbalken schmal und dunkel */
+scrollbar { background-color: transparent; border: none; }
+scrollbar slider { background-color: #3a3f52; border-radius: 6px; min-width: 6px; min-height: 6px; }
+scrollbar slider:hover { background-color: @ff_funke; }
+
+/* Texte in fester Breite: Pinliste, SPICE-Deck */
+.pinliste { font-family: monospace; font-size: 10pt; }
+.mono { font-family: monospace; }

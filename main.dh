@@ -34,14 +34,6 @@ IMPORT "ansicht/busse.dh"
 IMPORT "ansicht/instanzen.dh"
 IMPORT "ansicht/kicadbib.dh"
 
-CONST STIL = "window { background-color: #12131a; color: #e6e6f0; }" + _
-    " headerbar { background-color: #1a1c26; color: #e6e6f0; }" + _
-    " headerbar .title { font-weight: 700; }" + _
-    " .leiste { background-color: #1a1c26; border-bottom: 1px solid #2c2f3c; padding: 4px 8px; }" + _
-    " .leiste button, .leiste combobox button { background-color: #262a38; color: #e6e6f0; border: 1px solid #333848; border-radius: 6px; padding: 3px 10px; }" + _
-    " .leiste button:checked { background-color: #ff8a3d; color: #1a1a2e; }" + _
-    " .status { background-color: #1a1c26; color: #aeb4c4; padding: 3px 10px; font-size: 9pt; }" + _
-    " .pinliste { font-family: monospace; font-size: 10pt; }"
 
 CONST GTK_KNOEPFE_OK = 1              ' GTK_BUTTONS_OK
 CONST LOGO = "daten/bilder/funkenflug_256.png"
@@ -1595,6 +1587,12 @@ FUNCTION probe(daten AS INTEGER) AS BOOLEAN
                 ELSE
                     PRINT "Foto fehlgeschlagen"
                 END IF
+                ' das ganze Fenster samt Kopfleiste, Werkzeugleiste und Statuszeile
+                IF NOT gtkFoto(gFenster, fotoZiel + ".fenster.png") THEN PRINT "Foto des Fensters fehlgeschlagen"
+            END IF
+            IF fotoZiel <> "" THEN
+                pruefe("Stil ohne Fehler", stilFehler, "")
+                pruefe("Sinnbilder an den Knoepfen", STR$(gSinnbilder), "25")
             END IF
             ' ERC-Dialog schliessen: Marker verschwinden
             IF gErcDlg <> 0 THEN gtk_dialog_response(gErcDlg, GTK_ANTWORT_OK)
@@ -2741,10 +2739,25 @@ startDok = demoDokument()
 IF fotoZiel <> "" THEN gKonfigOrdner = fotoZiel + ".konfig"
 simKonfigLaden()
 
-DIM stilFehler AS STRING : stilFehler = gtkStil$(STIL)
+' Stil und Sinnbilder: daten/stil.css auf dem dunklen Adwaita, eigene
+' Sinnbilder aus daten/sinnbilder (fehlt eins, bleibt der Knopf ein Textknopf)
+DIM stilFehler AS STRING
+TRY
+    stilFehler = gtkStil$(READALL$(PATHJOIN(CWD$(), "daten/stil.css")))
+CATCH e
+    stilFehler = e
+END TRY
+IF stilFehler <> "" THEN PRINT "Stil: "; stilFehler
+gtkDunkelMitSinnbildern(PATHJOIN(CWD$(), "daten/sinnbilder"))
+DIM gSinnbilder AS INTEGER : gSinnbilder = 0
+
+' ein Sinnbild an einen Knopf; gezaehlt fuer den Selbsttest
+SUB sinnbild(knopf AS INTEGER, name AS STRING)
+    IF gtkSinnbild(knopf, name) THEN gSinnbilder = gSinnbilder + 1
+END SUB
 
 gFenster = gtk_window_new(0)
-gtk_window_set_default_size(gFenster, 1000, 700)
+gtk_window_set_default_size(gFenster, 1240, 760)
 ' Fenster-Symbol (dhrt startet im Ordner des Skripts -- CWD$() ist der Ordner von main.dh)
 DIM symbolFehler AS INTEGER
 IF NOT gtk_window_set_icon_from_file(gFenster, PATHJOIN(CWD$(), LOGO), symbolFehler) THEN PRINT "Fenster-Symbol: "; gtkFehler$(symbolFehler)
@@ -2758,6 +2771,15 @@ gKnopfZurueck = gtk_button_new_with_label("↶")
 gKnopfVor = gtk_button_new_with_label("↷")
 gtk_widget_set_tooltip_text(gKnopfZurueck, tr$("Rückgängig (Strg+Z)"))
 gtk_widget_set_tooltip_text(gKnopfVor, tr$("Wiederholen (Strg+Y)"))
+sinnbild(knopfOeffnen, "document-open-symbolic")
+sinnbild(knopfSpeichern, "document-save-symbolic")
+' Rueckgaengig/Wiederholen: nur das Sinnbild, wenn es eins gibt
+IF gtk_icon_theme_has_icon(gtk_icon_theme_get_default(), "edit-undo-symbolic") THEN
+    gtk_button_set_label(gKnopfZurueck, "")
+    gtk_button_set_label(gKnopfVor, "")
+    sinnbild(gKnopfZurueck, "edit-undo-symbolic")
+    sinnbild(gKnopfVor, "edit-redo-symbolic")
+END IF
 gtk_header_bar_pack_start(gKopf, knopfOeffnen)
 gtk_header_bar_pack_start(gKopf, knopfSpeichern)
 gDateiKnopf = gtk_button_new_with_label(tr$("Datei ▾"))
@@ -2770,6 +2792,8 @@ gtkKlasse(ansichtBox, "linked")
 gKnopfSchaltplan = gtk_toggle_button_new_with_label(tr$("Schaltplan"))
 gKnopfPlatine = gtk_toggle_button_new_with_label(tr$("Platine"))
 gtk_widget_set_tooltip_text(gKnopfPlatine, tr$("Lochraster/Streifenraster: Bauteile stecken, Bahnen, Trennstellen"))
+sinnbild(gKnopfSchaltplan, "funkenflug-schaltplan-symbolic")
+sinnbild(gKnopfPlatine, "funkenflug-platine-symbolic")
 gtk_box_pack_start(ansichtBox, gKnopfSchaltplan, FALSE, FALSE, 0)
 gtk_box_pack_start(ansichtBox, gKnopfPlatine, FALSE, FALSE, 0)
 gtk_header_bar_pack_start(gKopf, ansichtBox)
@@ -2777,20 +2801,25 @@ DIM knopfErc AS INTEGER : knopfErc = gtk_button_new_with_label(tr$("ERC"))
 DIM knopfAusgabe AS INTEGER : knopfAusgabe = gtk_button_new_with_label(tr$("Ausgabe ▾"))
 gtk_widget_set_tooltip_text(knopfErc, tr$("Elektrische Regelprüfung"))
 gtk_widget_set_tooltip_text(knopfAusgabe, tr$("PDF/SVG/PNG, Drucken, Stückliste, Netzliste"))
+sinnbild(knopfErc, "funkenflug-erc-symbolic")
+sinnbild(knopfAusgabe, "funkenflug-ausgabe-symbolic")
 gtk_header_bar_pack_end(gKopf, knopfErc)
 DIM knopfSim AS INTEGER : knopfSim = gtk_button_new_with_label(tr$("Simulation ▾"))
 gtk_widget_set_tooltip_text(knopfSim, tr$("Mit ngspice rechnen: Arbeitspunkt, Zeitverlauf, Frequenzgang"))
+sinnbild(knopfSim, "funkenflug-simulation-symbolic")
 gtk_header_bar_pack_end(gKopf, knopfSim)
 simMenueBauen()
 gtk_header_bar_pack_end(gKopf, knopfAusgabe)
 ausgabeMenueBauen()
 DIM knopfBearb AS INTEGER : knopfBearb = gtk_button_new_with_label(tr$("Bearbeiten ▾"))
 gtk_widget_set_tooltip_text(knopfBearb, tr$("Annotieren, Suchen & Ersetzen, Dokument-Eigenschaften"))
+sinnbild(knopfBearb, "funkenflug-bearbeiten-symbolic")
 gtk_header_bar_pack_end(gKopf, knopfBearb)
 bearbeitenMenueBauen()
 dateiMenueBauen()
 DIM knopfBlatt AS INTEGER : knopfBlatt = gtk_button_new_with_label(tr$("Blatt ▾"))
 gtk_widget_set_tooltip_text(knopfBlatt, tr$("Blätter anlegen, umbenennen, löschen (Bild auf/ab wechselt)"))
+sinnbild(knopfBlatt, "funkenflug-blatt-symbolic")
 gtk_header_bar_pack_end(gKopf, knopfBlatt)
 blattMenueBauen()
 
@@ -2803,15 +2832,20 @@ gKnopfLabel = leistenKnopf(tr$("Label"))
 gtk_widget_set_tooltip_text(gKnopfAuswahl, tr$("Auswählen, ziehen; Doppelklick bearbeitet (A)"))
 gtk_widget_set_tooltip_text(gKnopfDraht, tr$("Draht zeichnen (W)"))
 gtk_widget_set_tooltip_text(gKnopfLabel, tr$("Netz-Label setzen (L)"))
+sinnbild(gKnopfAuswahl, "funkenflug-auswahl-symbolic")
+sinnbild(gKnopfDraht, "funkenflug-draht-symbolic")
+sinnbild(gKnopfLabel, "funkenflug-label-symbolic")
 gtk_box_pack_start(leiste, gKnopfAuswahl, FALSE, FALSE, 0)
 gtk_box_pack_start(leiste, gKnopfDraht, FALSE, FALSE, 0)
 gtk_box_pack_start(leiste, gKnopfLabel, FALSE, FALSE, 0)
 gKnopfBus = leistenKnopf(tr$("Bus"))
 gtk_widget_set_tooltip_text(gKnopfBus, tr$("Bus zeichnen (B): Name wie D[0..7]; ein Draht vom Bus ist ein Abzweig mit Mitglieds-Label"))
+sinnbild(gKnopfBus, "funkenflug-bus-symbolic")
 gtk_box_pack_start(leiste, gKnopfBus, FALSE, FALSE, 0)
 signal(gKnopfBus, "clicked", aufBus, 0, 0, 0)
 gKnopfMessen = leistenKnopf(tr$("Messen"))
 gtk_widget_set_tooltip_text(gKnopfMessen, tr$("Abstand messen: zwei Punkte klicken, fängt an Pins und Drahtenden (M)"))
+sinnbild(gKnopfMessen, "funkenflug-messen-symbolic")
 gtk_box_pack_start(leiste, gKnopfMessen, FALSE, FALSE, 0)
 DIM etikett AS INTEGER : etikett = gtk_label_new(tr$("  Bauteil:"))
 gtk_box_pack_start(leiste, etikett, FALSE, FALSE, 0)
@@ -2819,9 +2853,11 @@ gSymbolWahl = gtk_combo_box_text_new()
 gtk_box_pack_start(leiste, gSymbolWahl, FALSE, FALSE, 0)
 DIM knopfSymbol AS INTEGER : knopfSymbol = gtk_button_new_with_label(tr$("Symbol ..."))
 gtk_widget_set_tooltip_text(knopfSymbol, tr$("Eigenes Bauteil/IC anlegen; ist ein eigenes gewählt, es bearbeiten"))
+sinnbild(knopfSymbol, "funkenflug-symbol-symbolic")
 gtk_box_pack_start(leiste, knopfSymbol, FALSE, FALSE, 0)
 DIM knopfKicad AS INTEGER : knopfKicad = gtk_button_new_with_label(tr$("KiCad ..."))
 gtk_widget_set_tooltip_text(knopfKicad, tr$("Ein Symbol aus den KiCad-Bibliotheken (.kicad_sym) suchen und einsetzen"))
+sinnbild(knopfKicad, "funkenflug-kicad-symbolic")
 gtk_box_pack_start(leiste, knopfKicad, FALSE, FALSE, 0)
 signal(knopfKicad, "clicked", aufKicadSymbol, 0, 0, 0)
 gtk_box_pack_start(vbox, leiste, FALSE, FALSE, 0)
@@ -2834,23 +2870,30 @@ gPlKnopfTrennen = leistenKnopf(tr$("Trennen"))
 gtk_widget_set_tooltip_text(gPlKnopfAuswahl, tr$("Teil ziehen, R dreht, Entf nimmt es herunter; Bahn anklicken + Entf löscht sie (A)"))
 gtk_widget_set_tooltip_text(gPlKnopfBahn, tr$("Loch für Loch: auf Lochraster gerade = Lötbahn, sonst Drahtbrücke; Umschalt = Brücke, rechte Taste beendet (B)"))
 gtk_widget_set_tooltip_text(gPlKnopfTrennen, tr$("Streifen an einem Loch trennen bzw. wieder schließen (T)"))
+sinnbild(gPlKnopfAuswahl, "funkenflug-auswahl-symbolic")
+sinnbild(gPlKnopfBahn, "funkenflug-bahn-symbolic")
+sinnbild(gPlKnopfTrennen, "funkenflug-trennen-symbolic")
 gtk_box_pack_start(gPlLeiste, gPlKnopfAuswahl, FALSE, FALSE, 0)
 gtk_box_pack_start(gPlLeiste, gPlKnopfBahn, FALSE, FALSE, 0)
 gtk_box_pack_start(gPlLeiste, gPlKnopfTrennen, FALSE, FALSE, 0)
 DIM knopfEinsetzen AS INTEGER : knopfEinsetzen = gtk_button_new_with_label(tr$("Einsetzen"))
 gtk_widget_set_tooltip_text(knopfEinsetzen, tr$("Bauteile, die noch fehlen, auf die Platine setzen"))
+sinnbild(knopfEinsetzen, "funkenflug-einsetzen-symbolic")
 gtk_box_pack_start(gPlLeiste, knopfEinsetzen, FALSE, FALSE, 0)
 gPlKnopfVerbinden = gtk_button_new_with_label(tr$("Verbinden"))
 gtk_widget_set_tooltip_text(gPlKnopfVerbinden, tr$("Luftlinien verbinden: Streifenraster mit Brücken, Lochraster mit Lötbahnen; nichts, was einen Kurzschluss gäbe (V)"))
+sinnbild(gPlKnopfVerbinden, "funkenflug-verbinden-symbolic")
 gtk_box_pack_start(gPlLeiste, gPlKnopfVerbinden, FALSE, FALSE, 0)
 gPlArtWahl = gtk_combo_box_text_new()
 gtk_combo_box_text_append_text(gPlArtWahl, tr$("Streifenraster"))
 gtk_combo_box_text_append_text(gPlArtWahl, tr$("Lochraster"))
 gtk_box_pack_start(gPlLeiste, gPlArtWahl, FALSE, FALSE, 0)
 DIM knopfGroesse AS INTEGER : knopfGroesse = gtk_button_new_with_label(tr$("Größe ..."))
+sinnbild(knopfGroesse, "funkenflug-groesse-symbolic")
 gtk_box_pack_start(gPlLeiste, knopfGroesse, FALSE, FALSE, 0)
 DIM knopf3d AS INTEGER : knopf3d = gtk_button_new_with_label(tr$("3D"))
 gtk_widget_set_tooltip_text(knopf3d, tr$("Die Platine in 3D: ziehen dreht, Mausrad zoomt, auch die Lötseite"))
+sinnbild(knopf3d, "funkenflug-3d-symbolic")
 gtk_box_pack_start(gPlLeiste, knopf3d, FALSE, FALSE, 0)
 gtk_box_pack_start(vbox, gPlLeiste, FALSE, FALSE, 0)
 gtk_box_pack_start(vbox, reiterNeu(), FALSE, FALSE, 0)

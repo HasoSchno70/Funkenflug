@@ -43,6 +43,13 @@ bzw. `trf$("… {0} …", [wert])`; die englischen Texte stehen in
 Selbsttest auf Englisch auch die aus Variablen. Gespeicherte Dateien und
 Exporte (Stückliste als CSV, Netzliste, KiCad, Gerber) bleiben deutsch.
 
+**Aussehen:** Funkenflug schaltet GTK auf das dunkle Adwaita (auch Dialoge und
+Dateiauswahl) und legt `daten/stil.css` darüber – Farben wie die Zeichenfläche,
+Funkenorange für das Aktive. Die Sinnbilder der Knöpfe sind symbolische SVGs in
+`daten/sinnbilder/hicolor/scalable/actions/` (GTK färbt sie nach dem Stil); fehlt
+eins, bleibt der Knopf ein Textknopf. Ein Fehler in der CSS steht beim Start in
+der Konsole und im Selbsttest ("Stil ohne Fehler").
+
 ## Bedienung
 
 | Werkzeug | |
