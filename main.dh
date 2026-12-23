@@ -9,6 +9,7 @@
 '   dhrt run main.dh                 (Demo-Schaltung)
 '   dhrt run main.dh -- datei.fkn    (diese Datei oeffnen)
 '   dhrt run main.dh -- --foto C:/.../bild.png   (Selbsttest)
+'   dhrt run main.dh -- --bilder ORDNER beispiel/blinker.fkn   (Bilder fuers README)
 '
 ' Aufbau:
 '   kern/      Modell, Geometrie, Bibliothek, Netze, Datei (Namensraum kern)
@@ -33,6 +34,7 @@ IMPORT "ansicht/platine3d.dh"
 IMPORT "ansicht/busse.dh"
 IMPORT "ansicht/instanzen.dh"
 IMPORT "ansicht/kicadbib.dh"
+IMPORT "ansicht/bilder.dh"
 
 
 CONST GTK_KNOEPFE_OK = 1              ' GTK_BUTTONS_OK
@@ -2715,6 +2717,9 @@ FOR i = 0 TO ARGC() - 1
     IF ARG$(i) = "--nur-foto" THEN probeSchritt = 100      ' nur das Bild, keine Pruefungen
     IF (ARG$(i) = "--foto" OR ARG$(i) = "--nur-foto") AND i + 1 < ARGC() THEN
         fotoZiel = ARG$(i + 1)
+    ELSEIF ARG$(i) = "--bilder" AND i + 1 < ARGC() THEN
+        bilderOrdner = ARG$(i + 1)
+        fotoZiel = PATHJOIN(bilderOrdner, "tour")
     ELSEIF RIGHT$(LOWER$(ARG$(i)), 4) = ".fkn" THEN
         startPfad = ARG$(i)
     END IF
@@ -2946,7 +2951,10 @@ statusAktualisieren()
 
 gtk_widget_show_all(gFenster)
 ansichtLeistenNachziehen()
-IF fotoZiel <> "" THEN
+IF bilderOrdner <> "" THEN
+    bilderDatei = startPfad
+    g_timeout_add(400, bilderTour, 0)
+ELSEIF fotoZiel <> "" THEN
     g_timeout_add(400, probe, 0)
 ELSE
     ' Autosave; eine Datei vom Aufruf laedt dateiLaden (fragt nach einer Sicherung)

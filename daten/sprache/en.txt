@@ -68,6 +68,7 @@ Beschreibung:	Description:
 Bestellnummer	Order no.
 Bestellnummer:	Order number:
 Bestückungsseite	Component side
+Bibliothek	Library
 Bibliothek hinzufügen ...	Add library ...
 Bibliothek wählen ...	Choose library ...
 bis (Hz):	to (Hz):

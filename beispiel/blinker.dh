@@ -1,0 +1,134 @@
+' Schreibt blinker.fkn: ein Wechselblinker mit dem NE555 (rund 1,5 Hz, zwei
+' LEDs im Gegentakt), fertig bestueckt auf Streifenraster. Prueft Schaltplan
+' und Platine und sagt, was offen bleibt.
+'
+'     dhrt run beispiel/blinker.dh          -> blinker.fkn
+'     dhrt run beispiel/blinker.dh -- en    -> blinker_en.fkn (englisch beschriftet)
+IMPORT "../kern/kern.dh" AS kern
+kern.bibliothekAufbauen()
+DIM englisch AS BOOLEAN : englisch = ARGC() > 0 AND ARG$(0) = "en"
+
+DIM dok AS kern.Dokument : dok = NEW kern.Dokument()
+dok.titel = IIF(englisch, "Alternating flasher with NE555", "Wechselblinker mit NE555")
+dok.revision = "1"
+DIM bl AS kern.Blatt : bl = dok.blaetter[0]
+bl.name = IIF(englisch, "Flasher", "Blinker")
+
+SUB teil(id AS STRING, ref AS STRING, wert AS STRING, x AS INTEGER, y AS INTEGER, dreh AS INTEGER)
+    DIM b AS kern.Bauteil : b = kern.neuesBauteil(id, kern.neueLage(x, y))
+    b.lage.drehung = dreh
+    IF ref <> "" THEN b.referenz = ref
+    IF wert <> "" THEN b.wert = wert
+    IF id = "LED" THEN                ' Text neben die Lichtpfeile statt darauf
+        b.refVersatz = NEW kern.Punkt(100, 0)
+        b.wertVersatz = NEW kern.Punkt(100, 0)
+    END IF
+    ARRAY_PUSH(bl.bauteile, b)
+END SUB
+
+' Ein Draht durch die Punkte x, y, x, y ...
+SUB draht(p AS ARRAY OF INTEGER)
+    DIM w AS kern.Draht : w = NEW kern.Draht()
+    DIM i AS INTEGER
+    FOR i = 0 TO LEN(p) - 2 STEP 2
+        ARRAY_PUSH(w.punkte, NEW kern.Punkt(p[i], p[i + 1]))
+    NEXT
+    ARRAY_PUSH(bl.draehte, w)
+END SUB
+
+SUB label(text AS STRING, x AS INTEGER, y AS INTEGER)
+    ARRAY_PUSH(bl.labels, NEW kern.Label(text, NEW kern.Punkt(x, y), 0))
+END SUB
+
+teil("NE555", "U1", "NE555", 6000, 4000, 0)
+' Zeitglied links: R1, R2 und C1
+teil("VCC", "", "", 3600, 1400, 0)
+teil("R", "R1", "1k", 3600, 2000, 90)
+teil("R", "R2", "47k", 3600, 2900, 90)
+teil("CP", "C1", "10u", 3600, 4800, 90)
+teil("GND", "", "", 3600, 5400, 0)
+draht([3600, 1400, 3600, 1800])
+draht([3600, 2200, 3600, 2700])
+draht([3600, 2400, 4100, 2400])
+draht([3600, 3100, 3600, 4600])
+draht([3600, 5000, 3600, 5400])
+draht([3600, 3700, 5200, 3700])
+draht([3600, 4300, 5200, 4300])
+label("DIS", 4100, 2400)
+' Um den Timer: Versorgung, Reset, Steuerspannung, Entladen
+teil("VCC", "", "", 5700, 2600, 0)
+teil("GND", "", "", 5700, 5400, 0)
+teil("VCC", "", "", 4900, 3900, 270)
+teil("C", "C2", "10n", 4700, 5000, 90)
+teil("GND", "", "", 4700, 5400, 0)
+draht([5700, 2600, 5700, 3000])
+draht([5700, 5000, 5700, 5400])
+draht([4900, 3900, 5200, 3900])
+draht([5200, 4100, 4700, 4100, 4700, 4800])
+draht([4700, 5200, 4700, 5400])
+draht([6800, 3900, 7300, 3900])
+label("DIS", 7300, 3900)
+' Ausgang: D1 leuchtet, wenn OUT hoch ist, D2, wenn er tief ist
+teil("VCC", "", "", 8600, 1400, 0)
+teil("R", "R4", "330", 8600, 2000, 90)
+teil("LED", "D2", IIF(englisch, "green", "grün"), 8600, 2900, 90)
+teil("R", "R3", "330", 8600, 4300, 90)
+teil("LED", "D1", IIF(englisch, "red", "rot"), 8600, 5100, 90)
+teil("GND", "", "", 8600, 5700, 0)
+draht([8600, 1400, 8600, 1800])
+draht([8600, 2200, 8600, 2700])
+draht([8600, 3100, 8600, 4100])
+draht([6800, 3700, 8600, 3700])
+draht([8600, 4500, 8600, 4900])
+draht([8600, 5300, 8600, 5700])
+label("OUT", 7600, 3700)
+' Versorgung: Stecker und Abblockkondensator
+teil("VCC", "", "", 10200, 1800, 0)
+teil("C", "C3", "100n", 10200, 2500, 90)
+teil("GND", "", "", 10200, 3200, 0)
+draht([10200, 1800, 10200, 2300])
+draht([10200, 2700, 10200, 3200])
+teil("VCC", "", "", 10200, 4200, 0)
+teil("CONN_1X2", "J1", "5V", 11200, 4700, 0)
+teil("GND", "", "", 10200, 5200, 0)
+draht([10200, 4200, 10200, 4600, 10600, 4600])
+draht([10600, 4800, 10200, 4800, 10200, 5200])
+kern.autoKnoten(bl)
+
+' Die beiden Bruecken am Timer (Pin 2 an 6, Pin 4 an 8) sind Absicht -- der
+' ERC nennt sie trotzdem, mehr soll hier nicht stehen.
+DIM v AS kern.Verstoss
+FOR EACH v IN kern.ercPruefenDok(dok)
+    PRINT "ERC: "; v.text
+NEXT
+
+' Einsetzen packt dicht. Fuer mehr Bruecken braucht jeder Streifen freie
+' Loecher: links zwei, hinter jeder Spalte mit Trennstellen zwei weitere.
+DIM schnitte AS ARRAY OF INTEGER : schnitte = []
+FUNCTION spalteNeu(s AS INTEGER) AS INTEGER
+    DIM n AS INTEGER : n = s + 2
+    DIM c AS INTEGER
+    FOR EACH c IN schnitte
+        IF c < s THEN n = n + 2
+    NEXT
+    RETURN n
+END FUNCTION
+DIM pl AS kern.Platine : pl = dok.platine
+pl.spalten = 34 : pl.zeilen = 18
+PRINT "gesetzt "; kern.platineEinsetzen(dok)
+DIM i AS INTEGER
+FOR i = 0 TO LEN(pl.trenn) - 1
+    IF ARRAY_INDEXOF(schnitte, pl.trenn[i].x) < 0 THEN ARRAY_PUSH(schnitte, pl.trenn[i].x)
+NEXT
+FOR i = 0 TO LEN(pl.teile) - 1
+    pl.teile[i].s = spalteNeu(pl.teile[i].s)
+NEXT
+FOR i = 0 TO LEN(pl.trenn) - 1
+    pl.trenn[i].x = spalteNeu(pl.trenn[i].x)
+NEXT
+pl.spalten = 23
+DIM ohneWeg AS INTEGER
+PRINT "Bruecken "; kern.platineVerbinden(dok, ohneWeg); ", ohne Weg "; ohneWeg
+DIM pb AS kern.PlatBericht : pb = kern.platinePruefen(dok)
+PRINT "Luftlinien "; LEN(pb.luft); ", Kurzschluesse "; pb.kurzschluesse; ", Hinweise "; LEN(pb.fehler)
+PRINT "gespeichert "; kern.dokumentSpeichern(dok, IIF(englisch, "blinker_en.fkn", "blinker.fkn"))
