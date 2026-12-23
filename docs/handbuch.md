@@ -1,4 +1,9 @@
-# Funkenflug
+# Funkenflug – das Handbuch
+
+*[Zurück zur Übersicht](../README.md)*
+
+Alles, was Funkenflug kann, im Einzelnen – dazu der Aufbau des Programms und
+was beim Bau aufgefallen ist.
 
 Ein **Schaltplan-Editor in Drachenhauch** mit GTK 3 als Oberfläche – die
 Neufassung der Idee hinter SparkNode, einem früheren Programm des Autors
@@ -10,7 +15,7 @@ modernen BASIC; bis November 2026 lag Funkenflug dort im Ordner `funkenflug/`, d
 Geschichte ist mitgekommen (Verweise wie `HasoSchno70/Drachenhauch#431` in den
 Commits zeigen auf die PRs von damals).
 
-![Funkenflug](screenshot.png)
+![Funkenflug](bilder/handbuch/screenshot.png)
 
 ## Voraussetzungen
 
@@ -143,9 +148,9 @@ das Dokument selbst. Ein Kreis (ein Blatt, das über Ecken sich selbst
 enthält) lässt sich nicht einsetzen; der ERC findet ihn auch über mehrere
 Eltern.
 
-![Zweite Instanz eines Kanals](instanz.png)
+![Zweite Instanz eines Kanals](bilder/handbuch/instanz.png)
 
-![Blattsymbol mit Port](unterblatt.png)
+![Blattsymbol mit Port](bilder/handbuch/unterblatt.png)
 
 **Busse** (Knopf „Bus", Taste `B`): gezeichnet wie ein Draht, nur dick, und
 mit einem Namen, der die Mitglieder nennt – `D[0..7]` (D0 … D7), `A[15:0]`
@@ -176,7 +181,7 @@ SparkNode führte den Bus als Art von Draht in derselben Verbindungsrechnung
 Netzliste kannte Busse gar nicht. Hier liegen Busse in einer eigenen Liste
 und kommen in der Netz-Erkennung nie vor.
 
-![Bus mit vier Abzweigen](bus.png)
+![Bus mit vier Abzweigen](bilder/handbuch/bus.png)
 
 **Ausgabe** (Knopf „Ausgabe ▾" in der Kopfleiste): **PDF**, **SVG** und
 **PNG** (150 dpi), **Drucken** über den Druckdialog des Systems, dazu
@@ -186,7 +191,7 @@ auf A4 quer eingepasst (kleine Schaltungen höchstens 3:1) und mit Schriftfeld.
 PDF und Druck haben **eine Seite je Blatt** („Blatt: Takt (2 von 3)"), SVG und
 PNG zeigen das aktuelle Blatt.
 
-![Ausgabe als PDF/PNG](druck.png)
+![Ausgabe als PDF/PNG](bilder/handbuch/druck.png)
 
 **Projektbericht** („Ausgabe ▾" → „Projektbericht (PDF)"): ein PDF mit
 allem – Deckblatt (Titel, Firma, Autor, Revision, Datum, Datei; Blätter mit
@@ -216,7 +221,7 @@ Gehäuse und Pins legt der Generator rasterfest an, Pin-Nummern und -Namen
 werden mitgezeichnet. Die Pin-Typen gehen in den ERC (Eingang ohne Treiber,
 Ausgänge gegeneinander …).
 
-![Eigenes IC](ic.png)
+![Eigenes IC](bilder/handbuch/ic.png)
 
 **Freie Grafik:** In dieselbe Liste dürfen Zeichenbefehle (Maße in mm, Komma
 oder Punkt, y nach unten, 0/0 = Bauteil-Ursprung):
@@ -238,7 +243,7 @@ die Grafik kommt dazu (Logo, Innenleben); ohne Seiten-Pins ist das Symbol ganz
 frei. Frei gesetzte Pins zeigen ihre Nummer, den Namen nicht (er gilt weiter
 für ERC und Netzliste). Text-Elemente bleiben beim Drehen aufrecht.
 
-![Frei gezeichnetes Symbol](frei.png)
+![Frei gezeichnetes Symbol](bilder/handbuch/frei.png)
 
 **Mit der Maus zeichnen:** Über der Vorschau liegen die Werkzeuge *Linie*
 (Punkte klicken, Doppelklick oder rechte Taste beendet), *Rechteck* und
@@ -254,7 +259,7 @@ jeder Strich wird eine Zeile (`rechteck -4 -3 4 3`), Löschen streicht die
 Zeile des angeklickten Elements – man kann zeichnen und tippen mischen.
 *Rückgängig* nimmt die letzte gezeichnete Änderung zurück.
 
-![Mit der Maus gezeichnet](editor.png)
+![Mit der Maus gezeichnet](bilder/handbuch/editor.png)
 
 Eigene Symbole **stecken in der `.fkn`** – eine Datei bleibt eigenständig,
 auch auf einem anderen Rechner. Mit dem Haken „auch in meiner Bibliothek
@@ -355,7 +360,7 @@ Anschluss auf dem 1-mm-Raster (beim alten NPN lagen Kollektor und Emitter
 0,7 mm daneben – verbunden war es nur, weil die Netz-Erkennung rundet),
 Pin-Nummern eindeutig, jedes Bein in der Bauform vorhanden.
 
-![Die Bibliothek](bibliothek.png)
+![Die Bibliothek](bilder/handbuch/bibliothek.png)
 
 ### KiCad-Bibliotheken
 
@@ -399,7 +404,7 @@ Konfigurationsordner (eine Datei oder ein Ordner je Zeile, von Hand
   werden ganz gelesen und je Symbol neu gesetzt; KiCad 9 (Tabs) und ältere
   (zwei Leerzeichen) gehen gleich.
 
-![KiCad-Symbole suchen und einsetzen](kicadbib.png)
+![KiCad-Symbole suchen und einsetzen](bilder/handbuch/kicadbib.png)
 
 ## Platine (Lochraster / Streifenraster)
 
@@ -468,7 +473,7 @@ Angabe gilt eine Vorgabe je Symbol (Widerstand/Diode AX4, Kondensator RAD2,
 Elko/LED RAD1, NPN TO92-CBE, eigene ICs DIP bzw. SIL). Platine, Teile, Bahnen
 und Trennstellen stecken in der `.fkn` und im Rückgängig.
 
-![Streifenraster mit Brücken](platine.png)
+![Streifenraster mit Brücken](bilder/handbuch/platine.png)
 
 **Ausgabe** (Menü „Ausgabe ▾" → „Platine als PDF (1:1)" bzw. „Platine drucken
 (1:1)"): drei Teile – **Bestückungsseite** (von oben: Umriss und Referenz je
@@ -501,9 +506,9 @@ sortiert (SparkNode hatte eine feste isometrische Sicht und sortierte je
 Bauteil – Nachbarn lagen dann falsch übereinander). Ein Bild braucht rund
 15 ms.
 
-![Platine in 3D](platine3d.png)
+![Platine in 3D](bilder/handbuch/platine3d.png)
 
-![Lötseite in 3D](platine3d_unten.png)
+![Lötseite in 3D](bilder/handbuch/platine3d_unten.png)
 
 **Gerber für den Fertiger** („Ausgabe ▾" → „Platine als Gerber (ZIP)"): aus
 dem Raster-Aufbau wird eine zweilagige Leiterplatte im 2,54-mm-Raster, die
@@ -529,7 +534,7 @@ Lage sie sind, der Fertiger ordnet sie ohne Nachfragen zu.
 - Offene Luftlinien, Kurzschlüsse und nicht gesetzte Teile stehen als
   ACHTUNG im LIESMICH und im Dialog – exportiert wird trotzdem.
 
-![Gerber-Satz, gezeichnet vom Gerber-Gegentest](gerber.png)
+![Gerber-Satz, gezeichnet vom Gerber-Gegentest](bilder/handbuch/gerber.png)
 
 `daten/gerber_pruefen.dh` prüft einen Satz **unabhängig** von Funkenflug
 (`dhrt run daten/gerber_pruefen.dh -- platine.zip platine.erwartet [bild.png]`):
@@ -623,7 +628,7 @@ Symbol). **Versteckte
 Versorgungs-Pins** (VCC/GND an 74xx-Symbolen) verbinden wie in KiCad
 unsichtbar über ihren Namen mit dem gleichnamigen Netz (siehe unten).
 
-![KiCad-Schaltplan in Funkenflug](kicad.png)
+![KiCad-Schaltplan in Funkenflug](bilder/handbuch/kicad.png)
 
 ## Simulation (ngspice)
 
@@ -645,11 +650,11 @@ ngspice läuft alles andere wie bisher.
   Fenster, ein Haken je Netz, die Maus liest Zeit/Frequenz und alle Werte ab
   (im Frequenzgang mit Phase). Vorgewählt sind die Netze mit Label-Namen.
 
-![Arbeitspunkt im Schaltplan](sim_op.png)
+![Arbeitspunkt im Schaltplan](bilder/handbuch/sim_op.png)
 
-![Zeitverlauf: Rechteck über ein RC-Glied](sim_tran.png)
+![Zeitverlauf: Rechteck über ein RC-Glied](bilder/handbuch/sim_tran.png)
 
-![Frequenzgang: derselbe Tiefpass, −3 dB / −45° bei 158 Hz](sim_ac.png)
+![Frequenzgang: derselbe Tiefpass, −3 dB / −45° bei 158 Hz](bilder/handbuch/sim_ac.png)
 
 Was ein Schaltplan nicht sagt, ergänzt Funkenflug – und **meldet es**
 (SparkNode warf Teile ohne Modell still heraus):
@@ -723,6 +728,9 @@ ansicht/    Zeichenfläche und Werkzeuge – globaler Namensraum
   bericht.dh     Projektbericht: Seitenplan, Deckblatt, Text-Seiten
   simulation.dh  Simulations-Menü, Spannungsmarken, Kurvenfenster mit Ablesen
   platine3d.dh   3D-Fenster: drehen, zoomen, oben/Lötseite/schräg
+  bilder.dh      die Bilder für das README (--bilder ORDNER beispiel/blinker.fkn)
+beispiel/   Wechselblinker mit NE555 (deutsch und englisch beschriftet) und das
+            Programm, das ihn schreibt
 main.dh     Fenster, Kopfleiste, Werkzeugleiste, Statuszeile, Dialoge
 ```
 
@@ -822,4 +830,4 @@ Pin-Swap, ein Autorouter, der mehr als je Luftlinie vorschlägt.
 
 ## Lizenz
 
-Wahlweise [MIT](LICENSE-MIT) oder [Apache 2.0](LICENSE-APACHE), wie Drachenhauch selbst.
+Wahlweise [MIT](../LICENSE-MIT) oder [Apache 2.0](../LICENSE-APACHE), wie Drachenhauch selbst.
