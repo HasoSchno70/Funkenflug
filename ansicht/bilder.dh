@@ -1,0 +1,82 @@
+' Die Bilder fuer das README -- globaler Namensraum.
+'
+'   dhrt run main.dh -- --bilder ORDNER beispiel/blinker.fkn
+'
+' Oeffnet die Datei, geht durch Schaltplan, Platine und 3D und legt je Ansicht
+' eine PNG in den Ordner. Einstellungen und Bibliothek liegen dabei wie beim
+' Selbsttest neben den Bildern, nicht beim Nutzer.
+
+DIM bilderOrdner AS STRING
+DIM bilderDatei AS STRING
+DIM bilderSchritt AS INTEGER
+
+SUB bildSichern(w AS INTEGER, name AS STRING)
+    PRINT IIF(gtkFoto(w, PATHJOIN(bilderOrdner, name + ".png")), "Bild ", "FEHLER "); name
+END SUB
+
+' Ein Blatt mit jedem eingebauten Symbol, die grossen in der untersten Reihe.
+SUB bilderBibliothek()
+    gtk_button_clicked(gKnopfSchaltplan)
+    DIM dok AS kern.Dokument : dok = NEW kern.Dokument()
+    dok.blaetter[0].name = tr$("Bibliothek")
+    DIM liste AS ARRAY OF kern.Symbol : liste = kern.bibliothekListe()
+    DIM klein AS INTEGER, gross AS INTEGER, i AS INTEGER, x AS INTEGER, y AS INTEGER
+    FOR i = 0 TO LEN(liste) - 1
+        IF LEN(liste[i].pins) > 5 THEN
+            x = gross * 2000 : y = 6950
+            gross = gross + 1
+        ELSE
+            x = klein MOD 9 * 2000 : y = klein \ 9 * 1500
+            klein = klein + 1
+        END IF
+        DIM b AS kern.Bauteil : b = kern.neuesBauteil(liste[i].id, kern.neueLage(x, y))
+        b.referenz = IIF(liste[i].einheitLeistung, "", liste[i].praefix + STR$(i + 1))
+        ARRAY_PUSH(dok.blaetter[0].bauteile, b)
+    NEXT
+    leinwandDokument(dok)
+    gPfad = ""
+    reiterAktualisieren()
+    titelNachziehen()
+    vZoom = 0.068
+    zentrieren(8000, 4000)
+    statusAktualisieren()
+END SUB
+
+FUNCTION bilderTour(daten AS INTEGER) AS BOOLEAN
+    bilderSchritt = bilderSchritt + 1
+    SELECT CASE bilderSchritt
+        CASE 1
+            leinwandDokument(kern.dokumentLaden(bilderDatei))
+            gPfad = bilderDatei
+            verlaufRuecksetzen()
+            reiterAktualisieren()
+            titelNachziehen()
+            vZoom = 0.127
+            zentrieren(7500, 3550)
+            statusAktualisieren()
+        CASE 2
+            bildSichern(gFenster, "schaltplan")
+            gtk_button_clicked(gKnopfPlatine)
+        CASE 3
+            statusAktualisieren()
+            bildSichern(gFenster, "platine")
+            platine3dZeigen()
+        CASE 4
+            p3Ansicht(25, 38)
+            g3Kamera.skala = g3Kamera.skala * 1.15
+        CASE 5
+            bildSichern(g3Flaeche, "platine3d")
+            gtk_button_clicked(g3KnopfUnten)
+        CASE 6
+            bildSichern(g3Flaeche, "platine3d_unten")
+            PRINT IIF(platinePng(PATHJOIN(bilderOrdner, "bestueckung.png"), 0, 110), "Bild ", "FEHLER "); "bestueckung"
+            PRINT IIF(ausgabePng(PATHJOIN(bilderOrdner, "ausdruck.png"), 110), "Bild ", "FEHLER "); "ausdruck"
+            bilderBibliothek()
+        CASE 7
+            bildSichern(gFenster, "bibliothek")
+        CASE ELSE
+            gtk_main_quit()
+            RETURN FALSE
+    END SELECT
+    RETURN TRUE
+END FUNCTION
